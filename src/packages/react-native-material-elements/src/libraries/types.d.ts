@@ -1,2 +1,2 @@
-export * from './style/StyleTypes';
+export * from './style/styleTypes';
 export * from './themes/theme';
