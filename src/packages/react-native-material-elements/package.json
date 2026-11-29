@@ -1,6 +1,6 @@
 {
   "name": "react-native-material-elements",
-  "version": "1.1.37",
+  "version": "1.2.0",
   "description": "Material Design and iOS style UI components for React Native, with light/dark themes, theme versions and TypeScript support.",
   "private": false,
   "license": "MIT",
