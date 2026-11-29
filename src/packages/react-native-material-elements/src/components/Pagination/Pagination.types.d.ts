@@ -1,5 +1,6 @@
 import React from 'react';
 import { Animated, ColorValue, GestureResponderEvent, StyleProp, TextStyle } from 'react-native';
+import { Design } from '../../libraries/themes/design';
 import { Theme } from '../../libraries/themes/theme';
 import { DefaultVariationOptions, VariantTypes, VariationThemeConfig } from '../../utils';
 import { BoxProps } from '../Box/Box.types';
@@ -116,4 +117,10 @@ export interface PaginationProps extends Omit<BoxProps, 'color'>, Pick<Paginatio
    * pagination item shape
    */
   itemShape?: PaginationShape;
+
+  /**
+   * Visual design of the component. `ios` renders the Apple HIG look on every platform.
+   * Defaults to the `design` of the ThemeProvider, then `material`.
+   */
+  design?: Design;
 }

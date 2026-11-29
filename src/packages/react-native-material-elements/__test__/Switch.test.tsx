@@ -141,4 +141,49 @@ describe('getSwitchSizes', () => {
       });
     });
   });
+
+  describe('ios design', () => {
+    it('should render the native 51x31 switch with a shadowed white thumb', () => {
+      const { getByTestId } = render(<Switch design="ios" containerTestID="container" thumbTestID="thumb" />);
+      const container = getByTestId('container');
+      const thumb = getByTestId('thumb');
+
+      expect(container.props.style).toEqual(expect.objectContaining({ width: 51, height: 31 }));
+      expect(thumb.props.style).toEqual(
+        expect.objectContaining({ width: 27, height: 27, backgroundColor: '#FFF', elevation: 0 }),
+      );
+      expect(thumb.props.style.shadowOpacity).toBeGreaterThan(0);
+    });
+
+    it('should use the iOS green when active and the custom colors on top', () => {
+      const { getByTestId, rerender } = render(<Switch design="ios" isActive containerTestID="container" />);
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+      expect(getByTestId('container').props.style.backgroundColor).toBe('rgba(52, 199, 89, 1)');
+
+      rerender(<Switch design="ios" isActive wrapperActiveBgColor="red" containerTestID="container" />);
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+      expect(getByTestId('container').props.style.backgroundColor).toBe('rgba(255, 0, 0, 1)');
+    });
+
+    it('should dim the switch when disabled', () => {
+      const { getByTestId } = render(<Switch design="ios" disabled containerTestID="container" />);
+      expect(getByTestId('container').props.style.opacity).toBe(0.4);
+    });
+
+    it('should resolve the design from the ThemeProvider and let the prop win', () => {
+      const { getByTestId } = render(
+        <>
+          <Switch containerTestID="themed" />
+          <Switch design="material" containerTestID="material" />
+        </>,
+        { themeProps: { design: 'ios' } },
+      );
+      expect(getByTestId('themed').props.style.width).toBe(51);
+      expect(getByTestId('material').props.style.width).toBe(SWITCH_CONTAINER_WIDTH_MEDIUM);
+    });
+  });
 });

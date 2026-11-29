@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Animated, StyleSheet } from 'react-native';
 import { SegmentedControl } from '../src';
 import { SegmentedControlContainer } from '../src/components/SegmentedControl/SegmentedControlContainer';
 import { SegmentedControlItem } from '../src/components/SegmentedControl/SegmentedControlItem';
@@ -186,5 +186,29 @@ describe('SegmentedControlItem component', () => {
 
     expect(mockOnPress).toHaveBeenCalledTimes(1);
     expect(mockOnPress).toHaveBeenCalledWith({ title: 'label' }, 0);
+  });
+
+  it('should render the iOS segmented control with a gray fill and a white thumb', () => {
+    const { getByTestId, getByText, UNSAFE_getAllByType } = render(
+      <SegmentedControl design="ios" data={['First', 'Second']} selectedIndex={1} testID="ios-segmented" />,
+    );
+
+    expect(StyleSheet.flatten(getByTestId('ios-segmented').props.style)).toEqual(
+      expect.objectContaining({ height: 32, borderRadius: 9, backgroundColor: 'rgba(118,118,128,0.12)' }),
+    );
+    expect(StyleSheet.flatten(getByText('Second').props.style)).toEqual(
+      expect.objectContaining({ fontWeight: '600', fontSize: 13 }),
+    );
+    expect(StyleSheet.flatten(getByText('First').props.style).fontWeight).toBe('500');
+    const thumb = UNSAFE_getAllByType(Animated.View)[0];
+    expect(StyleSheet.flatten(thumb.props.style)).toEqual(
+      expect.objectContaining({ backgroundColor: '#FFFFFF', borderRadius: 7, elevation: 0 }),
+    );
+  });
+
+  it('should use the ThemeProvider design', () => {
+    const { getByTestId } = render(<SegmentedControlContainer testID="themed-container" />, { themeProps: { design: 'ios' } });
+
+    expect(StyleSheet.flatten(getByTestId('themed-container').props.style).borderRadius).toBe(9);
   });
 });

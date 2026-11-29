@@ -1,12 +1,19 @@
 import React, { useMemo } from 'react';
 import { ColorValue, StyleProp, StyleSheet, TextStyle, View, ViewStyle } from 'react-native';
 import { useThemedProps } from '../../hooks';
-import { gray, useThemeButtonConfigSelector, useThemeColorsSelector } from '../../libraries';
+import { gray, useDesign, useIOSColors, useThemeButtonConfigSelector, useThemeColorsSelector } from '../../libraries';
 import { getVariant, merge } from '../../utils';
 import { ActivityIndicator } from '../ActivityIndicator';
 import { Text } from '../Typography';
 import { BaseButton } from './BaseButton';
-import { buttonLabelStyles, getButtonStyles, styles } from './Button.styles';
+import {
+  buttonLabelStyles,
+  getButtonStyles,
+  getIOSButtonLabelColor,
+  getIOSButtonStyles,
+  iosButtonLabelStyles,
+  styles,
+} from './Button.styles';
 import { ButtonProps } from './Button.types';
 
 export const Button = React.forwardRef<View, ButtonProps>(
@@ -40,6 +47,7 @@ export const Button = React.forwardRef<View, ButtonProps>(
       loaderTestId = 'button-loader',
       square = false,
       overrideRootSquareConfig = false,
+      design,
       startIconContainerStyles,
       endIconContainerStyles,
       ...props
@@ -48,6 +56,8 @@ export const Button = React.forwardRef<View, ButtonProps>(
   ) => {
     const themeColors = useThemeColorsSelector();
     const buttonThemeConfig = useThemeButtonConfigSelector();
+    const isIOS = useDesign(design) === 'ios';
+    const iosColors = useIOSColors();
 
     const isContainedButton = variation === 'contained';
     const isOutlinedButton = variation === 'outlined';
@@ -70,7 +80,7 @@ export const Button = React.forwardRef<View, ButtonProps>(
       } else if (endIcon) {
         return styles.rightLabelPadding;
       } else {
-        return styles.rightAndLeftButtonPaddingWithoutIcon;
+        return isIOS ? styles.iosLabelPadding : styles.rightAndLeftButtonPaddingWithoutIcon;
       }
     };
 
@@ -80,7 +90,9 @@ export const Button = React.forwardRef<View, ButtonProps>(
         isContainedButton && containedButtonLabelStyles,
         isOutlinedButton && outlinedButtonLabelStyles,
         isTextButton && textButtonLabelStyles,
-        buttonLabelStyles({ size, sizeConfig: buttonThemeConfig?.sizeConfig ?? sizeConfig }),
+        isIOS
+          ? iosButtonLabelStyles({ size, sizeConfig: buttonThemeConfig?.sizeConfig ?? sizeConfig, variation })
+          : buttonLabelStyles({ size, sizeConfig: buttonThemeConfig?.sizeConfig ?? sizeConfig }),
         getButtonSpacing(),
         labelStyles,
       ].filter(Boolean);
@@ -123,6 +135,19 @@ export const Button = React.forwardRef<View, ButtonProps>(
         applySquareStyle = buttonThemeConfig?.square ?? square;
       }
 
+      if (isIOS) {
+        return getIOSButtonStyles({
+          colors: iosColors,
+          variation,
+          disabled,
+          buttonColor,
+          square: applySquareStyle,
+          backgroundColor,
+          size,
+          sizeConfig: buttonThemeConfig?.sizeConfig ?? sizeConfig,
+        });
+      }
+
       return getButtonStyles({
         themeColors,
         variation,
@@ -145,12 +170,16 @@ export const Button = React.forwardRef<View, ButtonProps>(
       size,
       sizeConfig,
       buttonThemeConfig?.sizeConfig,
+      isIOS,
+      iosColors,
     ]);
 
     const renderActivityIndicator = () => {
       let _loadingIndicatorColor = loadingIndicatorColor;
 
-      if (isContainedButton) {
+      if (isIOS) {
+        _loadingIndicatorColor ??= getIOSButtonLabelColor({ colors: iosColors, buttonColor, variation });
+      } else if (isContainedButton) {
         if (buttonColor === 'lightGray') {
           _loadingIndicatorColor = themeColors.gray[900];
         } else if (buttonColor === 'warning') {
@@ -176,6 +205,8 @@ export const Button = React.forwardRef<View, ButtonProps>(
         textColor = labelColor;
       } else if (buttonThemeConfig?.labelColor) {
         textColor = buttonThemeConfig.labelColor;
+      } else if (isIOS) {
+        textColor = getIOSButtonLabelColor({ colors: iosColors, buttonColor, variation });
       } else if (isContainedButton) {
         if (buttonColor === 'lightGray') {
           textColor = themeColors.gray[900];
@@ -203,6 +234,7 @@ export const Button = React.forwardRef<View, ButtonProps>(
     return (
       <BaseButton
         disabled={loading || disabled}
+        design={design}
         style={[styles.buttonStyles, buttonStyles, generateButtonStyles()]}
         disableRipple={shouldDisableRipple}
         disableScaleAnimation={shouldDisableScaleAnimation()}

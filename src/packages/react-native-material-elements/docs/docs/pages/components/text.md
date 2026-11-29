@@ -1,6 +1,6 @@
 # Text
 
-The `Text` component is used to display text content with various typographic styles and options.
+The `Text` component is used to display text content with various typographic styles and options. This page also documents `FormHelperText`.
 
 ![Text component](https://docs-assets.developer.apple.com/published/96bbd9cca40c156991117a5222d7c5a1/components-label-intro~dark@2x.png)
 
@@ -20,51 +20,145 @@ Prefer system fonts. A label can display plain or styled text, and it supports D
 
 Use system-provided label colors to communicate relative importance. The system defines four label colors that vary in appearance to help you give text different levels of visual importance. For additional guidance, see **Color**.
 
-## Theming
-
-- Inherits `variation`, `gutterBottomSpace`, and `maxLength` from your theme via `useThemeTextConfigSelector`.
-- Uses font families and weights from your font theme via `useThemeFontSelector`.
-- Supports dark/light mode detection using `useColorScheme`.
-
-## Internal Logic
-
-- **Max Length Handling**: If `maxLength` is passed and `children` isn't a string, throws an error to prevent unintended truncation.
-- **Memoized Children**: Prevents unnecessary re-renders if `children` or `maxLength` haven't changed.
-- **Restyle Support**: Dynamically extracts props via `useRestyle()` and merges those styles into the final text style array.
-
-## Error Handling
-
-- If `maxLength` is passed and children is not a `string`:
+## Import
 
 ```tsx
-throw new Error('maxLength props must be used with string');
+import { Text, FormHelperText } from 'react-native-material-elements';
+```
+
+## Usage
+
+```tsx
+import { Text } from 'react-native-material-elements';
+
+export const Example = () => <Text variation="body1">Lorem ipsum dolor sit</Text>;
 ```
 
 ## Props
 
-| Property        | type                         | Description                                                                      |
-| --------------- | ---------------------------- | -------------------------------------------------------------------------------- |
-| `children`      | ReactNode                    | The content to be displayed within the text component.                           |
-| `sx?`           | [Styles](/utils/base-styles) | Custom styles to be applied to the text.                                         |
-| `variation?`    | String                       | Variation of the text, such as `body1`, `caption`, `h1`, etc.                    |
-| `gutterBottom?` | Boolean                      | Specifies whether to add a bottom margin to the text component.                  |
-| `maxLength?`    | Number                       | Maximum length of the text content. Used for truncating or limiting text length. |
-| `error?`        | Boolean                      | Specifies if the text component is in an error state.                            |
-| `errorColor?`   | ColorValue                   | Color value for the text when in an error state.                                 |
-| `isActive?`     | Boolean                      | Specifies if the text component is in an active state.                           |
-| `activeColor?`  | ColorValue                   | Color value for the text when in an active state.                                |
-| `disabled?`     | Boolean                      | Specifies if the text component is disabled.                                     |
-| `mode?`         | String                       | `dark` and `light` Mode used for text light and dark variation color.            |
-| `color`         | ColorValue                   | prop allows dynamic text color changes                                           |
+`Text` accepts every prop of React Native's `Text` (the `ref` points to the underlying `Animated.Text`) and any flat style prop such as `marginTop` or `fontSize`, which is merged into the text style.
 
-## Example
+| Property                          | Type                                                                                                       | Default      | Description                                                                                                                                          |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `children`                        | `ReactNode`                                                                                                | -            | The content to be displayed within the text component.                                                                                               |
+| `variation?`                      | `'body1' \| 'body2' \| 'caption' \| 'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6'`                          | -            | Typographic variation. Without it only the color is set, so the text keeps the React Native default size.                                            |
+| `color?`                          | `ColorValue`                                                                                               | -            | Color of the text.                                                                                                                                   |
+| `mode?`                           | `'light' \| 'dark'`                                                                                        | -            | `light` renders white text and `dark` renders black text. Without it the Material design follows the system color scheme.                            |
+| `sx?`                             | [Styles](/utils/base-styles) & text styles (`color`, `family`, `size`, `style`, `weight`, `lSpacing`, ...) | -            | Custom styles applied on top of the generated ones.                                                                                                  |
+| `style?`                          | `StyleProp<TextStyle>`                                                                                     | -            | Text styles applied last.                                                                                                                            |
+| `gutterBottom?`                   | `boolean`                                                                                                  | `false`      | Adds a bottom margin.                                                                                                                                |
+| `gutterBottomSpace?`              | `number`                                                                                                   | `10`         | Size of the bottom margin used by `gutterBottom`. Falls back to the theme value.                                                                     |
+| `overrideRootGutterBottomConfig?` | `boolean`                                                                                                  | `false`      | Use the component `gutterBottomSpace` instead of the theme value.                                                                                    |
+| `maxLength?`                      | `number`                                                                                                   | -            | Truncates a string child to this length and appends `...`. Falls back to the theme value. `children` must be a string, otherwise an error is thrown. |
+| `error?`                          | `boolean`                                                                                                  | -            | Error state: red text.                                                                                                                               |
+| `errorColor?`                     | `ColorValue`                                                                                               | -            | Color of the error state. Falls back to the theme, then to red.                                                                                      |
+| `isActive?`                       | `boolean`                                                                                                  | -            | Active state: colored text.                                                                                                                          |
+| `activeColor?`                    | `ColorValue`                                                                                               | -            | Color of the active state. Falls back to the theme, then to the secondary color (iOS design: system blue).                                           |
+| `disabled?`                       | `boolean`                                                                                                  | `false`      | Dims the text (opacity `0.3`, `0.4` in iOS design).                                                                                                  |
+| `design?`                         | `'material' \| 'ios'`                                                                                      | `'material'` | Visual language of the text. Takes precedence over the `ThemeProvider` `design`. See [Design: Material vs iOS](#design-material-vs-ios).             |
+
+### FormHelperText
+
+`FormHelperText` renders helper or validation text below a form control. It accepts exactly the same props as `Text`.
+
+## Design: Material vs iOS
+
+Every component can be rendered with one of two visual languages:
+
+- `'material'` (default) - the Material look.
+- `'ios'` - an Apple Human Interface Guidelines look that is rendered the same on iOS and Android.
+
+Set the design for the whole app with `<ThemeProvider design="ios">`, or for a single component with its `design` prop. The component prop always wins over the `ThemeProvider` setting.
+
+In the iOS design `Text` follows the Apple type scale with the system font (San Francisco on iOS, the platform default font on Android) and no letter spacing:
+
+| Variation | iOS style | Size | Weight   | Line height |
+| --------- | --------- | ---- | -------- | ----------- |
+| `h1`      | Title 1   | 28   | bold     | 34          |
+| `h2`      | Title 2   | 22   | bold     | 28          |
+| `h3`      | Title 3   | 20   | semibold | 25          |
+| `h4`      | Headline  | 17   | semibold | 22          |
+| `h5`      | Subhead   | 15   | regular  | 20          |
+| `h6`      | Footnote  | 13   | regular  | 18          |
+| `body1`   | Body      | 17   | regular  | 22          |
+| `body2`   | Callout   | 16   | regular  | 21          |
+| `caption` | Caption 1 | 12   | regular  | 16          |
+
+Colors come from the iOS system colors and follow the light or dark mode of the `ThemeProvider`:
+
+- Text uses the iOS label color (`caption` uses the secondary label color). `mode="light"` and `mode="dark"` still force white and black text.
+- `error` uses system red, `isActive` uses system blue and `disabled` uses `0.4` opacity.
+
+`color`, `errorColor`, `activeColor`, `style`, `sx`, `gutterBottom`, `maxLength` and the theme configuration (including the per variation `fontSize`) are still applied on top of the iOS defaults.
+
+`FormHelperText` in the iOS design renders a footnote (13pt) in the secondary label color. Pass `variation` or `color` to change it.
+
+## Theming
+
+The `textProps` key of the `ThemeProvider` `components` prop configures every `Text`:
+
+| Key                                                             | Description                                              |
+| --------------------------------------------------------------- | -------------------------------------------------------- |
+| `gutterBottomSpace`                                             | Default size of the bottom margin.                       |
+| `maxLength`                                                     | Default maximum length of string children.               |
+| `color`                                                         | Default text color.                                      |
+| `errorColor`, `activeColor`                                     | Default error and active colors.                         |
+| `style`                                                         | Default styles applied to every text.                    |
+| `body1`, `body2`, `caption`, `h1`, `h2`, `h3`, `h4`, `h5`, `h6` | `{ fontSize }` of every variation. Used by both designs. |
 
 ```tsx
-<Text variation="body1">Lorem ipsum dolor sit</Text>
+<ThemeProvider components={{ textProps: { h1: { fontSize: 32 }, gutterBottomSpace: 16 } }}>
+  <App />
+</ThemeProvider>
 ```
 
-## Related Utilities
+## Internal logic
 
-- `generateTextStyles` - Generates theme-based styles for the text component.
-- `maxLength` - Utility to truncate string with ellipsis (...) if needed.
-- `useRestyle` - Hook to map style props (margin, padding, etc.) into style.
+- **Max length**: if `maxLength` is passed and `children` isn't a string, the component throws `maxLength props must be used with string`.
+- **Memoized children**: the truncated children are only recomputed when `children` or `maxLength` change.
+- **Style props**: flat style props are extracted with [`useRestyle`](/hooks/use-restyle) and merged into the final style array, in this order: generated styles, theme `style`, style props, `style`.
+
+## Examples
+
+### Variations and states
+
+```tsx
+<Text variation="h1">Heading</Text>
+<Text variation="body1" gutterBottom>Body text with a bottom margin</Text>
+<Text variation="caption" color="gray">Caption</Text>
+<Text error>Something went wrong</Text>
+<Text isActive activeColor="blue">Active</Text>
+<Text disabled>Disabled</Text>
+<Text maxLength={20}>Lorem ipsum dolor sit amet consectetur adipisicing elit.</Text>
+```
+
+### Custom styles
+
+```tsx
+<Text style={{ fontSize: 30, fontWeight: '400' }}>Using style</Text>
+<Text sx={{ size: 30, weight: '400' }}>Using sx</Text>
+```
+
+### Helper text
+
+```tsx
+<TextField placeholder="Email" error={!!error} />
+<FormHelperText error={!!error}>{error ?? 'We never share your e-mail'}</FormHelperText>
+```
+
+### iOS design
+
+```tsx
+import { Text, ThemeProvider } from 'react-native-material-elements';
+
+export const App = () => (
+  <ThemeProvider design="ios">
+    <Text variation="h1">Settings</Text>
+    <Text variation="body1">Uses the iOS body style and label color</Text>
+    {/* The component prop wins over the ThemeProvider */}
+    <Text design="material" variation="body1">
+      Material text
+    </Text>
+  </ThemeProvider>
+);
+```

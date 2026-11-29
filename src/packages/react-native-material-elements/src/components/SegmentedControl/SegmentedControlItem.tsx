@@ -72,7 +72,7 @@ export const SegmentedControlItem = ({
 
   return (
     <BaseButton
-      baseButtonContainerStyle={styles.item}
+      buttonContainerStyle={styles.item}
       style={[styles.baseButton, segmentItemStyle]}
       disableScaleAnimation
       onPress={onPress}

@@ -39,6 +39,11 @@ Props for the container that renders the list of dropdown items, extending from 
 - `searchPlaceholder?: string` - Placeholder text inside the search input when it is empty.
 - `searchProps?: IconInputProps` - Customizes the search input, allowing styling, events, or icons.
 - `searchContainerProps?: Omit<BoxProps, 'children'>` - Props for customizing the search container.
+- `design?: 'material' | 'ios'` - Visual design of the dropdown. Defaults to the `ThemeProvider` `design`, then `'material'`.
+
+#### iOS design
+
+With `design="ios"` the list is rendered like an iOS pop-up menu: 14 pt radius, elevated background, soft iOS shadow and a blue checkmark on the selected item. See the [full DropDown page](../docs/pages/components/drop-down.md#design-material-vs-ios) for the details.
 
 ### `DropDownProps<T extends DropDownData>`
 

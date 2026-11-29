@@ -1,6 +1,7 @@
 import React from 'react';
 import { ColorSchemeName, ColorValue, Text } from 'react-native';
 import { BaseStyles, ElementTextStyleProps, StyledProps } from '../../libraries/style/styleTypes';
+import { Design, IOSColors } from '../../libraries/themes/design';
 import { ThemeDimensions, WithThemeComponentConfig } from '../../libraries/themes/theme';
 /**
  * Defines the possible variations for text components.
@@ -85,6 +86,12 @@ export interface TextProps extends React.ComponentPropsWithRef<typeof Text>, Sty
    * Change the color of the text
    */
   color?: ColorValue;
+
+  /**
+   * Visual language of the text. `ios` uses the iOS type scale, system font and label colors on every platform.
+   * Takes precedence over the ThemeProvider `design`.
+   */
+  design?: Design;
 }
 
 export type TextStylesArgs = WithThemeComponentConfig<
@@ -102,7 +109,9 @@ export type TextStylesArgs = WithThemeComponentConfig<
     | 'mode'
     | 'color'
     | 'gutterBottomSpace'
+    | 'design'
   > & {
+    iosColors?: IOSColors;
     themeFonts?: ThemeDimensions['font'];
     themeMode?: ColorSchemeName;
   }

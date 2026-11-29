@@ -1,7 +1,14 @@
 import React from 'react';
 import { StyleSheet, TextInputProps, TextStyle, View, ViewStyle } from 'react-native';
 import { ThemedIconProp, useThemedProps } from '../../hooks';
-import { useThemeColorsSelector, useThemeIconInputConfigSelector } from '../../libraries';
+import {
+  Design,
+  iosRadius,
+  useDesign,
+  useIOSColors,
+  useThemeColorsSelector,
+  useThemeIconInputConfigSelector,
+} from '../../libraries';
 import { BaseStyles } from '../../libraries/style/styleTypes';
 import { Box } from '../Box';
 import { BoxProps } from '../types';
@@ -48,9 +55,14 @@ export interface IconInputProps extends TextInputProps, Pick<BoxProps, 'sx'> {
    * Hight of the input component
    */
   inputHeight?: 'small' | 'medium' | 'large';
+  /**
+   * Visual language of the input. `ios` renders a rounded gray-filled field with a footnote label on every platform.
+   * Takes precedence over the ThemeProvider `design`.
+   */
+  design?: Design;
 }
 
-export interface GetIconInputStyles extends Pick<IconInputProps, 'inputHeight'> {}
+export interface GetIconInputStyles extends Pick<IconInputProps, 'inputHeight' | 'design'> {}
 
 export const IconInput: React.FC<IconInputProps> = React.forwardRef<View, IconInputProps>(
   (
@@ -67,10 +79,14 @@ export const IconInput: React.FC<IconInputProps> = React.forwardRef<View, IconIn
       labelStyles,
       inputHeight = 'medium',
       testID,
+      design,
       ...props
     },
     ref,
   ) => {
+    const resolvedDesign = useDesign(design);
+    const isIOS = resolvedDesign === 'ios';
+    const iosColors = useIOSColors();
     const themeColors = useThemeColorsSelector();
     const iconInputThemeConfig = useThemeIconInputConfigSelector();
 
@@ -87,14 +103,19 @@ export const IconInput: React.FC<IconInputProps> = React.forwardRef<View, IconIn
       <View>
         {label && (
           <View style={[styles.labelContainer, labelContainerStyles]}>
-            <Text variation="h5" style={labelStyles}>
+            <Text variation="h5" design={resolvedDesign} color={isIOS ? iosColors.secondaryLabel : undefined} style={labelStyles}>
               {label}
             </Text>
           </View>
         )}
         <Box
-          sx={{ ...inputContainerStyles, ...sx }}
-          style={[styles.inputContainer, iconInputThemeConfig?.inputWrapperStyles, inputWrapperStyles]}
+          sx={{ ...(!isIOS && inputContainerStyles), ...sx }}
+          style={[
+            styles.inputContainer,
+            ...(isIOS ? [styles.iosInputContainer, { backgroundColor: iosColors.tertiaryFill }] : []),
+            iconInputThemeConfig?.inputWrapperStyles,
+            inputWrapperStyles,
+          ]}
           ref={ref}
           testID={`${testID}-wrapper`}>
           {startThemedAdornment && (
@@ -109,8 +130,14 @@ export const IconInput: React.FC<IconInputProps> = React.forwardRef<View, IconIn
             </Box>
           )}
           <BaseInput
-            style={[styles.baseButtonStyles, { color: themeColors.white[900] }, getIconInputStyles({ inputHeight }), style]}
-            placeholderTextColor={themeColors.gray[600]}
+            style={[
+              styles.baseButtonStyles,
+              !isIOS && { color: themeColors.white[900] },
+              getIconInputStyles({ inputHeight, design: resolvedDesign }),
+              style,
+            ]}
+            design={resolvedDesign}
+            placeholderTextColor={isIOS ? iosColors.placeholder : themeColors.gray[600]}
             testID={testID}
             {...props}
           />
@@ -141,6 +168,10 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  iosInputContainer: {
+    borderRadius: iosRadius.md,
+    paddingHorizontal: 12,
   },
   startAdornmentContainer: {
     marginRight: 8,

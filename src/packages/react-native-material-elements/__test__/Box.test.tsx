@@ -12,6 +12,11 @@ describe('Box Component', () => {
     jest.clearAllMocks();
   });
 
+  it('should not forward the design prop to the native view', () => {
+    const { getByTestId } = render(<Box design="ios" testID={mockTestId} />);
+    expect(getByTestId(mockTestId).props.design).toBeUndefined();
+  });
+
   it('should match the snapshot', async () => {
     const { toJSON } = render(<Box sx={{ bg: 'red', r: 10, w: 20, h: 20 }} />);
     await waitFor(() => {

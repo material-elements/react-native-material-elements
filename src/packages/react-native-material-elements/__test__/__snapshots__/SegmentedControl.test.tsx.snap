@@ -74,7 +74,9 @@ exports[`SegmentedControl component should render correctly with default props 1
               {
                 "alignSelf": "flex-start",
               },
-              undefined,
+              {
+                "flex": 1,
+              },
             ],
           ]
         }
@@ -171,7 +173,9 @@ exports[`SegmentedControlItem component should render correctly with default pro
           {
             "alignSelf": "flex-start",
           },
-          undefined,
+          {
+            "flex": 1,
+          },
         ],
       ]
     }

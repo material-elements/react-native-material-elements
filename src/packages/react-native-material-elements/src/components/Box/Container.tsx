@@ -6,7 +6,21 @@ import { containerStyles, generateContainerStyles, generateContainerWrapperStyle
 import { ContainerProps } from './Box.types';
 
 export const Container = React.forwardRef<View, ContainerProps>(
-  ({ sx, style, maxWidth, disableGutters, flex, children, containerStyles: containerWrapperStyles, testID, ...props }, ref) => {
+  (
+    {
+      sx,
+      style,
+      maxWidth,
+      disableGutters,
+      flex,
+      children,
+      containerStyles: containerWrapperStyles,
+      testID,
+      design: _design,
+      ...props
+    },
+    ref,
+  ) => {
     const { getStyleFromProps } = useRestyle(props);
     const containerWrapperTestId = testID ? `${testID}_outer` : undefined;
 

@@ -28,10 +28,16 @@ The `AccordionSummary` component accepts all props from the React Native `Toucha
 | `contentKey`                      | Prop to identify when the content of `accordionDetails` changes. | Helps manage the state of accordion details when content changes.       |
 | `square`                          | Determines if the accordion has square corners.                  | If true, the accordion corners will be square.                          |
 | `disable`                         | Disables the accordion.                                          | If true, the accordion will be non-interactive.                         |
+| `design`                          | Visual language: `'material'` (default) or `'ios'`.              | Takes precedence over the `ThemeProvider` `design`.                     |
 
 The `AccordionDetails` component accepts all props from the React Native `View` component, in addition to the following props:
 
 - **`disable?: boolean`** - Disables the accordion details.
+- **`design?: 'material' | 'ios'`** - Visual language of the details. Takes precedence over the `ThemeProvider` `design`.
+
+## iOS design
+
+With `design="ios"` (or `<ThemeProvider design="ios">`) the accordion is a rounded grouped row: the summary is a 44pt row with a gray press highlight and, without an `expandIcon`, a chevron that rotates 90° when expanded. See the [full documentation](../docs/pages/components/accordion.md) for details.
 
 ## Example
 

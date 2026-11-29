@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Animated, LayoutChangeEvent, LayoutRectangle } from 'react-native';
-import { useThemeColorsSelector } from '../../libraries';
+import { Animated, LayoutChangeEvent, LayoutRectangle, View } from 'react-native';
+import { useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { Text } from '../Typography';
 import { InputLabelProps } from './Input.types';
 import { labelTextStyles, labelTransformStyle } from './TextField.style';
@@ -18,9 +18,12 @@ export const InputLabel: React.FC<InputLabelProps> = function ({
   errorColor,
   ignoreOpacityOnNonEditable,
   variant = 'outlined',
+  design,
   ...props
 }) {
   const themeColors = useThemeColorsSelector();
+  const isIOS = useDesign(design) === 'ios';
+  const iosColors = useIOSColors();
 
   const [textLayoutRect, setTextLayoutRect] = useState<LayoutRectangle>();
   const textHeight = textLayoutRect?.height ?? TEXT_FONT_DEFAULT_HEIGHT;
@@ -47,6 +50,25 @@ export const InputLabel: React.FC<InputLabelProps> = function ({
     const { layout } = event.nativeEvent;
     setTextLayoutRect(layout);
   };
+
+  if (isIOS) {
+    // iOS has no floating label, the label is a static caption above the field
+    return (
+      <View style={labelContainerStyles}>
+        <Text
+          variation="h5"
+          design="ios"
+          color={iosColors.secondaryLabel}
+          error={error}
+          errorColor={errorColor}
+          disabled={editable === false}
+          style={style}
+          {...props}>
+          {placeholder}
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <Animated.View style={[styles, labelContainerStyles]}>

@@ -10,9 +10,9 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { useThemeColorsSelector } from '../../libraries';
+import { Design, useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { VariantTypes } from '../../utils';
-import { getOtpInputStyles } from './TextField.style';
+import { getIOSOtpInputStyles, getOtpInputStyles } from './TextField.style';
 
 export type OtpInputVariation = 'outlined' | 'underlined';
 export type OTPInputProps = Omit<TextInputProps, 'onChange' | 'value' | 'onChangeText' | 'defaultValue'> & {
@@ -65,6 +65,11 @@ export type OTPInputProps = Omit<TextInputProps, 'onChange' | 'value' | 'onChang
    * Can be a string (e.g., "123") or number (e.g., 123) and will be split across input boxes.
    */
   defaultValue?: number | string;
+  /**
+   * Visual language of the input. `ios` renders rounded gray-filled boxes (or underlines) with iOS colors on every platform.
+   * Takes precedence over the ThemeProvider `design`.
+   */
+  design?: Design;
 };
 
 export const OTPInput: React.FC<OTPInputProps> = ({
@@ -80,6 +85,7 @@ export const OTPInput: React.FC<OTPInputProps> = ({
   variant = 'secondary',
   variation = 'outlined',
   testID = 'otp-input',
+  design,
   ...props
 }) => {
   const [otp, setOtp] = useState<string[]>(new Array(length).fill(''));
@@ -89,6 +95,8 @@ export const OTPInput: React.FC<OTPInputProps> = ({
   const isUnderLineInput = variation === 'underlined';
 
   const themeColors = useThemeColorsSelector();
+  const isIOS = useDesign(design) === 'ios';
+  const iosColors = useIOSColors();
 
   const handleChangeText = (text: string, index: number) => {
     if (text.length > 1) {
@@ -154,16 +162,27 @@ export const OTPInput: React.FC<OTPInputProps> = ({
         key={index}
         style={StyleSheet.flatten([
           styles.input,
-          getOtpInputStyles({
-            length,
-            colors: themeColors,
-            variant,
-            isFocused: focusedIndex === index,
-            square,
-            error,
-            tintColor,
-            offTintColor,
-          }),
+          isIOS
+            ? getIOSOtpInputStyles({
+                length,
+                colors: iosColors,
+                isFocused: focusedIndex === index,
+                square,
+                error,
+                tintColor,
+                offTintColor,
+                underlined: isUnderLineInput,
+              })
+            : getOtpInputStyles({
+                length,
+                colors: themeColors,
+                variant,
+                isFocused: focusedIndex === index,
+                square,
+                error,
+                tintColor,
+                offTintColor,
+              }),
           inputStyles,
           isUnderLineInput && styles.underLineInput,
         ])}
@@ -176,6 +195,7 @@ export const OTPInput: React.FC<OTPInputProps> = ({
         onFocus={() => handleFocus(index)}
         onBlur={handleBlur}
         selectTextOnFocus
+        {...(isIOS && { selectionColor: iosColors.blue })}
         testID={`${testID}-${index}`}
         {...props}
       />

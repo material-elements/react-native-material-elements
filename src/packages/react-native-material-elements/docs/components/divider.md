@@ -38,6 +38,7 @@ Props for the Divider component, extending the base View component props.
 - `textAlign?: DividerChildAlignment`: Specifies the alignment of a child component within the divider.
 - `orientation?: DividerOrientation`: Specifies the orientation of the divider.
 - `dividerBorderStyles?: StyleProp<ViewStyle>`: Custom style for the divider border elements.
+- `design?: 'material' | 'ios'`: Visual language of the divider. Takes precedence over the `ThemeProvider` `design`.
 - `leftDividerBorderStyle?: StyleProp<ViewStyle>`: Specifies styles for the left divider border element.
 - `rightDividerBorderStyle?: StyleProp<ViewStyle>`: Specifies styles for the right divider border element.
 
@@ -66,6 +67,10 @@ Props for generating the styles of the Divider.
 - `dividerRootLayoutRect?: LayoutRectangle`: Layout rectangle of the root divider.
 
 You can use these interfaces and types as props and options when using the Divider component in your React Native application.
+
+## iOS design
+
+With `design="ios"` (or `<ThemeProvider design="ios">`) the divider lines are hairlines drawn with the iOS separator color, unless you set `borderColor` or `color`. See the [full documentation](../docs/pages/components/divider.md) for details.
 
 ## Examples
 

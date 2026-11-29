@@ -1,6 +1,6 @@
 import React from 'react';
 import { fireEvent, render, waitFor } from './test-utils';
-import { Image, ImageList, ImageListItem, Text } from '../src';
+import { Image, ImageList, ImageListItem, iosRadius, Text } from '../src';
 import { ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
 
 const mockItemData = [
@@ -203,5 +203,38 @@ describe('ImageListItem Component', () => {
       expect(flattenedStyle.paddingLeft).toEqual(paddingLeft);
       expect(flattenedStyle.paddingRight).toEqual(paddingRight);
     });
+  });
+});
+
+describe('Image iOS design', () => {
+  const imageTestId = 'ios-image-test-id';
+  const source = { uri: mockItemData[0].img };
+
+  it('should round the image corners and still honor the variation', () => {
+    const { getByTestId } = render(
+      <>
+        <Image design="ios" size={50} source={source} testID={imageTestId} />
+        <Image design="ios" size={50} variation="square" source={source} testID="square" />
+      </>,
+    );
+
+    expect(StyleSheet.flatten(getByTestId(imageTestId).props.style).borderRadius).toEqual(iosRadius.md);
+    expect(StyleSheet.flatten(getByTestId('square').props.style).borderRadius).toEqual(0);
+  });
+
+  it('should use the ThemeProvider design and clip the image list item', () => {
+    const { getByTestId } = render(
+      <ImageList>
+        <ImageListItem index={0} listWrapperTestId="wrapper">
+          <Image source={source} testID={imageTestId} />
+        </ImageListItem>
+      </ImageList>,
+      { themeProps: { design: 'ios' } },
+    );
+
+    expect(StyleSheet.flatten(getByTestId(imageTestId).props.style).borderRadius).toEqual(iosRadius.md);
+    const wrapperStyle = StyleSheet.flatten(getByTestId('wrapper').props.style);
+    expect(wrapperStyle.overflow).toEqual('hidden');
+    expect(wrapperStyle.borderRadius).toEqual(iosRadius.md);
   });
 });

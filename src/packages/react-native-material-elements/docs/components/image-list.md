@@ -9,15 +9,21 @@ The `ImageList` component is designed to display a list of images with customiza
 Interface for properties that can be passed to the `ImageList` component, extending the React Native `ScrollView` component.
 
 - **`...`** - (Inherits all props from `ScrollView`)
+- **`design?: 'material' | 'ios'`** - Accepted for API consistency, the list has no visual effect.
 
 ### ImageListItemProps
 
 Interface for properties that can be passed to an individual item (`ImageListItem`) within the `ImageList`.
 
-| Property | Description                            | Usage                                       |
-| -------- | -------------------------------------- | ------------------------------------------- |
-| sx?      | Custom styles for the image list item. | Specifies custom styles using `BaseStyles`. |
-| items?   | Number of items to display.            | Specifies the number of items to display.   |
+| Property | Description                                     | Usage                                               |
+| -------- | ----------------------------------------------- | --------------------------------------------------- |
+| sx?      | Custom styles for the image list item.          | Specifies custom styles using `BaseStyles`.         |
+| items?   | Number of items to display.                     | Specifies the number of items to display.           |
+| design?  | Visual language: 'material' (default) or 'ios'. | Takes precedence over the `ThemeProvider` `design`. |
+
+## iOS design
+
+With `design="ios"` (or `<ThemeProvider design="ios">`) `Image` has rounded (10) corners unless a `variation` is set and `ImageListItem` clips its content with rounded corners. See the [full documentation](../docs/pages/components/image.md) for details.
 
 ## Examples
 

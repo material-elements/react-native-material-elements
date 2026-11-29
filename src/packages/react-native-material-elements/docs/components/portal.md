@@ -33,6 +33,7 @@ Props for the container that wraps the modal content. Extends `BoxProps` for sty
 #### Properties
 
 - `onClose` (function, optional): Function which is used to hide the modal.
+- `design` (`'material' | 'ios'`, optional): Visual design of the backdrop. Defaults to the `ThemeProvider` `design`, then `'material'`; the component prop wins.
 
 ### PortalProps
 
@@ -43,6 +44,11 @@ Props for the `Portal` component that manages portal creation and visibility. Ex
 - `children` (React.ReactNode): The content to render inside the portal.
 - `modalContainerProps` (ModalContainerProps, optional): Props for the container around the modal content.
 - `onClose` (function, optional): Function which is used to hide the modal.
+- `design` (`'material' | 'ios'`, optional): Passed to the `ModalContainer`, see above.
+
+## iOS design
+
+With `design="ios"` (or `<ThemeProvider design="ios">`) the dim behind the content is the iOS system overlay (`rgba(0,0,0,0.4)` in light mode, `rgba(0,0,0,0.6)` in dark mode). See the [full documentation](../docs/pages/components/portal.md#design-material-vs-ios) for details.
 
 ## Examples
 

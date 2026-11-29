@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { QuantityStepper } from '../src';
 import { fireEvent, render, waitFor } from './test-utils';
 
@@ -78,5 +79,32 @@ describe('QuantityStepper Component', () => {
     fireEvent.press(increment);
     expect(mockOnDecrement).not.toHaveBeenCalled();
     expect(mockOnIncrement).toHaveBeenCalledTimes(0);
+  });
+
+  it('should render the iOS stepper with a tinted fill and still trigger the callbacks', () => {
+    const { getByTestId, toJSON } = render(
+      <QuantityStepper
+        design="ios"
+        value={5}
+        onIncrement={mockOnIncrement}
+        onDecrement={mockOnDecrement}
+        onIncrementTestId={mockOnIncrementTestId}
+        onDecrementTestId={mockOnDecrementTestId}
+      />,
+    );
+
+    fireEvent.press(getByTestId(mockOnIncrementTestId));
+    fireEvent.press(getByTestId(mockOnDecrementTestId));
+    expect(mockOnIncrement).toHaveBeenCalledTimes(1);
+    expect(mockOnDecrement).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(toJSON())).toContain('rgba(118,118,128,0.12)');
+  });
+
+  it('should use the ThemeProvider design and dim the disabled button', () => {
+    const { getByTestId } = render(<QuantityStepper value={0} onDecrementTestId={mockOnDecrementTestId} />, {
+      themeProps: { design: 'ios' },
+    });
+
+    expect(StyleSheet.flatten(getByTestId(mockOnDecrementTestId).props.style).opacity).toBe(0.4);
   });
 });

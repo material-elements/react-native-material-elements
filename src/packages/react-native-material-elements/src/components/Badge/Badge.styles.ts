@@ -1,13 +1,40 @@
 import { TextStyle, ViewStyle } from 'react-native';
+import { iosFont, iosFontFamily, iosRadius } from '../../libraries/themes/design';
 import { getVariant } from '../../utils';
 import {
   AnchorOrigin,
   BadgeContentDefaultStylesProps,
   GenerateBadgeContainerStylesProps,
   GenerateBadgeStylesProps,
+  IOSBadgeStylesProps,
   PlaceBadgeBasedPosition,
 } from './Badge.types';
 import { BADGE_DEFAULT_RADIUS } from './constants';
+
+const IOS_BADGE_SIZE = 18;
+const IOS_BADGE_DOT_SIZE = 10;
+
+export const iosBadgeStyles = ({ colors, variant, backgroundColor }: IOSBadgeStylesProps): ViewStyle => {
+  const isDotVariation = variant === 'dot';
+  const size = isDotVariation ? IOS_BADGE_DOT_SIZE : IOS_BADGE_SIZE;
+
+  return {
+    backgroundColor: backgroundColor ?? colors.red,
+    minWidth: size,
+    minHeight: size,
+    borderRadius: iosRadius.pill,
+    paddingLeft: isDotVariation ? 0 : 5,
+    paddingRight: isDotVariation ? 0 : 5,
+    paddingTop: 0,
+    paddingBottom: 0,
+  };
+};
+
+export const iosBadgeContentStyles: TextStyle = {
+  fontSize: iosFont.footnote,
+  fontWeight: '600',
+  ...(iosFontFamily && { fontFamily: iosFontFamily }),
+};
 
 export const badgeContentDefaultStyles = ({ variation }: BadgeContentDefaultStylesProps): TextStyle => {
   const baseStyles: TextStyle = {

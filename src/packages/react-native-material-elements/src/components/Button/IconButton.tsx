@@ -1,10 +1,10 @@
 import React, { useMemo } from 'react';
 import { StyleProp, View, ViewStyle } from 'react-native';
 import { useRestyle, useThemedProps } from '../../hooks';
-import { useThemeColorsSelector, useThemeIconButtonConfigSelector } from '../../libraries';
+import { useDesign, useIOSColors, useThemeColorsSelector, useThemeIconButtonConfigSelector } from '../../libraries';
 import { merge } from '../../utils';
 import { BaseButton } from './BaseButton';
-import { getButtonStyles } from './Button.styles';
+import { getButtonStyles, getIOSButtonStyles } from './Button.styles';
 import { IconButtonProps } from './Button.types';
 
 export const IconButton = React.forwardRef<View, IconButtonProps>(
@@ -21,12 +21,15 @@ export const IconButton = React.forwardRef<View, IconButtonProps>(
       overrideRootVariation = false,
       rippleEdge = 'center',
       variation = 'roundedIconButton',
+      design,
       ...props
     },
     ref,
   ) => {
     const { getStyleFromProps } = useRestyle(props);
     const themeColors = useThemeColorsSelector();
+    const isIOS = useDesign(design) === 'ios';
+    const iosColors = useIOSColors();
     const iconButtonThemeConfig = useThemeIconButtonConfigSelector();
     const { icon: themedIcon } = useThemedProps({
       icon,
@@ -70,18 +73,21 @@ export const IconButton = React.forwardRef<View, IconButtonProps>(
 
     const iconButtonStyles = useMemo(
       () =>
-        getButtonStyles({
-          variation: iconButtonVariation(),
-          disabled,
-          themeColors,
-        }),
+        isIOS
+          ? getIOSButtonStyles({ colors: iosColors, variation: iconButtonVariation(), disabled })
+          : getButtonStyles({
+              variation: iconButtonVariation(),
+              disabled,
+              themeColors,
+            }),
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      [disabled, overrideRootVariation, themeColors, variation],
+      [disabled, overrideRootVariation, themeColors, variation, isIOS, iosColors],
     );
 
     return (
       <BaseButton
         ref={ref}
+        design={design}
         style={[iconButtonStyles, getStyleFromProps(), generateButtonStyles()]}
         rippleProps={mergeRippleProps}
         disableRipple={iconButtonDisableRipple()}

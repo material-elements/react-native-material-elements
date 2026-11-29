@@ -1,5 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
+import { Design } from '../../libraries/themes/design';
 import { BaseStyles, StyledProps } from '../../libraries/style/styleTypes';
 import { BaseButtonProps } from '../Button/Button.types';
 import { ImageProps } from '../Image/Image.types';
@@ -19,12 +20,21 @@ export interface CardProps extends React.ComponentPropsWithRef<typeof View>, Sty
    * Variation of the card, such as 'outlined'.
    */
   variation?: CardVariations;
+  /**
+   * Visual language of the card. `ios` renders a rounded, softly shadowed surface like the native iOS look.
+   * Falls back to the ThemeProvider `design`, then `material`.
+   */
+  design?: Design;
 }
 
 export type CardMediaProps = ImageProps;
 
 export interface CardHeaderProps extends React.ComponentPropsWithRef<typeof View>, StyledProps {
   sx?: BaseStyles;
+  /**
+   * Visual language of the component. Falls back to the ThemeProvider `design`, then `material`.
+   */
+  design?: Design;
 }
 
 export type CardContentProps = CardHeaderProps;

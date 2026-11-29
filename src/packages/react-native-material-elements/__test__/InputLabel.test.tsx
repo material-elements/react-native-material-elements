@@ -23,3 +23,17 @@ describe('InputLabel', () => {
     expect(textElement.props.style).toEqual({ color: gray[800], fontSize: 14 });
   });
 });
+
+describe('InputLabel ios design', () => {
+  it('should render a static secondary label without the floating animation', () => {
+    const { getByText } = render(<InputLabel design="ios" placeholder="Name" />);
+    expect(getByText('Name').props.style).toEqual(
+      expect.objectContaining({ fontSize: 15, color: 'rgba(60,60,67,0.6)', fontWeight: '400' }),
+    );
+  });
+
+  it('should use the iOS red for the error state', () => {
+    const { getByText } = render(<InputLabel design="ios" placeholder="Name" error />);
+    expect(getByText('Name').props.style).toEqual(expect.objectContaining({ color: '#FF3B30' }));
+  });
+});

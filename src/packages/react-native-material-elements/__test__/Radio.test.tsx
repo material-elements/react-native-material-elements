@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, waitFor } from './test-utils';
 import { Radio, RadioCircle, Text } from '../src';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { RADIO_LARGE, RADIO_MEDIUM, RADIO_SMALL } from '../src/components/Radio/constants';
 
 describe('Radio Component', () => {
@@ -201,5 +201,54 @@ describe('Radio Circle', () => {
 
     expect(radio).toBeDefined();
     expect(radio.props.style.width).toEqual(RADIO_SMALL);
+  });
+});
+
+describe('Radio ios design', () => {
+  const mockOnPress = jest.fn();
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should render a row with a trailing blue checkmark only when active', () => {
+    const { getByTestId, queryByTestId, getByText, rerender } = render(<Radio design="ios" isActive label="Option" />);
+    expect(getByText('Option').props.style).toEqual(expect.objectContaining({ fontSize: 17, fontWeight: '400' }));
+    expect(StyleSheet.flatten(getByTestId('radio-item-test-id').props.style)).toEqual(
+      expect.objectContaining({ borderColor: '#007AFF', borderRightWidth: 2.5 }),
+    );
+
+    rerender(<Radio design="ios" label="Option" />);
+    expect(queryByTestId('radio-item-test-id')).toBeNull();
+  });
+
+  it('should use the active color, call onPress and not draw the material circle', () => {
+    const { getByTestId, queryByTestId } = render(
+      <Radio design="ios" isActive activeColor="red" onPress={mockOnPress} radioBaseButtonTestId="base" />,
+    );
+    expect(StyleSheet.flatten(getByTestId('radio-item-test-id').props.style)).toEqual(
+      expect.objectContaining({ borderColor: 'red' }),
+    );
+    fireEvent.press(getByTestId('base'), { nativeEvent: {} });
+    expect(mockOnPress).toHaveBeenCalledTimes(1);
+    expect(queryByTestId('radio-item-test-id')?.props.style).not.toEqual(expect.objectContaining({ borderRadius: 100 }));
+  });
+
+  it('should render a hairline separator and dim the row when disabled', () => {
+    const { getByTestId, toJSON } = render(<Radio design="ios" disabled showDivider radioBaseButtonTestId="base" />);
+    expect(StyleSheet.flatten(getByTestId('base').props.style)).toEqual(expect.objectContaining({ opacity: 0.4, minHeight: 44 }));
+    expect(JSON.stringify(toJSON())).toContain(`"height":${StyleSheet.hairlineWidth}`);
+  });
+
+  it('should resolve the design from the ThemeProvider and let the prop win', () => {
+    const { getByTestId } = render(
+      <>
+        <Radio isActive radioItemTestId="themed" />
+        <Radio design="material" isActive radioItemTestId="material" />
+      </>,
+      { themeProps: { design: 'ios' } },
+    );
+    expect(StyleSheet.flatten(getByTestId('themed').props.style)).toEqual(expect.objectContaining({ borderRightWidth: 2.5 }));
+    expect(StyleSheet.flatten(getByTestId('material').props.style)).toEqual(expect.objectContaining({ borderRadius: 100 }));
   });
 });

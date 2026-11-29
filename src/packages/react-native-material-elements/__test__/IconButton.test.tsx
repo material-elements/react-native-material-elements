@@ -1,5 +1,7 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { IconButton } from '../src';
+import { Ripple } from '../src/components/Ripple';
 import { fireEvent, render } from './test-utils';
 
 describe('IconButton', () => {
@@ -26,5 +28,15 @@ describe('IconButton', () => {
     fireEvent.press(button, { nativeEvent: {} });
     expect(mockOnPress).toHaveBeenCalled();
     expect(mockOnPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('should render the iOS design without ripple and with the iOS disabled opacity', () => {
+    const { getByTestId, UNSAFE_queryByType } = render(
+      <IconButton design="ios" variation="squareIconButton" disabled testID={mockIconButtonTestId} />,
+    );
+    const style = StyleSheet.flatten(getByTestId(mockIconButtonTestId).props.style);
+
+    expect(style).toEqual(expect.objectContaining({ borderRadius: 10, opacity: 0.4 }));
+    expect(UNSAFE_queryByType(Ripple)).toBeNull();
   });
 });

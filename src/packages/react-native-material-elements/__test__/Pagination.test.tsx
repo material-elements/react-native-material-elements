@@ -173,4 +173,21 @@ describe('Pagination Component', () => {
     const thirdItem = getByText('3');
     expect(thirdItem).toBeDefined();
   });
+
+  it('should render the iOS design with tinted active item and no ripple', () => {
+    const { getByTestId, getByText } = render(<Pagination design="ios" count={3} activeCount={2} />);
+    const activeItem = getByTestId(`${mockPaginationItemTestId}-2`);
+
+    expect(StyleSheet.flatten(activeItem.props.style)).toEqual(expect.objectContaining({ borderRadius: 999, minWidth: 32 }));
+    expect(StyleSheet.flatten(getByText('2').props.style)).toEqual(
+      expect.objectContaining({ color: '#FFFFFF', fontWeight: '600' }),
+    );
+    expect(StyleSheet.flatten(getByText('1').props.style)).toEqual(expect.objectContaining({ color: '#007AFF' }));
+  });
+
+  it('should use the ThemeProvider design', () => {
+    const { getByTestId } = render(<Pagination count={2} itemShape="rounded" />, { themeProps: { design: 'ios' } });
+
+    expect(StyleSheet.flatten(getByTestId(`${mockPaginationItemTestId}-1`).props.style).borderRadius).toBe(8);
+  });
 });

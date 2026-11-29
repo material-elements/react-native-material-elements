@@ -33,6 +33,40 @@ export const styles = StyleSheet.create({
   radioCircle: {
     borderRadius: 100,
   },
+  iosRoot: {
+    flexDirection: 'column',
+  },
+  iosRow: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 44,
+    paddingVertical: 11,
+    paddingHorizontal: 16,
+  },
+  iosContent: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  iosCheckContainer: {
+    width: 24,
+    height: 24,
+    marginLeft: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iosCheckMark: {
+    width: 9,
+    height: 16,
+    marginTop: -3,
+    borderRightWidth: 2.5,
+    borderBottomWidth: 2.5,
+    transform: [{ rotate: '45deg' }],
+  },
+  iosSeparator: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: 16,
+  },
   radioItemContainer: {
     minWidth: RADIO_ITEM_CONTAINER_DEFAULT_SIZE,
     minHeight: RADIO_ITEM_CONTAINER_DEFAULT_SIZE,

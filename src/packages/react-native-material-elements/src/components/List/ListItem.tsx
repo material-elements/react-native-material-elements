@@ -1,11 +1,11 @@
-import React, { useMemo } from 'react';
-import { StyleSheet, View, ViewStyle } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { GestureResponderEvent, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { useRestyle, useThemedProps } from '../../hooks';
-import { useThemeColorsSelector, useThemeListItemConfigSelector } from '../../libraries';
+import { useDesign, useIOSColors, useThemeColorsSelector, useThemeListItemConfigSelector } from '../../libraries';
 import { merge } from '../../utils';
 import { Box } from '../Box';
 import { BaseButton } from '../Button/BaseButton';
-import { listItemContainerStyles, styles } from './List.style';
+import { iosListItemContainerStyles, iosListStyles, listItemContainerStyles, styles } from './List.style';
 import { ListItemProps } from './List.types';
 import { BOTTOM_LARGE_SPACING, BOTTOM_MEDIUM_SPACING, BOTTOM_SMALL_SPACING } from './constants';
 
@@ -32,6 +32,7 @@ export const ListItem = React.forwardRef<View, ListItemProps>(
       overrideRootBottomSpacing = false,
       showOutline = false,
       outlineWidth = 0.5,
+      design,
       ...props
     },
     ref,
@@ -39,6 +40,28 @@ export const ListItem = React.forwardRef<View, ListItemProps>(
     const themeColors = useThemeColorsSelector();
     const listItemThemeConfig = useThemeListItemConfigSelector();
     const { getStyleFromProps } = useRestyle(props);
+    const iosColors = useIOSColors();
+    const isIOS = useDesign(design) === 'ios';
+    const [pressed, setPressed] = useState(false);
+
+    const buttonProps = isIOS
+      ? {
+          ...props,
+          // The row draws its own gray highlight, so the BaseButton opacity feedback is opted out
+          design: 'material' as const,
+          disableRipple: true,
+          disableScaleAnimation: true,
+          fullWidth: true,
+          onPressIn: (event: GestureResponderEvent) => {
+            setPressed(true);
+            props.onPressIn?.(event);
+          },
+          onPressOut: (event: GestureResponderEvent) => {
+            setPressed(false);
+            props.onPressOut?.(event);
+          },
+        }
+      : { disableRipple, ...props };
 
     const { startAdornment: startThemedAdornment, endAdornment: endThemedAdornment } = useThemedProps({
       startAdornment,
@@ -65,17 +88,43 @@ export const ListItem = React.forwardRef<View, ListItemProps>(
 
     const containerStyles = useMemo(
       () =>
-        listItemContainerStyles({
-          selected,
-          colors: themeColors,
-          selectedColor: listItemSelectedColor,
-          showOutline,
-          outlineWidth,
-          outlineColor: listItemOutlineColor,
-          showDefaultBg,
-          softRadius: softRadius,
-        }),
-      [selected, themeColors, listItemSelectedColor, showOutline, outlineWidth, listItemOutlineColor, showDefaultBg, softRadius],
+        isIOS
+          ? iosListItemContainerStyles({
+              colors: iosColors,
+              selected,
+              selectedColor: listItemSelectedColor,
+              pressed,
+              disabled: props.disabled,
+              showOutline,
+              outlineWidth,
+              outlineColor: listItemOutlineColor,
+              showDefaultBg,
+              softRadius,
+            })
+          : listItemContainerStyles({
+              selected,
+              colors: themeColors,
+              selectedColor: listItemSelectedColor,
+              showOutline,
+              outlineWidth,
+              outlineColor: listItemOutlineColor,
+              showDefaultBg,
+              softRadius: softRadius,
+            }),
+      [
+        isIOS,
+        iosColors,
+        pressed,
+        props.disabled,
+        selected,
+        themeColors,
+        listItemSelectedColor,
+        showOutline,
+        outlineWidth,
+        listItemOutlineColor,
+        showDefaultBg,
+        softRadius,
+      ],
     );
 
     const spacingStyles = useMemo(() => {
@@ -103,19 +152,31 @@ export const ListItem = React.forwardRef<View, ListItemProps>(
       const isStartAdornment = type === 'start';
       const adornmentStyles = isStartAdornment ? mergeStartAdornmentContainerStyles : mergeEndAdornmentContainerStyles;
 
-      return <Box style={StyleSheet.flatten([styles.adornment, adornmentStyles])}>{adornment}</Box>;
+      const iosAdornmentStyles: StyleProp<ViewStyle> = isIOS
+        ? [
+            isStartAdornment ? iosListStyles.startAdornment : iosListStyles.endAdornment,
+            !isStartAdornment && actionType === 'list' && { paddingRight: 16 },
+          ]
+        : undefined;
+
+      return <Box style={StyleSheet.flatten([styles.adornment, iosAdornmentStyles, adornmentStyles])}>{adornment}</Box>;
     };
 
     const renderListItem = () => {
       if (actionType === 'list') {
         return (
-          <View style={[styles.flexContainer, styles.listItemInnerContainer]}>
+          <View style={[styles.flexContainer, styles.listItemInnerContainer, ...(isIOS ? [iosListStyles.row] : [])]}>
             {renderAdornment('start', startThemedAdornment)}
             <Box sx={{ f: 1 }}>
               <BaseButton
-                disableRipple={disableRipple}
-                style={[styles.baseButton, listItemThemeConfig?.style, getStyleFromProps(), style]}
-                {...props}>
+                style={[
+                  styles.baseButton,
+                  ...(isIOS ? [iosListStyles.rowButton] : []),
+                  listItemThemeConfig?.style,
+                  getStyleFromProps(),
+                  style,
+                ]}
+                {...buttonProps}>
                 <View style={[styles.flexContainer]}>{children}</View>
               </BaseButton>
             </Box>
@@ -126,10 +187,16 @@ export const ListItem = React.forwardRef<View, ListItemProps>(
         return (
           <Box sx={{ f: 1 }}>
             <BaseButton
-              disableRipple={disableRipple}
-              style={[styles.baseButton, listItemThemeConfig?.style, getStyleFromProps(), style]}
-              {...props}>
-              <View style={[styles.flexContainer]}>
+              style={[
+                styles.baseButton,
+                ...(isIOS ? [iosListStyles.rowButton] : []),
+                ...(isIOS ? [iosListStyles.rootRowButton] : []),
+                listItemThemeConfig?.style,
+                getStyleFromProps(),
+                style,
+              ]}
+              {...buttonProps}>
+              <View style={[styles.flexContainer, ...(isIOS ? [iosListStyles.rootRowContent] : [])]}>
                 {renderAdornment('start', startThemedAdornment)}
                 {children}
                 {renderAdornment('end', endThemedAdornment)}

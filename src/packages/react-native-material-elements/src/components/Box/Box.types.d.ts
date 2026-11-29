@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, ViewStyle } from 'react-native';
+import { Design } from '../../libraries/themes/design';
 import { BaseStyles, StyledProps } from '../../libraries/style/styleTypes';
 
 export interface BoxProps extends React.ComponentPropsWithRef<typeof View>, StyledProps {
@@ -16,6 +17,12 @@ export interface BoxProps extends React.ComponentPropsWithRef<typeof View>, Styl
    * Property for whether the component is animated view or normal view.
    */
   animatedView?: boolean;
+
+  /**
+   * Visual language used by the components. Box is purely structural so it has no visual effect,
+   * the prop is accepted (and not forwarded to the native view) so `design` can be spread uniformly across components.
+   */
+  design?: Design;
 }
 
 /**
@@ -45,6 +52,12 @@ export interface ContainerProps extends React.ComponentPropsWithRef<typeof View>
    * View flex style
    */
   flex?: number;
+
+  /**
+   * Visual language used by the components. Box is purely structural so it has no visual effect,
+   * the prop is accepted (and not forwarded to the native view) so `design` can be spread uniformly across components.
+   */
+  design?: Design;
 }
 
 export interface GenerateContainerWrapperStylesProps extends Pick<ContainerProps, 'flex'> {}

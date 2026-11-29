@@ -1,7 +1,7 @@
 import { fireEvent, render as testRenderer, waitFor } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Card, CardAction, CardContent, CardHeader, CardMedia, gray, Text, ThemeProvider } from '../src';
+import { Card, CardAction, CardContent, CardHeader, CardMedia, getIOSColors, gray, iosRadius, Text, ThemeProvider } from '../src';
 import { render } from './test-utils';
 
 describe('Card Component', () => {
@@ -210,5 +210,66 @@ describe('CardMedia', () => {
 
     expect(element.props.source.uri).toEqual('https://mock-image-url.com');
     expect(toJSON()).toMatchSnapshot();
+  });
+});
+
+describe('Card iOS design', () => {
+  const testID = 'card-ios-test-id';
+  const colors = getIOSColors(false);
+
+  it('should render a rounded surface with a soft shadow and no elevation', () => {
+    const { getByTestId } = render(<Card design="ios" testID={testID} />);
+    const style = StyleSheet.flatten(getByTestId(testID).props.style);
+
+    expect(style.backgroundColor).toEqual(colors.elevatedBackground);
+    expect(style.borderRadius).toEqual(iosRadius.lg);
+    expect(style.elevation).toEqual(0);
+    expect(style.shadowOpacity).toBeGreaterThan(0);
+  });
+
+  it('should render the outlined variation with a hairline border and no shadow', () => {
+    const { getByTestId } = render(<Card design="ios" variation="outlined" testID={testID} />);
+    const style = StyleSheet.flatten(getByTestId(testID).props.style);
+
+    expect(style.borderWidth).toEqual(StyleSheet.hairlineWidth);
+    expect(style.borderColor).toEqual(colors.separator);
+    expect(style.borderRadius).toEqual(iosRadius.lg);
+    expect(style.shadowOpacity).toEqual(0);
+  });
+
+  it('should apply the sx and style props on top of the iOS defaults', () => {
+    const { getByTestId } = render(<Card design="ios" sx={{ bg: 'red', r: 4 }} style={{ borderRadius: 2 }} testID={testID} />);
+    const style = StyleSheet.flatten(getByTestId(testID).props.style);
+
+    expect(style.backgroundColor).toEqual('red');
+    expect(style.borderRadius).toEqual(2);
+  });
+
+  it('should use the ThemeProvider design and let the component design take precedence', () => {
+    const { getByTestId } = testRenderer(
+      <ThemeProvider design="ios">
+        <Card testID="provider-card" />
+        <Card design="material" testID="material-card" />
+      </ThemeProvider>,
+    );
+
+    expect(StyleSheet.flatten(getByTestId('provider-card').props.style).borderRadius).toEqual(iosRadius.lg);
+    expect(StyleSheet.flatten(getByTestId('material-card').props.style).borderRadius).toBeUndefined();
+  });
+
+  it('should pad the header and content and remove the ripple of the action', () => {
+    const { getByTestId } = render(
+      <Card design="ios">
+        <CardHeader design="ios" testID="header" />
+        <CardContent design="ios" testID="content" />
+        <CardAction design="ios" onPress={jest.fn()} testID="action">
+          <Text>Action</Text>
+        </CardAction>
+      </Card>,
+    );
+
+    expect(StyleSheet.flatten(getByTestId('header').props.style).paddingHorizontal).toEqual(16);
+    expect(StyleSheet.flatten(getByTestId('content').props.style).padding).toEqual(16);
+    expect(StyleSheet.flatten(getByTestId('action').props.style).minHeight).toEqual(44);
   });
 });

@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleProp, TouchableWithoutFeedback, ViewStyle } from 'react-native';
 import { StyledProps } from '../../libraries/style/styleTypes';
+import { Design } from '../../libraries/themes/design';
 
 /**
  * Props for the AccordionSummary component.
@@ -87,4 +88,9 @@ export interface AccordionSummaryProps extends React.ComponentPropsWithRef<typeo
   childrenWrapperStyles?: StyleProp<ViewStyle>;
 
   headerTestId?: string;
+  /**
+   * Visual language of the summary row. `ios` renders a grouped row with a press highlight and a chevron that rotates
+   * on expand (used as the default `expandIcon`). Falls back to the ThemeProvider `design`, then `material`.
+   */
+  design?: Design;
 }

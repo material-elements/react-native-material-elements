@@ -15,14 +15,22 @@ import {
   ViewProps,
   ViewStyle,
 } from 'react-native';
-import { useThemeColorsSelector } from '../../libraries';
+import { Design, useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { Theme } from '../../libraries/themes/theme';
 import { maxLength as maxLengthUtile, screenHeight, VariantTypes } from '../../utils';
 import { Button } from '../Button';
 import { ButtonProps } from '../types';
 import { Text } from '../Typography';
 import { HIDE_SNACK_BAR_MESSAGE, SHOW_SNACK_BAR_MESSAGE, SNACK_BAR_SCREEN_GAP } from './constants';
-import { snackbarContainerStyles, snackBarLabelStyles, snackbarRootContainerStyle, styles } from './Snackbar.styles';
+import {
+  iosSnackbarActionLabelStyles,
+  iosSnackbarContainerStyles,
+  iosSnackbarLabelStyles,
+  snackbarContainerStyles,
+  snackBarLabelStyles,
+  snackbarRootContainerStyle,
+  styles,
+} from './Snackbar.styles';
 
 export type SnackbarType = 'error' | 'info' | 'success' | 'warning';
 export interface SnackbarProperties {
@@ -96,6 +104,12 @@ export interface SnackbarProps extends ViewProps {
   messageMaxLength?: number;
   /** Extra space from top or bottom */
   extraSpace?: number;
+  /**
+   * Visual design of the component. `ios` renders a rounded banner with the iOS system colors, soft shadow and a plain
+   * blue text action on every platform, the snackbar `variant` colors are ignored.
+   * Takes precedence over the ThemeProvider `design`.
+   */
+  design?: Design;
 }
 export interface SnackbarRootContainerStylesInterface extends Pick<SnackbarProps, 'horizontal'> {
   translateY: AnimatableNumericValue | `${number}%`;
@@ -129,6 +143,7 @@ export const Snackbar: React.FC<SnackbarProps> = ({
   position = 'bottom',
   horizontal = 'left',
   onLayout,
+  design: designProp,
   ...props
 }) => {
   const positionRef = useRef(position);
@@ -138,6 +153,9 @@ export const Snackbar: React.FC<SnackbarProps> = ({
   const translateY = useRef(new Animated.Value(position === 'top' ? -100 : screenHeight)).current;
   const [visible, setVisible] = useState<boolean>(false);
   const themeColors = useThemeColorsSelector();
+  const design = useDesign(designProp);
+  const iosColors = useIOSColors();
+  const isIOS = design === 'ios';
 
   const [snackbarConfig, setSnackbarConfig] = useState<SnackbarProperties | null>(null);
   const [snackbarRootRectangle, setSnackbarRootRectangle] = useState<LayoutRectangle | null>(null);
@@ -299,7 +317,9 @@ export const Snackbar: React.FC<SnackbarProps> = ({
       <View
         style={StyleSheet.flatten([
           styles.snackbar,
-          snackbarContainerStyles({ colors: themeColors, variant: snackbarConfig?.variant }),
+          isIOS
+            ? iosSnackbarContainerStyles(iosColors)
+            : snackbarContainerStyles({ colors: themeColors, variant: snackbarConfig?.variant }),
           snackBarStyle,
         ])}>
         <View style={styles.snackbarLabelWrapper}>
@@ -311,7 +331,11 @@ export const Snackbar: React.FC<SnackbarProps> = ({
               { paddingLeft: disableLabelContainerPadding ? 0 : 10 },
             ])}>
             {Boolean(snackbarConfig?.message) && (
-              <Text variation="h5" mode="light" style={StyleSheet.flatten([generateLabelStyle, labelStyle])}>
+              <Text
+                variation="h5"
+                mode="light"
+                design={design}
+                style={StyleSheet.flatten([isIOS ? iosSnackbarLabelStyles(iosColors) : generateLabelStyle, labelStyle])}>
                 {renderMessage()}
               </Text>
             )}
@@ -321,9 +345,10 @@ export const Snackbar: React.FC<SnackbarProps> = ({
           <View style={StyleSheet.flatten([styles.snackbarOptionContainer, snackbarOptionContainerStyles])}>
             <Button
               variation="text"
+              design={design}
               label={snackbarConfig?.actionButtonLabel ?? 'HIDE'}
               onPress={actionButtonOnPressHandler}
-              labelStyles={styles.buttonLabel}
+              labelStyles={isIOS ? iosSnackbarActionLabelStyles(iosColors) : styles.buttonLabel}
               style={StyleSheet.flatten([snackbarConfig?.actionButtonStyles, styles.actionButtonContainer])}
               {...actionButtonProps}>
               {snackbarConfig?.actionButtonItem}

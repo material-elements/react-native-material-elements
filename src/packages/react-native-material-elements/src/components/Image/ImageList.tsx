@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { ImageListProps } from './Image.types';
 
 export const ImageList = React.forwardRef<ScrollView, ImageListProps>(
-  ({ style, children, contentContainerStyle, ...props }, ref) => {
+  ({ style, children, contentContainerStyle, design: _design, ...props }, ref) => {
     return (
       <ScrollView
         style={[style]}

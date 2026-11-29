@@ -410,4 +410,65 @@ describe('FormHelperText component', () => {
     const { toJSON } = render(<FormHelperText>Hello</FormHelperText>);
     expect(toJSON()).toMatchSnapshot();
   });
+
+  it('should render the iOS footnote with the secondary label color in the ios design', () => {
+    const { getByText } = render(<FormHelperText design="ios">Hello</FormHelperText>);
+    expect(getByText('Hello').props.style).toEqual(expect.objectContaining({ fontSize: 13, color: 'rgba(60,60,67,0.6)' }));
+  });
+});
+
+describe('Text component ios design', () => {
+  it('should use the iOS type scale and label color', () => {
+    const { getByText } = render(
+      <Text design="ios" variation="h4">
+        Headline
+      </Text>,
+    );
+    expect(getByText('Headline').props.style).toEqual(
+      expect.objectContaining({ fontSize: 17, fontWeight: '600', lineHeight: 22, color: '#000000' }),
+    );
+  });
+
+  it('should use iOS system colors for the error, active and disabled states', () => {
+    const { getByText } = render(
+      <>
+        <Text design="ios" error>
+          error
+        </Text>
+        <Text design="ios" isActive>
+          active
+        </Text>
+        <Text design="ios" disabled>
+          disabled
+        </Text>
+      </>,
+    );
+    expect(getByText('error').props.style).toEqual(expect.objectContaining({ color: '#FF3B30' }));
+    expect(getByText('active').props.style).toEqual(expect.objectContaining({ color: '#007AFF' }));
+    expect(getByText('disabled').props.style).toEqual(expect.objectContaining({ opacity: 0.4 }));
+  });
+
+  it('should still apply the user color and style on top of the iOS defaults', () => {
+    const { getByText } = render(
+      <Text design="ios" variation="h1" color="red" style={{ fontSize: 40 }}>
+        custom
+      </Text>,
+    );
+    const style = StyleSheet.flatten(getByText('custom').props.style);
+    expect(style).toEqual(expect.objectContaining({ color: 'red', fontSize: 40, fontWeight: '700' }));
+  });
+
+  it('should resolve the design from the ThemeProvider and let the prop win', () => {
+    const { getByText } = render(
+      <>
+        <Text variation="body1">themed</Text>
+        <Text design="material" variation="body1">
+          material
+        </Text>
+      </>,
+      { themeProps: { design: 'ios' } },
+    );
+    expect(getByText('themed').props.style).toEqual(expect.objectContaining({ fontSize: 17, fontWeight: '400' }));
+    expect(getByText('material').props.style).not.toEqual(expect.objectContaining({ fontWeight: '400' }));
+  });
 });

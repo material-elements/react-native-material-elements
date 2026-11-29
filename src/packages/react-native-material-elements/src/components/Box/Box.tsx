@@ -9,26 +9,28 @@ export const AnimatedView = React.forwardRef<View, AnimatedViewProps>((props, re
   return <Animated.View {...props} ref={ref} />;
 });
 
-export const Box = React.forwardRef<View, BoxProps>(({ children, style, sx, animatedView = false, ...props }, ref) => {
-  const { getStyleFromProps } = useRestyle(props);
+export const Box = React.forwardRef<View, BoxProps>(
+  ({ children, style, sx, animatedView = false, design: _design, ...props }, ref) => {
+    const { getStyleFromProps } = useRestyle(props);
 
-  const generatedStyles = useMemo(() => {
-    return StyleSheet.create({ boxSX: sx ? generateElementStyles(sx) : {} });
-  }, [sx]);
+    const generatedStyles = useMemo(() => {
+      return StyleSheet.create({ boxSX: sx ? generateElementStyles(sx) : {} });
+    }, [sx]);
 
-  if (animatedView) {
+    if (animatedView) {
+      return (
+        <AnimatedView ref={ref} style={[generatedStyles.boxSX, getStyleFromProps(), style]} {...props}>
+          {children}
+        </AnimatedView>
+      );
+    }
+
     return (
-      <AnimatedView ref={ref} style={[generatedStyles.boxSX, getStyleFromProps(), style]} {...props}>
+      <View ref={ref} style={[generatedStyles.boxSX, getStyleFromProps(), style]} {...props}>
         {children}
-      </AnimatedView>
+      </View>
     );
-  }
-
-  return (
-    <View ref={ref} style={[generatedStyles.boxSX, getStyleFromProps(), style]} {...props}>
-      {children}
-    </View>
-  );
-});
+  },
+);
 
 Box.displayName = 'Box';

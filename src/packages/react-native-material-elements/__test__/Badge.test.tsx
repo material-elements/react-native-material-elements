@@ -1,6 +1,6 @@
 import { render as testRenderer } from '@testing-library/react-native';
 import React from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   Badge,
   BADGE_BOTTOM_LEFT_POSITION,
@@ -258,5 +258,42 @@ describe('Badge', () => {
     const { getByText } = render(<Badge badgeContent={'Save'} />);
     const content = getByText('Save');
     expect(content).toBeDefined();
+  });
+
+  describe('ios design', () => {
+    const flat = (style: unknown) => StyleSheet.flatten(style as any);
+    const systemRed = /^#FF(3B30|453A)$/;
+
+    it('should render the red system pill with white semibold text', () => {
+      const { getByTestId, getByText } = render(<Badge design="ios" badgeContent={5} testID="badge" />);
+
+      expect(flat(getByTestId('badge').props.style)).toEqual(
+        expect.objectContaining({
+          backgroundColor: expect.stringMatching(systemRed),
+          minWidth: 18,
+          minHeight: 18,
+          borderRadius: 999,
+        }),
+      );
+      expect(flat(getByText('5').props.style)).toEqual(
+        expect.objectContaining({ color: 'white', fontSize: 13, fontWeight: '600' }),
+      );
+    });
+
+    it('should render a smaller dot and keep an explicit variation color', () => {
+      const { getByTestId } = render(<Badge design="ios" variant="dot" variation="success" testID="badge" />);
+      const style = flat(getByTestId('badge').props.style);
+
+      expect(style).toEqual(expect.objectContaining({ minWidth: 10, minHeight: 10 }));
+      expect(style.backgroundColor).not.toMatch(systemRed);
+    });
+
+    it('should follow the ThemeProvider design and let the component design win', () => {
+      const themed = render(<Badge badgeContent={5} testID="badge" />, { themeProps: { design: 'ios' } });
+      expect(flat(themed.getByTestId('badge').props.style).backgroundColor).toMatch(systemRed);
+
+      const material = render(<Badge design="material" badgeContent={5} testID="badge" />, { themeProps: { design: 'ios' } });
+      expect(flat(material.getByTestId('badge').props.style).backgroundColor).not.toMatch(systemRed);
+    });
   });
 });

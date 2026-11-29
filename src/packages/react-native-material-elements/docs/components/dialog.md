@@ -22,6 +22,11 @@ The `DialogProps` interface extends `PortalProps` and defines additional propert
 #### Props
 
 - `dialogContainerProps?: Omit<BoxProps, 'children'>`: Props to be passed to the dialog container.
+- `design?: 'material' | 'ios'`: Visual design of the dialog and its parts (`DialogTitle`, `DialogContent`, `DialogContentText`, `DialogActions`). Defaults to the `ThemeProvider` `design`, then `'material'`; the component prop wins.
+
+### iOS design
+
+With `design="ios"` (or `<ThemeProvider design="ios">`) the dialog is a centered 270pt wide, 14pt radius `UIAlertController` style alert with a centered title and message, an iOS dim backdrop and hairline separated full-width text actions (the last one bold). See the [full documentation](../docs/pages/components/dialog.md#design-material-vs-ios) for details.
 
 ### `DialogActionsProps`
 

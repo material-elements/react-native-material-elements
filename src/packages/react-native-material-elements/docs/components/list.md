@@ -17,6 +17,7 @@ Interface for the List component properties, extending the properties of a View 
 - `subheaderContainerStyles?: ViewStyles : Styles for the container of the subheader.
 - `subheaderProps?: Omit<TextProps, 'children'>`: Properties for the subheader text component.
 - `disablePadding?: boolean`: If true, vertical padding is removed from the list.
+- `design?: 'material' | 'ios'`: Visual language of the list. Takes precedence over the `ThemeProvider` `design`.
 
 ### `ListItemProps`
 
@@ -28,6 +29,7 @@ Interface for the ListItem component properties, extending from BaseButtonProps.
 - `endAdornment?: React.ReactNode`: Optional element to be displayed at the end of the ListItem.
 - `endAdornmentContainerStyles?: ViewStyles: Optional styles for the container of the endAdornment.
 - `selected?: boolean`: Use to apply selected styling.
+- `design?: 'material' | 'ios'`: Visual language of the row. Takes precedence over the `ThemeProvider` `design`.
 
 ### `ListItemIconProps`
 
@@ -63,6 +65,10 @@ Interface for styles related to the ListItem container, focusing on the selected
 Interface for styles related to the List component, focusing on the disablePadding property.
 
 These interfaces and types provide flexibility and customization options when using the List component in your React Native applications.
+
+## iOS design
+
+With `design="ios"` (or `<ThemeProvider design="ios">`) the list is an inset grouped table: a rounded section with hairline inset separators, 44pt rows with a gray press highlight and no ripple. `ListItem`, `ListItemText` and `ListItemIcon` also accept `design`. See the [full documentation](../docs/pages/components/list.md) for details.
 
 ## Examples
 

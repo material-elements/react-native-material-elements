@@ -2,6 +2,7 @@ import React from 'react';
 import { ColorValue, TextStyle, View, ViewStyle } from 'react-native';
 import { ThemedIconProp } from '../../hooks';
 import { BaseStyles, StyledProps } from '../../libraries/style/styleTypes';
+import { Design } from '../../libraries/themes/design';
 import { Theme } from '../../libraries/themes/theme';
 import { BaseButtonProps } from '../Button/Button.types';
 import { TextProps } from '../Typography/Text.types';
@@ -47,6 +48,12 @@ export interface ListProps extends React.ComponentPropsWithRef<typeof View>, Sty
    * This property is useful to adjust the spacing within the List component.
    */
   disablePadding?: boolean;
+
+  /**
+   * Visual language of the list. `ios` renders an inset grouped list: a rounded section with hairline inset separators.
+   * Falls back to the ThemeProvider `design`, then `material`.
+   */
+  design?: Design;
 }
 
 /**
@@ -144,6 +151,12 @@ export interface ListItemProps extends Omit<BaseButtonProps, 'sx'>, StyledProps 
    * Soft border radius
    */
   softRadius?: boolean;
+
+  /**
+   * Visual language of the row. `ios` renders a 44pt grouped table row with a gray press highlight and no ripple.
+   * Falls back to the ThemeProvider `design`, then `material`.
+   */
+  design?: Design;
 }
 
 /**

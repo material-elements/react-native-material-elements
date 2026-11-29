@@ -10,8 +10,10 @@ import {
   ViewStyle,
 } from 'react-native';
 import { useRestyle } from '../../hooks';
-import { useThemeColorsSelector } from '../../libraries';
+import { useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { StyledProps } from '../../libraries/style/styleTypes';
+import { Design } from '../../libraries/themes/design';
+import { IOSColors } from '../../libraries/themes/design';
 import { Theme } from '../../libraries/types';
 import { MeasureElementRect, PortalProps } from '../../types';
 import { screenHeight, screenWidth } from '../../utils';
@@ -56,10 +58,17 @@ export type MenuProps = ViewProps & {
   portalTestId?: string;
 
   portalProps?: PortalProps;
+
+  /**
+   * Visual design of the component. `ios` renders a rounded context menu with a soft iOS shadow on every platform.
+   * Defaults to the `design` of the ThemeProvider, then `material`.
+   */
+  design?: Design;
 } & StyledProps;
 
 export type MenuContainerStyle = Pick<MenuProps, 'borderColor' | 'width' | 'height' | 'backgroundColor' | 'fullWidth'> & {
   theme: Theme;
+  iosColors?: IOSColors;
 };
 
 const SCREEN_SIDE_SPACER = 30;
@@ -83,12 +92,15 @@ export const Menu = React.forwardRef<View, MenuProps>(
       fullWidth = false,
       menuYPosSpacer = MENU_Y_POS_SPACER,
       screenSideSpacer = SCREEN_SIDE_SPACER,
+      design,
       ...props
     },
     ref,
   ) => {
     const [menuRect, setMenuRect] = useState<LayoutRectangle | null>(null);
     const themeColors = useThemeColorsSelector();
+    const isIOS = useDesign(design) === 'ios';
+    const iosColors = useIOSColors();
     const { getStyleFromProps } = useRestyle(props);
 
     const { modalContainerProps, ...rest } = portalProps || {};
@@ -136,8 +148,16 @@ export const Menu = React.forwardRef<View, MenuProps>(
         <Animated.View
           style={[
             styles.menuContainer,
+            isIOS && styles.iosMenuContainer,
             animatedStyles,
-            menuContainerStyle({ theme: themeColors, width, height, backgroundColor, fullWidth }),
+            menuContainerStyle({
+              theme: themeColors,
+              width,
+              height,
+              backgroundColor,
+              fullWidth,
+              iosColors: isIOS ? iosColors : undefined,
+            }),
             getStyleFromProps(),
             style,
           ]}

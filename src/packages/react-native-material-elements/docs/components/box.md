@@ -6,6 +6,11 @@ The `Box` component is a versatile container element that allows for easy layout
 
 - `sx'` - Object containing style properties for the Box (uses BaseStyles from styleTypes).
 - `children` - React node(s) to be rendered inside the Box..
+- `design` - Visual language: `'material'` (default) or `'ios'`. `Box` is purely structural, so it is accepted for API consistency and has no visual effect.
+
+## iOS design
+
+`Box` and `Container` are purely structural and look the same in both designs. See the [full documentation](../docs/pages/components/box.md) for details.
 
 ## Examples
 

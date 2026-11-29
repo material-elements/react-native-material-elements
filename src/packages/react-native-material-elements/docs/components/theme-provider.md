@@ -17,6 +17,45 @@ Defines the properties for the `ThemeProvider` component.
 - `lightTheme`: The light theme object, extending `ThemeType`.
 - `darkTheme`: The dark theme object, extending `ThemeType`.
 - `mode`: The initial mode of the theme, either 'dark' or 'light'.
+- `design`: Visual language of every component, `'material'` (default) or `'ios'`. See [iOS design](#ios-design).
+- `themeVersion`: Version of the theme (light and dark colors plus size tokens), `'v1'` (default), `'v2'` (Material You), `'v3'` (iOS), `'v4'` (Modern) or `'v5'` (High Contrast). `lightTheme`, `darkTheme` and `dimensions` take precedence over it.
+
+## Theme versions
+
+```tsx
+<ThemeProvider themeVersion="v3" design="ios">
+  <App />
+</ThemeProvider>
+```
+
+Use `createTheme(mode, theme, themeVersion)`, `createThemeDimensions(dimensions, themeVersion)` and `createColorShades({ shades, themePropertyName, themeVersion })` to customize a version, and `useThemeVersion()` to read it. The `themeVersion` and the `design` are independent. See the theme versions page of the docs site for the palettes of each version.
+
+## iOS design
+
+Every component can render with an iOS (Apple HIG) look on both iOS and Android. Set it once for the whole app:
+
+```tsx
+<ThemeProvider design="ios">
+  <App />
+</ThemeProvider>
+```
+
+or per component, the component prop always wins over the provider:
+
+```tsx
+<Button label="Save" design="ios" />
+<Switch design="ios" />
+```
+
+In `ios` design components use the iOS system colors (light and dark), large continuous corner radii, opacity press feedback instead of the Material ripple, soft iOS shadows instead of Android elevation, and iOS shaped controls (51x31 switch, circular checkbox, UIAlertController style dialogs, inset grouped lists, segmented control, translucent app bar, 12 spoke activity indicator, and so on). The default `material` design is unchanged.
+
+Helpers for building your own iOS styled components: `useDesign(design?)`, `useIOSColors()`, `getIOSShadow(level)`, and the `iosRadius` / `iosFont` tokens.
+
+Notes:
+
+- Android has no San Francisco font, the system font (Roboto) is used there.
+- To show `appAlert` with the iOS alert on Android, mount `<AppAlertHost />` once near the root of the app.
+- Android shadows use `boxShadow`, which requires the React Native New Architecture.
 
 ## Interfaces and Types
 

@@ -6,14 +6,16 @@ import {
   LayoutChangeEvent,
   LayoutRectangle,
   NativeSyntheticEvent,
+  Pressable,
   StyleProp,
   StyleSheet,
+  TextInput,
   TextInputFocusEventData,
   View,
   ViewStyle,
 } from 'react-native';
 import { useThemedProps } from '../../hooks';
-import { useThemeTextFieldConfigSelector } from '../../libraries';
+import { IOS_PRESSED_OPACITY, iosRadius, useDesign, useIOSColors, useThemeTextFieldConfigSelector } from '../../libraries';
 import { generateElementStyles } from '../../utils';
 import { Box } from '../Box';
 import { BaseInput } from './BaseInput';
@@ -66,11 +68,19 @@ export const TextField = React.forwardRef<View, TextFieldProps>(
       overrideRootIgnoreOpacity = false,
       showLoadingIndicatorWhenFocused = false,
       loading = false,
-      borderRadius = INPUT_DEFAULT_BORDER_RADIUS,
+      borderRadius,
+      design,
+      clearButtonMode,
+      onChangeText,
       ...props
     },
     ref,
   ) => {
+    const resolvedDesign = useDesign(design);
+    const isIOS = resolvedDesign === 'ios';
+    const iosColors = useIOSColors();
+    const inputRef = useRef<TextInput>(null);
+    const [uncontrolledText, setUncontrolledText] = useState<string>(props.defaultValue ?? '');
     const isOutlined = variant === 'outlined';
     const inputLabelAnimatedValue = useRef(new Animated.Value(0)).current;
     const [textInputLayoutRectangle, setTextInputLayoutRectangle] = useState<LayoutRectangle>();
@@ -177,6 +187,26 @@ export const TextField = React.forwardRef<View, TextFieldProps>(
       return textFieldThemeConfig?.ignoreOpacityOnNonEditable ?? ignoreOpacityOnNonEditable;
     };
 
+    const iosClearMode = clearButtonMode ?? 'while-editing';
+    const currentText = value ?? uncontrolledText;
+    const shouldShowClearButton =
+      isIOS &&
+      editable &&
+      !!currentText &&
+      (iosClearMode === 'always' ||
+        (iosClearMode === 'while-editing' && isFocused) ||
+        (iosClearMode === 'unless-editing' && !isFocused));
+
+    const onChangeTextHandler = (text: string) => {
+      setUncontrolledText(text);
+      onChangeText?.(text);
+    };
+
+    const onClearPress = () => {
+      inputRef.current?.clear();
+      onChangeTextHandler('');
+    };
+
     const onLayout = useCallback(
       (event: LayoutChangeEvent) => {
         const { layout } = event.nativeEvent;
@@ -249,9 +279,10 @@ export const TextField = React.forwardRef<View, TextFieldProps>(
         square={shouldApplySquareShape}
         ref={ref}
         testID={outlineContainerTestId}
-        borderRadius={borderRadius}
+        borderRadius={borderRadius ?? (isIOS ? iosRadius.md : INPUT_DEFAULT_BORDER_RADIUS)}
+        design={resolvedDesign}
         {...outlineProps}>
-        {!shouldHideLabel() && placeholder && (
+        {!isIOS && !shouldHideLabel() && placeholder && (
           <InputLabel
             disabled={!editable}
             variant={variant}
@@ -273,6 +304,7 @@ export const TextField = React.forwardRef<View, TextFieldProps>(
           </Box>
         )}
         <BaseInput
+          ref={inputRef}
           value={value}
           editable={editable}
           onBlur={onBlur}
@@ -283,11 +315,28 @@ export const TextField = React.forwardRef<View, TextFieldProps>(
             generateInputStyles(),
           ])}
           variant={variant}
-          placeholder={shouldHideLabel() ? placeholder : undefined}
+          placeholder={isIOS || shouldHideLabel() ? placeholder : undefined}
           multiline={multiline}
           height={getTextFiledHeight()}
+          design={resolvedDesign}
+          onChangeText={isIOS ? onChangeTextHandler : onChangeText}
           {...props}
         />
+        {shouldShowClearButton && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Clear text"
+            hitSlop={8}
+            onPress={onClearPress}
+            style={({ pressed }) => [
+              styles.iosClearButton,
+              { backgroundColor: iosColors.gray2, opacity: pressed ? IOS_PRESSED_OPACITY : 1 },
+            ]}
+            testID="text-field-clear-button">
+            <View style={[styles.iosClearIcon, { backgroundColor: iosColors.background, transform: [{ rotate: '45deg' }] }]} />
+            <View style={[styles.iosClearIcon, { backgroundColor: iosColors.background, transform: [{ rotate: '-45deg' }] }]} />
+          </Pressable>
+        )}
         <TextFieldEndAdornment
           loading={loading}
           endAdornment={endThemedAdornment}
@@ -295,10 +344,27 @@ export const TextField = React.forwardRef<View, TextFieldProps>(
           loadingIndicatorProps={loadingIndicatorProps}
           isFocused={isFocused}
           endAdornmentContainerProps={endAdornmentContainerProps}
+          design={resolvedDesign}
         />
       </Outline>
     );
   },
 );
+
+const styles = StyleSheet.create({
+  iosClearButton: {
+    width: 17,
+    height: 17,
+    marginLeft: 8,
+    borderRadius: 8.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iosClearIcon: {
+    position: 'absolute',
+    width: 9,
+    height: 1.5,
+  },
+});
 
 TextField.displayName = 'TextField';

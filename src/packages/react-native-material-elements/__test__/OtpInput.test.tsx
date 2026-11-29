@@ -1,5 +1,6 @@
 import React from 'react';
 import { OTPInput } from '../src';
+import { StyleSheet } from 'react-native';
 import { fireEvent, render } from './test-utils';
 
 describe('OTP Component', () => {
@@ -172,5 +173,35 @@ describe('OTP Component', () => {
     fireEvent(secondInput, 'focus');
 
     expect(secondInput.props.selectTextOnFocus).toBe(true);
+  });
+});
+
+describe('OTP ios design', () => {
+  it('should render rounded gray-filled boxes and highlight the focused one in iOS blue', () => {
+    const { getByTestId } = render(<OTPInput length={3} design="ios" />);
+    expect(StyleSheet.flatten(getByTestId('otp-input-0').props.style)).toEqual(
+      expect.objectContaining({ borderRadius: 10, borderWidth: 0, backgroundColor: 'rgba(118,118,128,0.12)', fontSize: 22 }),
+    );
+
+    fireEvent(getByTestId('otp-input-1'), 'focus');
+    expect(StyleSheet.flatten(getByTestId('otp-input-1').props.style)).toEqual(
+      expect.objectContaining({ borderWidth: 1.5, borderColor: '#007AFF' }),
+    );
+  });
+
+  it('should render underlines, error color and resolve the ThemeProvider design', () => {
+    const { getByTestId } = render(
+      <>
+        <OTPInput length={2} variation="underlined" error testID="underlined" />
+        <OTPInput length={2} design="material" testID="material" />
+      </>,
+      { themeProps: { design: 'ios' } },
+    );
+    expect(StyleSheet.flatten(getByTestId('underlined-0').props.style)).toEqual(
+      expect.objectContaining({ borderBottomWidth: 2, borderColor: '#FF3B30', backgroundColor: 'transparent' }),
+    );
+    expect(StyleSheet.flatten(getByTestId('material-0').props.style)).toEqual(
+      expect.objectContaining({ borderWidth: 0.8, fontSize: 18 }),
+    );
   });
 });

@@ -287,4 +287,38 @@ describe('DropDownListContainer component', () => {
     expect(mockOnCloseHandler).toHaveBeenCalled();
     expect(mockOnCloseHandler).toHaveBeenCalledTimes(1);
   });
+
+  it('should render the iOS menu with rounded corners, no elevation and a checkmark on the selected item', () => {
+    const { getByTestId, getByText, queryByText } = render(
+      <DropDownListContainer
+        design="ios"
+        inputLayoutRectangle={{ x: 0, y: 0, width: 0, height: 0 }}
+        dropDownContainerRect={{ x: 0, y: 0, width: 0, height: 0, pageX: 0, pageY: 0 }}
+        data={[{ id: '1', title: 'first_item' }]}
+        selectedListItems={[{ id: '1' }]}
+        showSelectedItem
+        testID="ios-list-container"
+      />,
+    );
+
+    expect(RN.StyleSheet.flatten(getByTestId('ios-list-container').props.style)).toEqual(
+      expect.objectContaining({ borderRadius: 14, elevation: 0, shadowOpacity: 0.2 }),
+    );
+    expect(getByText('✓')).toBeDefined();
+    expect(queryByText('first_item')).not.toBeNull();
+  });
+
+  it('should use the ThemeProvider design', () => {
+    const { getByTestId } = render(
+      <DropDownListContainer
+        inputLayoutRectangle={{ x: 0, y: 0, width: 0, height: 0 }}
+        dropDownContainerRect={{ x: 0, y: 0, width: 0, height: 0, pageX: 0, pageY: 0 }}
+        data={[]}
+        testID="themed-list-container"
+      />,
+      { themeProps: { design: 'ios' } },
+    );
+
+    expect(RN.StyleSheet.flatten(getByTestId('themed-list-container').props.style).borderRadius).toBe(14);
+  });
 });

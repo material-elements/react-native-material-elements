@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated } from 'react-native';
-import { useThemeColorsSelector } from '../../libraries';
+import { useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { BaseButton } from '../Button/BaseButton';
 import { Text } from '../Typography';
-import { paginationItemStyles, styles } from './Pagination.style';
+import { iosPaginationItemLabelStyles, iosPaginationItemStyles, paginationItemStyles, styles } from './Pagination.style';
 import { PaginationItemProps } from './Pagination.types';
 
 export const ANIMATION_DURATION = 200;
@@ -19,10 +19,13 @@ export const PaginationItem: React.FC<PaginationItemProps> = ({
   shape = 'circular',
   variant = 'text',
   rippleBackgroundColor = '#fefefe2f',
+  design,
   ...props
 }) => {
   const isActive = useRef(new Animated.Value(0)).current;
   const themeColors = useThemeColorsSelector();
+  const isIOS = useDesign(design) === 'ios';
+  const iosColors = useIOSColors();
 
   useEffect(() => {
     if (active) {
@@ -42,8 +45,11 @@ export const PaginationItem: React.FC<PaginationItemProps> = ({
   }, [active]);
 
   const paginationItemS = useMemo(
-    () => paginationItemStyles({ color, isActive, colors: themeColors, shape, variant, disabled, themeColorScheme }),
-    [color, isActive, themeColors, shape, variant, disabled, themeColorScheme],
+    () =>
+      isIOS
+        ? iosPaginationItemStyles({ color, isActive, iosColors, shape, variant, disabled })
+        : paginationItemStyles({ color, isActive, colors: themeColors, shape, variant, disabled, themeColorScheme }),
+    [color, isActive, themeColors, shape, variant, disabled, themeColorScheme, isIOS, iosColors],
   );
 
   return (
@@ -51,9 +57,10 @@ export const PaginationItem: React.FC<PaginationItemProps> = ({
       rippleProps={{ rippleStyles: { backgroundColor: rippleBackgroundColor } }}
       style={[styles.paginationItem, paginationItemS, style]}
       disabled={disabled}
+      design={design}
       testID={`${testID}-${page}`}
       {...props}>
-      <Text>{page}</Text>
+      <Text style={isIOS ? iosPaginationItemLabelStyles({ color, iosColors, active }) : undefined}>{page}</Text>
     </BaseButton>
   );
 };

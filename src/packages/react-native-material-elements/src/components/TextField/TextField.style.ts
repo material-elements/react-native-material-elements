@@ -1,4 +1,5 @@
 import { ColorValue, StyleProp, TextStyle, ViewStyle } from 'react-native';
+import { IOS_DISABLED_OPACITY, IOSColors, iosFont, iosFontFamily, iosRadius } from '../../libraries/themes/design';
 import { Theme } from '../../libraries/themes/theme';
 import { getVariant, screenWidth } from '../../utils';
 import {
@@ -6,13 +7,18 @@ import {
   INPUT_DEFAULT_HEIGHT,
   INPUT_LARGE_HEIGHT,
   INPUT_SMALL_HEIGHT,
+  IOS_INPUT_DEFAULT_HEIGHT,
+  IOS_INPUT_LARGE_HEIGHT,
+  IOS_INPUT_SMALL_HEIGHT,
   TRANSLATE_Y_ANIMATED_DEFAULT_POSITION,
 } from './constants';
 import { GetIconInputStyles } from './IconInput';
 import {
   BaseInputStylesProps,
+  GetIOSOtpInputStylesParams,
   GetOtpInputStylesParams,
   LabelTextStylesProps,
+  IOSOutlineStyles,
   LabelTransformStyleProps,
   OutlineStyles,
   TextFiledVariation,
@@ -206,7 +212,100 @@ export const getOtpInputStyles = ({
   };
 };
 
-export const getIconInputStyles = ({ inputHeight }: GetIconInputStyles): ViewStyle => {
+export const iosBaseInputStyles = ({
+  colors,
+  height = IOS_INPUT_DEFAULT_HEIGHT,
+  multiline,
+}: {
+  colors: IOSColors;
+  height?: BaseInputStylesProps['height'];
+  multiline?: boolean;
+}): TextStyle => ({
+  color: colors.label,
+  fontSize: iosFont.body,
+  ...(iosFontFamily && { fontFamily: iosFontFamily }),
+  minHeight: height,
+  width: '100%',
+  paddingVertical: multiline ? 10 : 0,
+  textAlignVertical: multiline ? 'top' : 'center',
+});
+
+export const iosOutlineStyles = ({
+  error,
+  errorColor,
+  isFocused,
+  activeColor,
+  colors,
+  editable,
+  ignoreOpacityOnNonEditable,
+  square,
+  borderRadius = iosRadius.md,
+}: IOSOutlineStyles): ViewStyle => {
+  const highlightColor = error ? errorColor ?? colors.red : isFocused ? activeColor : undefined;
+
+  return {
+    width: '100%',
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    position: 'relative',
+    paddingHorizontal: 12,
+    backgroundColor: colors.tertiaryFill,
+    borderRadius: square ? 0 : borderRadius,
+    borderWidth: highlightColor ? 1.5 : 0,
+    borderColor: highlightColor ?? 'transparent',
+    opacity: editable || ignoreOpacityOnNonEditable ? 1 : IOS_DISABLED_OPACITY,
+  };
+};
+
+export const getIOSOtpInputStyles = ({
+  length,
+  colors,
+  isFocused,
+  square,
+  error,
+  tintColor,
+  offTintColor,
+  underlined,
+}: GetIOSOtpInputStylesParams): TextStyle => {
+  const defaultWidth = 48;
+  const isExpanded = (length + 1) * defaultWidth > screenWidth;
+
+  let highlightColor: ColorValue | undefined;
+
+  if (error) {
+    highlightColor = colors.red;
+  } else if (isFocused) {
+    highlightColor = tintColor ?? colors.blue;
+  } else if (underlined) {
+    highlightColor = offTintColor ?? colors.gray3;
+  } else {
+    highlightColor = offTintColor;
+  }
+
+  return {
+    ...(isExpanded ? { flex: 1 } : { width: defaultWidth }),
+    height: 56,
+    color: colors.label,
+    fontSize: iosFont.title2,
+    fontWeight: '600',
+    ...(iosFontFamily && { fontFamily: iosFontFamily }),
+    backgroundColor: underlined ? 'transparent' : colors.tertiaryFill,
+    borderRadius: square ? 0 : iosRadius.md,
+    borderWidth: !underlined && highlightColor ? 1.5 : 0,
+    ...(underlined && { borderBottomWidth: 2 }),
+    borderColor: highlightColor ?? 'transparent',
+  };
+};
+
+export const getIconInputStyles = ({ inputHeight, design }: GetIconInputStyles): ViewStyle => {
+  if (design === 'ios') {
+    if (inputHeight === 'small') {
+      return { minHeight: IOS_INPUT_SMALL_HEIGHT };
+    }
+    return { minHeight: inputHeight === 'large' ? IOS_INPUT_LARGE_HEIGHT : IOS_INPUT_DEFAULT_HEIGHT };
+  }
+
   if (inputHeight === 'small') {
     return { minHeight: INPUT_SMALL_HEIGHT };
   } else if (inputHeight === 'medium') {

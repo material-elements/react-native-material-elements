@@ -3,6 +3,7 @@ import { BoxProps } from '../types';
 import { VariantTypes } from '../../utils';
 import { ThemedIconProp } from '../../hooks';
 import { Theme } from '../../libraries/types';
+import { Design } from '../../libraries/themes/design';
 
 export interface AlertProps extends BoxProps {
   /** Main title text displayed in the alert */
@@ -29,6 +30,12 @@ export interface AlertProps extends BoxProps {
   endIcon?: ThemedIconProp;
   /** Custom styles for the container wrapping the end icon */
   endIconContainerStyles?: ViewStyle;
+  /**
+   * Visual design of the component. `ios` renders the centered 270pt wide rounded UIAlertController look
+   * (centered title and message, hairline separated full-width action) on every platform, `variant` and `variation` are ignored.
+   * Takes precedence over the ThemeProvider `design`.
+   */
+  design?: Design;
 }
 export interface GetAlertContainerStylesParams extends Pick<AlertProps, 'variant' | 'variation'> {
   colors: Theme;

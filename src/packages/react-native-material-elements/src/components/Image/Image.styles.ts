@@ -1,4 +1,5 @@
 import { ImageStyle, StyleSheet, ViewStyle } from 'react-native';
+import { iosRadius } from '../../libraries/themes/design';
 import { ElementRadius } from '../../libraries/style/styleTypes';
 import { generateStyle } from '../../utils';
 import {
@@ -64,4 +65,14 @@ export const generateImageListItemStyles = ({
     paddingRight: applyPaddingRight,
     paddingBottom: itemBottomSpace,
   };
+};
+
+export const imageIOSStyles: ImageStyle = {
+  borderRadius: iosRadius.md,
+};
+
+export const imageListItemIOSStyles: ViewStyle = {
+  borderRadius: iosRadius.md,
+  borderCurve: 'continuous',
+  overflow: 'hidden',
 };

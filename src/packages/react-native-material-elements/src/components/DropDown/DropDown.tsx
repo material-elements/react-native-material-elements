@@ -13,7 +13,16 @@ import {
   View,
   ViewProps,
 } from 'react-native';
-import { gray, useThemeColorsSelector } from '../../libraries';
+import {
+  Design,
+  gray,
+  iosFont,
+  iosFontFamily,
+  iosRadius,
+  useDesign,
+  useIOSColors,
+  useThemeColorsSelector,
+} from '../../libraries';
 import { MeasureElementRect } from '../../types';
 import { Box } from '../Box';
 import { ListItem, ListItemText } from '../List';
@@ -169,6 +178,12 @@ export interface DropDownListContainerProps extends ViewProps {
    * Heading props
    */
   subHeadingProps?: Omit<TextProps, 'children'>;
+
+  /**
+   * Visual design of the component. `ios` renders a rounded iOS menu with a checkmark on the selected item on every platform.
+   * Defaults to the `design` of the ThemeProvider, then `material`.
+   */
+  design?: Design;
 }
 
 /**
@@ -268,6 +283,7 @@ export const DropDown = ({
   subHeading,
   headingProps,
   subHeadingProps,
+  design,
   ...props
 }: DropDownProps) => {
   const containerRef = useRef<View>(null);
@@ -359,11 +375,20 @@ export const DropDown = ({
             pointerEvents="none"
             testID={dropDownInputTestId}
             variant={variation}
+            design={design}
             {...commonProps}
           />
         );
       case 'icon':
-        return <IconInput onLayout={inputOnLayout} pointerEvents="none" testID={dropDownInputTestId} {...commonProps} />;
+        return (
+          <IconInput
+            onLayout={inputOnLayout}
+            pointerEvents="none"
+            testID={dropDownInputTestId}
+            design={design}
+            {...commonProps}
+          />
+        );
       default:
         return null;
     }
@@ -379,6 +404,7 @@ export const DropDown = ({
     selectedListItems,
     inputOnLayout,
     dropDownInputTestId,
+    design,
   ]);
 
   return (
@@ -417,6 +443,7 @@ export const DropDown = ({
           subHeading={subHeading}
           headingProps={headingProps}
           subHeadingProps={subHeadingProps}
+          design={design}
           {...listContainerProps}
         />
       )}
@@ -453,11 +480,14 @@ export const DropDownListContainer = ({
   subHeading,
   headingProps,
   subHeadingProps,
+  design,
   ...props
 }: DropDownListContainerProps) => {
   const flatListRef = useRef<FlatList>(null);
   const themeColors = useThemeColorsSelector();
   const colorScheme = useColorScheme();
+  const isIOS = useDesign(design) === 'ios';
+  const iosColors = useIOSColors();
   const [filteredData, setFilteredData] = useState<DropDownData[] | null>(null);
 
   const itemOnPressHandler = (item: DropDownData) => {
@@ -504,9 +534,15 @@ export const DropDownListContainer = ({
         endAdornment = listItemEndAdornment;
       }
 
+      if (isIOS && isSelected && !listItemEndAdornment) {
+        endAdornment = <Text style={[styles.iosCheckmark, { color: iosColors.blue, fontFamily: iosFontFamily }]}>✓</Text>;
+      }
+
       let listItemTextColor: string;
 
-      if (colorScheme === 'dark') {
+      if (isIOS) {
+        listItemTextColor = iosColors.label;
+      } else if (colorScheme === 'dark') {
         listItemTextColor = themeColors.gray[900];
       } else if (isSelected) {
         listItemTextColor = gray[50];
@@ -518,7 +554,8 @@ export const DropDownListContainer = ({
         <ListItem
           bottomSpacingType="small"
           startAdornment={startAdornment}
-          selectedColor={activeItemColor ?? gray[600]}
+          design={design}
+          selectedColor={isIOS ? activeItemColor : activeItemColor ?? gray[600]}
           selected={isSelected}
           onPress={() => itemOnPressHandler(item)}
           endAdornment={endAdornment}
@@ -526,7 +563,8 @@ export const DropDownListContainer = ({
           style={{ minHeight: listItemMinHeight }}
           testID={listItemTestId}>
           <ListItemText
-            secondaryLabelStyles={{ color: listItemTextColor }}
+            design={design}
+            secondaryLabelStyles={isIOS ? { color: listItemTextColor, fontSize: iosFont.body } : { color: listItemTextColor }}
             disablePadding={disableTextPadding}
             secondary={item.title}
             disableLeftPadding={isSelected && Boolean(startAdornment)}
@@ -548,6 +586,8 @@ export const DropDownListContainer = ({
       disableTextPadding,
       listItemStartAdornment,
       multiselect,
+      isIOS,
+      iosColors,
     ],
   );
 
@@ -566,30 +606,40 @@ export const DropDownListContainer = ({
     }
   }, [selectedListItems, data, open]);
 
+  const iosHeadingStyle = { color: iosColors.secondaryLabel, fontSize: iosFont.footnote, fontFamily: iosFontFamily };
+
   return (
     <Portal animationType="fade" visible={open} onClose={onClose} modalContainerProps={{ style: [styles.dropDownModal] }}>
       <Animated.View
         style={StyleSheet.flatten([
           styles.listContainer,
-          {
-            backgroundColor: themeColors.gray[100],
-            borderWidth: 0.2,
-            borderColor: themeColors.gray[500],
-            maxHeight,
-            top: dropDownContainerRect.pageY + inputLayoutRectangle.height,
-          },
+          isIOS
+            ? {
+                ...styles.iosListContainer,
+                backgroundColor: iosColors.elevatedBackground,
+                borderColor: iosColors.separator,
+                maxHeight,
+                top: dropDownContainerRect.pageY + inputLayoutRectangle.height,
+              }
+            : {
+                backgroundColor: themeColors.gray[100],
+                borderWidth: 0.2,
+                borderColor: themeColors.gray[500],
+                maxHeight,
+                top: dropDownContainerRect.pageY + inputLayoutRectangle.height,
+              },
           style,
         ])}
         {...props}>
         {(heading || subHeading) && (
           <Box paddingHorizontal={8} paddingVertical={5}>
             {heading && (
-              <Text variation="h5" {...headingProps}>
+              <Text variation="h5" style={isIOS ? iosHeadingStyle : undefined} {...headingProps}>
                 {heading}
               </Text>
             )}
             {subHeading && (
-              <Text variation="h6" marginTop={5} {...subHeadingProps}>
+              <Text variation="h6" marginTop={5} style={isIOS ? iosHeadingStyle : undefined} {...subHeadingProps}>
                 {subHeading}
               </Text>
             )}
@@ -602,14 +652,20 @@ export const DropDownListContainer = ({
               hideLabel
               onChangeText={searchHandler}
               placeholder={searchPlaceholder ?? 'Search'}
-              style={[{ backgroundColor: themeColors.gray[50] }, styles.searchInputStyle]}
+              design={design}
+              style={[
+                isIOS
+                  ? { backgroundColor: iosColors.tertiaryFill, borderRadius: iosRadius.md }
+                  : { backgroundColor: themeColors.gray[50] },
+                styles.searchInputStyle,
+              ]}
               {...searchProps}
             />
           </Box>
         )}
         <FlatList
           ref={flatListRef}
-          style={[styles.listContainerScrollView]}
+          style={isIOS ? [styles.listContainerScrollView, styles.iosListScrollView] : [styles.listContainerScrollView]}
           data={filteredData ?? data}
           renderItem={renderListItem}
           keyExtractor={item => item.id}

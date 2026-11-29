@@ -2,6 +2,7 @@ import { render as testingRenderer } from '@testing-library/react-native';
 import React from 'react';
 import { Text as RnText, StyleSheet } from 'react-native';
 import {
+  Button,
   Dialog,
   DialogActions,
   DialogContent,
@@ -479,3 +480,88 @@ const textTests = (Component: any, componentName: string) => {
 
 textTests(DialogContentText, 'DialogContentText');
 textTests(DialogTitle, 'DialogTitle');
+
+describe('Dialog ios design', () => {
+  let consoleErrorSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
+    consoleErrorSpy.mockRestore();
+  });
+
+  const flat = (element: { props: { style?: unknown } }) => StyleSheet.flatten(element.props.style as any);
+
+  const renderDialog = (props: Partial<React.ComponentProps<typeof Dialog>> = {}) =>
+    render(
+      <Dialog visible dialogContainerProps={{ testID: 'dialog' }} {...props}>
+        <DialogTitle testID="title">Title</DialogTitle>
+        <DialogContent testID="content">
+          <DialogContentText testID="message">Message</DialogContentText>
+        </DialogContent>
+        <DialogActions testID="actions">
+          <Button label="Cancel" />
+          <Button label="OK" />
+        </DialogActions>
+      </Dialog>,
+    );
+
+  it('should render the 270pt wide rounded alert with centered title and message', () => {
+    const { getByTestId } = renderDialog({ design: 'ios' });
+
+    expect(flat(getByTestId('dialog'))).toEqual(
+      expect.objectContaining({ width: 270, borderRadius: 14, backgroundColor: '#FFFFFF' }),
+    );
+    expect(flat(getByTestId('title'))).toEqual(expect.objectContaining({ textAlign: 'center', fontSize: 17, fontWeight: '600' }));
+    expect(flat(getByTestId('message'))).toEqual(expect.objectContaining({ textAlign: 'center', fontSize: 13 }));
+  });
+
+  it('should render hairline separated actions with the last one bold', () => {
+    const { getByTestId, getByText } = renderDialog({ design: 'ios' });
+
+    expect(flat(getByTestId('actions'))).toEqual(
+      expect.objectContaining({ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(60,60,67,0.29)' }),
+    );
+    expect(flat(getByText('OK'))).toEqual(expect.objectContaining({ fontWeight: '600' }));
+    expect(flat(getByText('Cancel'))).toEqual(expect.objectContaining({ fontWeight: '400' }));
+  });
+
+  it('should keep the user styles on top of the ios defaults', () => {
+    const { getByTestId } = renderDialog({
+      design: 'ios',
+      borderRadius: 20,
+      dialogContainerProps: { testID: 'dialog', style: { width: 300 } },
+    });
+
+    expect(flat(getByTestId('dialog'))).toEqual(expect.objectContaining({ width: 300, borderRadius: 20 }));
+  });
+
+  it('should follow the ThemeProvider design and let the component prop win', () => {
+    const { getByTestId, unmount } = render(
+      <ThemeProvider design="ios">
+        <Dialog visible dialogContainerProps={{ testID: 'dialog' }} />
+      </ThemeProvider>,
+    );
+    expect(flat(getByTestId('dialog'))).toEqual(expect.objectContaining({ width: 270 }));
+    unmount();
+
+    const material = render(
+      <ThemeProvider design="ios">
+        <Dialog visible design="material" dialogContainerProps={{ testID: 'dialog' }} />
+      </ThemeProvider>,
+    );
+    expect(flat(material.getByTestId('dialog')).width).toBeUndefined();
+  });
+
+  it('should keep the material look by default', () => {
+    const { getByTestId } = renderDialog();
+
+    expect(flat(getByTestId('dialog'))).toEqual(expect.objectContaining({ borderRadius: 10 }));
+    expect(flat(getByTestId('title')).textAlign).toBeUndefined();
+  });
+});

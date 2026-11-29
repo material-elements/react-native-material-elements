@@ -1,6 +1,7 @@
 import React from 'react';
 import { Animated, TextStyle, View, ViewStyle } from 'react-native';
 import { StyledProps } from '../../libraries/style/styleTypes';
+import { Design, IOSColors } from '../../libraries/themes/design';
 import { Theme, WithThemeComponentConfig } from '../../libraries/themes/theme';
 import { DefaultVariationOptions, VariantTypes, VariationThemeConfig } from '../../utils';
 import { BoxProps } from '../Box/Box.types';
@@ -84,6 +85,11 @@ export interface BadgeProps extends React.ComponentPropsWithRef<typeof View>, St
    * Override root config
    */
   overrideRootConfig?: boolean;
+  /**
+   * Visual design of the component. `ios` renders the red system badge pill (white semibold text) on every platform.
+   * Takes precedence over the ThemeProvider `design`.
+   */
+  design?: Design;
 }
 
 /**
@@ -104,6 +110,11 @@ export type GenerateBadgeStylesProps = WithThemeComponentConfig<
 >;
 
 export interface PlaceBadgeBasedPosition extends Pick<GenerateBadgeStylesProps, 'anchorOrigin' | 'variant'> {}
+export interface IOSBadgeStylesProps extends Pick<BadgeProps, 'variant'> {
+  colors: IOSColors;
+  /** Overrides the system red fill when a `variation` is explicitly provided. */
+  backgroundColor?: string;
+}
 export interface GenerateBadgeContainerStylesProps extends Pick<BadgeContainerProps, 'overlap'> {}
 export interface BadgeContentDefaultStylesProps {
   variation?: VariantTypes;

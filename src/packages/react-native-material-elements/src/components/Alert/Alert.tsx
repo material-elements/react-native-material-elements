@@ -1,10 +1,11 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, useColorScheme, View } from 'react-native';
 import { useThemedProps } from '../../hooks';
-import { useThemeColorsSelector } from '../../libraries';
+import { useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { Box } from '../Box';
+import { Button } from '../Button';
 import { Text } from '../Typography';
-import { getAlertContainerStyles, getAlertTitleStyles } from './utils';
+import { getAlertContainerStyles, getAlertTitleStyles, getIOSAlertStyles } from './utils';
 import { AlertProps } from './Alert.types';
 
 export const Alert = React.forwardRef<View, AlertProps>(
@@ -23,12 +24,15 @@ export const Alert = React.forwardRef<View, AlertProps>(
       endIconContainerStyles,
       variant = 'success',
       variation = 'filled',
+      design: designProp,
       ...props
     },
     ref,
   ) => {
     const themeColors = useThemeColorsSelector();
     const colorScheme = useColorScheme();
+    const design = useDesign(designProp);
+    const iosColors = useIOSColors();
 
     const { startIcon: startThemedIcon, endIcon: endThemedIcon } = useThemedProps({
       startIcon,
@@ -42,6 +46,39 @@ export const Alert = React.forwardRef<View, AlertProps>(
     const titleS = useMemo(() => {
       return getAlertTitleStyles({ variant, variation, colorScheme, colors: themeColors });
     }, [variant, variation, colorScheme, themeColors]);
+
+    if (design === 'ios') {
+      const iosStyles = getIOSAlertStyles(iosColors);
+      // The action is a plain full-width text button, the preferred (bold) one in iOS.
+      const iosAction =
+        React.isValidElement<React.ComponentProps<typeof Button>>(action) && action.type === Button
+          ? React.cloneElement(action, {
+              design,
+              variation: action.props.variation ?? 'text',
+              labelStyles: { fontWeight: '600', ...action.props.labelStyles },
+            })
+          : action;
+
+      return (
+        <Box ref={ref} style={[iosStyles.container, style]} {...props}>
+          <View style={iosStyles.content}>
+            {startIcon ? <View style={[styles.iosIconContainer, startIconContainerStyles]}>{startThemedIcon}</View> : null}
+            {title ? (
+              <Text mode="light" design={design} maxLength={titleMixLength} style={[iosStyles.title, titleStyles]}>
+                {title}
+              </Text>
+            ) : null}
+            {subTitle ? (
+              <Text mode="light" design={design} maxLength={titleMixLength} style={[iosStyles.subTitle, subTitleStyles]}>
+                {subTitle}
+              </Text>
+            ) : null}
+            {endIcon ? <View style={[styles.iosIconContainer, endIconContainerStyles]}>{endThemedIcon}</View> : null}
+          </View>
+          {action ? <View style={iosStyles.action}>{iosAction}</View> : null}
+        </Box>
+      );
+    }
 
     return (
       <Box ref={ref} style={[styles.alertContainer, alertContainerStyles, style]} {...props}>
@@ -92,5 +129,8 @@ const styles = StyleSheet.create({
   },
   actionContainer: {
     paddingLeft: 5,
+  },
+  iosIconContainer: {
+    paddingVertical: 4,
   },
 });

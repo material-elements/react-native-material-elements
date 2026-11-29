@@ -1,9 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
-import { useThemeBadgeConfigSelector, useThemeColorsSelector } from '../../libraries';
+import { useDesign, useIOSColors, useThemeBadgeConfigSelector, useThemeColorsSelector } from '../../libraries';
+import { getVariant } from '../../utils';
 import { Box } from '../Box';
 import { Text } from '../Typography';
-import { badgeContentDefaultStyles, generateBadgeContainerStyles, generateBadgeStyles } from './Badge.styles';
+import {
+  badgeContentDefaultStyles,
+  generateBadgeContainerStyles,
+  generateBadgeStyles,
+  iosBadgeContentStyles,
+  iosBadgeStyles,
+} from './Badge.styles';
 import { BadgeContainerProps, BadgeProps } from './Badge.types';
 import { BADGE_ANIMATION_DURATION, BADGE_MAX_DEFAULT_VALUE, BADGE_TOP_RIGHT_POSITION } from './constants';
 import { useRestyle } from '../../hooks';
@@ -33,8 +40,9 @@ export const Badge = React.forwardRef<View, BadgeProps>(
       badgeContainerProps,
       containerStyles,
       overrideRootConfig = false,
-      variation = 'secondary',
+      variation: variationProp,
       overlap = 'rectangular',
+      design: designProp,
       ...props
     },
     ref,
@@ -42,9 +50,25 @@ export const Badge = React.forwardRef<View, BadgeProps>(
     const themeBadgeConfig = useThemeBadgeConfigSelector();
     const badgeVisibility = useRef(new Animated.Value(0)).current;
     const themeColors = useThemeColorsSelector();
+    const design = useDesign(designProp);
+    const iosColors = useIOSColors();
+    const isIOS = design === 'ios';
+    const variation = variationProp ?? 'secondary';
     const { getStyleFromProps } = useRestyle(props);
 
     const animationDuration = badgeAnimationDuration ?? themeBadgeConfig?.badgeAnimationDuration;
+
+    const iosStyles = useMemo(
+      () =>
+        iosBadgeStyles({
+          colors: iosColors,
+          variant,
+          backgroundColor: variationProp
+            ? (getVariant({ variant: variationProp, colors: themeColors, config: themeBadgeConfig?.colors }) as string)
+            : undefined,
+        }),
+      [iosColors, variant, variationProp, themeColors, themeBadgeConfig?.colors],
+    );
 
     const badgeStyles = useMemo(() => {
       return generateBadgeStyles({
@@ -94,7 +118,12 @@ export const Badge = React.forwardRef<View, BadgeProps>(
       (content: string | number) => {
         const badgeNumber = Number(content);
 
-        const textStyles = StyleSheet.flatten([styles.badgeContent, badgeContentDefaultStyles({ variation }), badgeContentStyle]);
+        const textStyles = StyleSheet.flatten([
+          styles.badgeContent,
+          badgeContentDefaultStyles({ variation }),
+          isIOS && iosBadgeContentStyles,
+          badgeContentStyle,
+        ]);
 
         if (Number.isNaN(badgeNumber)) {
           return <Text style={textStyles}>{content}</Text>;
@@ -111,7 +140,7 @@ export const Badge = React.forwardRef<View, BadgeProps>(
         return <Text style={textStyles}>{getDisplayBadgeContent(badgeNumber, overrideRootConfig ? max : maxBadgeNumber)}</Text>;
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      [badgeContent, max, themeBadgeConfig, shouldOverrideRootMaxValue, overrideRootConfig],
+      [badgeContent, max, themeBadgeConfig, shouldOverrideRootMaxValue, overrideRootConfig, isIOS],
     );
 
     useEffect(() => {
@@ -130,7 +159,9 @@ export const Badge = React.forwardRef<View, BadgeProps>(
         <BadgeContainer overlap={overlap} {...badgeContainerProps}>
           {children}
         </BadgeContainer>
-        <Animated.View style={[styles.badge, badgeStyles, themeBadgeConfig?.style, getStyleFromProps(), style]} {...props}>
+        <Animated.View
+          style={[styles.badge, badgeStyles, ...(isIOS ? [iosStyles] : []), themeBadgeConfig?.style, getStyleFromProps(), style]}
+          {...props}>
           {renderBadgeContent(badgeContent)}
         </Animated.View>
       </View>

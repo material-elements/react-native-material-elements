@@ -18,3 +18,8 @@ The `CheckBox` component is a customizable checkbox for React Native application
 | `startAdornmentContainerProps` | Props to apply to the container of the `startAdornment`.                    | Omits the 'children' prop from `BoxProps` to avoid conflicts.             |
 | `endAdornment`                 | React node to display at the end (right side) of the checkbox.              | Commonly used for adding icons or labels.                                 |
 | `endAdornmentContainerProps`   | Props to apply to the container of the `endAdornment`.                      | Omits the 'children' prop from `BoxProps` to avoid conflicts.             |
+| `design`                       | Visual language: `'material'` (default) or `'ios'`.                         | Takes precedence over the `ThemeProvider` `design`.                       |
+
+## iOS design
+
+With `design="ios"` (or `<ThemeProvider design="ios">`) the checkbox renders as an iOS circle: an outlined circle when unchecked and a filled system blue circle with a white checkmark when checked, with opacity press feedback. See the [full CheckBox documentation](../docs/pages/components/check-box.md) for details.

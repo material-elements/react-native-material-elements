@@ -1,7 +1,7 @@
 import React, { createRef } from 'react';
 import { render } from './test-utils';
+import { View, StyleSheet } from 'react-native';
 import { Menu, Text } from '../src';
-import { View } from 'react-native';
 
 describe('Menu component', () => {
   const menuMockTestId = 'menu-mock-test-id';
@@ -57,5 +57,19 @@ describe('Menu component', () => {
     const { getByTestId } = render(<Menu testID={menuMockTestId} width={200} height={300} />);
     const menu = getByTestId(menuMockTestId);
     expect(menu.props.style).toEqual(expect.objectContaining({ width: 200, height: 300 }));
+  });
+
+  it('should render the iOS design with rounded corners, iOS colors and no elevation', () => {
+    const { getByTestId } = render(<Menu design="ios" testID={menuMockTestId} />);
+    const style = StyleSheet.flatten(getByTestId(menuMockTestId).props.style);
+
+    expect(style).toEqual(expect.objectContaining({ borderRadius: 14, backgroundColor: '#FFFFFF', elevation: 0 }));
+  });
+
+  it('should use the ThemeProvider design and keep the custom background color', () => {
+    const { getByTestId } = render(<Menu backgroundColor="red" testID={menuMockTestId} />, { themeProps: { design: 'ios' } });
+    const style = StyleSheet.flatten(getByTestId(menuMockTestId).props.style);
+
+    expect(style).toEqual(expect.objectContaining({ borderRadius: 14, backgroundColor: 'red' }));
   });
 });

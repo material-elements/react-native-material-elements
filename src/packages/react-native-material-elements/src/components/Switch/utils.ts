@@ -13,6 +13,10 @@ import {
   SWITCH_CONTAINER_WIDTH_LARGE,
   SWITCH_CONTAINER_WIDTH_MEDIUM,
   SWITCH_CONTAINER_WIDTH_SMALL,
+  SWITCH_IOS_CONTAINER_HEIGHT,
+  SWITCH_IOS_CONTAINER_WIDTH,
+  SWITCH_IOS_SIZE_SCALE,
+  SWITCH_IOS_THUMB_SIZE,
   SWITCH_THUMB_HEIGHT_LARGE,
   SWITCH_THUMB_HEIGHT_MEDIUM,
   SWITCH_THUMB_HEIGHT_SMALL,
@@ -20,6 +24,25 @@ import {
   SWITCH_THUMB_WIDTH_MEDIUM,
   SWITCH_THUMB_WIDTH_SMALL,
 } from './constants';
+
+export const getIOSSwitchSizes = (
+  size: GetSwitchSizesArgs['size'] = 'medium',
+): {
+  thumbStyles: ViewStyle;
+  thumbContainerStyles: ViewStyle;
+} => {
+  const scale = SWITCH_IOS_SIZE_SCALE[size];
+  const thumbSize = Math.round(SWITCH_IOS_THUMB_SIZE * scale);
+
+  return {
+    thumbContainerStyles: {
+      width: Math.round(SWITCH_IOS_CONTAINER_WIDTH * scale),
+      height: Math.round(SWITCH_IOS_CONTAINER_HEIGHT * scale),
+      borderRadius: SWITCH_IOS_CONTAINER_HEIGHT * scale,
+    },
+    thumbStyles: { width: thumbSize, height: thumbSize, borderRadius: thumbSize / 2 },
+  };
+};
 
 export const getSwitchSizes = ({
   size,

@@ -1,9 +1,66 @@
 import { ColorValue, TextStyle } from 'react-native';
-import { red, secondary } from '../../libraries';
+import { IOS_DISABLED_OPACITY, iosFont, iosFontFamily, red, secondary } from '../../libraries';
 import { generateElementStyles, gutter } from '../../utils';
-import { TextStylesArgs } from './Text.types';
+import { TextStylesArgs, TextVariation } from './Text.types';
 
-export const generateTextStyles = ({
+type IOSTypography = { size: keyof typeof iosFont; weight: TextStyle['fontWeight']; lineHeight: number };
+
+// Apple HIG type scale mapped on the text variations
+const iosTypography: Record<TextVariation, IOSTypography> = {
+  h1: { size: 'title1', weight: '700', lineHeight: 34 },
+  h2: { size: 'title2', weight: '700', lineHeight: 28 },
+  h3: { size: 'title3', weight: '600', lineHeight: 25 },
+  h4: { size: 'headline', weight: '600', lineHeight: 22 },
+  h5: { size: 'subhead', weight: '400', lineHeight: 20 },
+  h6: { size: 'footnote', weight: '400', lineHeight: 18 },
+  body1: { size: 'body', weight: '400', lineHeight: 22 },
+  body2: { size: 'callout', weight: '400', lineHeight: 21 },
+  caption: { size: 'caption1', weight: '400', lineHeight: 16 },
+};
+
+const generateIOSTextStyles = ({
+  variation,
+  gutterBottom,
+  isActive,
+  activeColor,
+  disabled,
+  error,
+  errorColor,
+  mode,
+  sx,
+  color,
+  gutterBottomSpace,
+  themeComponentConfig,
+  iosColors,
+}: TextStylesArgs): TextStyle => {
+  const labelColor = mode === 'light' ? iosColors?.white : mode === 'dark' ? iosColors?.black : iosColors?.label;
+  const typography = variation ? iosTypography[variation] : undefined;
+  const textColor = color ?? themeComponentConfig?.color ?? (variation === 'caption' ? iosColors?.secondaryLabel : labelColor);
+
+  return {
+    ...(iosFontFamily && { fontFamily: iosFontFamily }),
+    ...(textColor && { color: textColor }),
+    ...(typography && {
+      fontSize: (variation && themeComponentConfig?.[variation]?.fontSize) ?? iosFont[typography.size],
+      fontWeight: typography.weight,
+      lineHeight: typography.lineHeight,
+    }),
+    ...(gutterBottom && gutter('marginBottom', gutterBottomSpace)),
+    ...(isActive && { color: activeColor ?? themeComponentConfig?.activeColor ?? iosColors?.blue }),
+    ...(disabled && { opacity: IOS_DISABLED_OPACITY }),
+    ...(error && { color: errorColor ?? themeComponentConfig?.errorColor ?? iosColors?.red }),
+    ...(sx && generateElementStyles(sx)),
+  };
+};
+
+export const generateTextStyles = (args: TextStylesArgs): TextStyle => {
+  if (args.design === 'ios') {
+    return generateIOSTextStyles(args);
+  }
+  return generateMaterialTextStyles(args);
+};
+
+const generateMaterialTextStyles = ({
   variation,
   gutterBottom,
   isActive,

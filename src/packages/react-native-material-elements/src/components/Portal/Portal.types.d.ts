@@ -1,6 +1,7 @@
 import { ModalProps } from 'react-native';
 import { BoxProps } from '../Box/Box.types';
 import { Origin } from '../../utils';
+import { Design } from '../../libraries/themes/design';
 
 /**
  * Represents a portal item with a unique key and the component to render.
@@ -50,12 +51,18 @@ export interface ModalContainerProps extends BoxProps {
   origin?: Origin;
 
   rootWrapperTestID?: string;
+
+  /**
+   * Visual design of the component. `ios` renders the iOS dim backdrop on every platform.
+   * Takes precedence over the ThemeProvider `design`.
+   */
+  design?: Design;
 }
 
 /**
  * Props for the Portal component that manages portal creation and visibility.
  */
-export interface PortalProps extends ModalProps, Pick<ModalContainerProps, 'origin'> {
+export interface PortalProps extends ModalProps, Pick<ModalContainerProps, 'origin' | 'design'> {
   /**
    * Props for the container around the modal content.
    */
