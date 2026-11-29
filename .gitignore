@@ -77,3 +77,6 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Detox e2e artifacts (screenshots, logs, videos)
+e2e/artifacts/

@@ -1,5 +1,6 @@
 import { ColorValue, DimensionValue, StyleSheet, TextStyle, ViewStyle } from 'react-native';
 import { green, gray } from '../../libraries';
+import { getIOSShadow, IOSColors, iosFont, iosFontFamily, iosRadius } from '../../libraries/themes/design';
 import { getVariant, isAndroid, isIso, isLargeScreen } from '../../utils';
 import { SnackbarContainerStylesInterface, SnackBarLabelStyles, SnackbarRootContainerStylesInterface } from './Snackbar';
 
@@ -104,3 +105,24 @@ export const snackBarLabelStyles = ({ variant }: SnackBarLabelStyles): TextStyle
 
   return { color: textColor };
 };
+
+export const iosSnackbarContainerStyles = (colors: IOSColors): ViewStyle => ({
+  backgroundColor: colors.elevatedBackground,
+  borderRadius: iosRadius.lg,
+  minHeight: 44,
+  overflow: 'visible',
+  ...getIOSShadow('md'),
+});
+
+export const iosSnackbarLabelStyles = (colors: IOSColors): TextStyle => ({
+  color: colors.label,
+  fontSize: iosFont.subhead,
+  fontWeight: '400',
+  ...(iosFontFamily && { fontFamily: iosFontFamily }),
+});
+
+export const iosSnackbarActionLabelStyles = (colors: IOSColors): TextStyle => ({
+  color: colors.blue,
+  fontSize: iosFont.subhead,
+  fontWeight: '600',
+});

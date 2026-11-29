@@ -8,3 +8,6 @@ export const INPUT_DEFAULT_BORDER_WIDTH = 1;
 export const INPUT_DEFAULT_BORDER_RADIUS = 5;
 export const INPUT_SMALL_HEIGHT = 30;
 export const INPUT_LARGE_HEIGHT = 40;
+export const IOS_INPUT_SMALL_HEIGHT = 36;
+export const IOS_INPUT_DEFAULT_HEIGHT = 44;
+export const IOS_INPUT_LARGE_HEIGHT = 52;

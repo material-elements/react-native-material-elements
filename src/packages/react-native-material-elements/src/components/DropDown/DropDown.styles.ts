@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native';
+import { getIOSShadow, iosRadius } from '../../libraries';
 
 export const styles = StyleSheet.create({
   listContainer: {
@@ -7,6 +8,20 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
     maxHeight: 300,
     marginTop: 5,
+  },
+  iosListContainer: {
+    borderRadius: iosRadius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'visible',
+    ...getIOSShadow('lg'),
+  },
+  iosListScrollView: {
+    borderRadius: iosRadius.lg,
+    overflow: 'hidden',
+  },
+  iosCheckmark: {
+    fontSize: 17,
+    fontWeight: '600',
   },
   listContainerScrollView: {
     paddingVertical: 2,

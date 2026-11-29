@@ -1,6 +1,15 @@
 import React from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
-import { Accordion, AccordionDetails, AccordionDetailsProps, AccordionSummary, gray, Text } from '../src';
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionDetailsProps,
+  AccordionSummary,
+  getIOSColors,
+  gray,
+  iosRadius,
+  Text,
+} from '../src';
 import { fireEvent, render, waitFor } from './test-utils';
 
 describe('Accordion Component', () => {
@@ -280,5 +289,58 @@ describe('AccordionDetails Component', () => {
 
     const secondText = getByText('Hello_2');
     expect(secondText).toBeDefined();
+  });
+});
+
+describe('Accordion iOS design', () => {
+  const colors = getIOSColors(false);
+  const headerTestId = 'ios-accordion-header';
+
+  it('should render a rounded grouped surface and dim it when disabled', () => {
+    const { getByTestId, rerender } = render(<Accordion design="ios" testID="ios-accordion" />);
+    const style = StyleSheet.flatten(getByTestId('ios-accordion').props.style);
+
+    expect(style.backgroundColor).toEqual(colors.elevatedBackground);
+    expect(style.borderRadius).toEqual(iosRadius.md);
+    expect(style.overflow).toEqual('hidden');
+
+    rerender(<Accordion design="ios" square disable testID="ios-accordion" />);
+    const disabledStyle = StyleSheet.flatten(getByTestId('ios-accordion').props.style);
+    expect(disabledStyle.borderRadius).toEqual(0);
+    expect(disabledStyle.opacity).toBeLessThan(1);
+  });
+
+  it('should render a 44pt summary row with a default chevron and a press highlight', () => {
+    const { getByTestId } = render(
+      <Accordion design="ios">
+        <AccordionSummary headerTestId={headerTestId} accordionDetails={<Text>Details</Text>}>
+          <Text>Summary</Text>
+        </AccordionSummary>
+      </Accordion>,
+    );
+
+    const header = getByTestId(headerTestId);
+    expect(StyleSheet.flatten(header.props.style)).toMatchObject({ minHeight: 44, paddingHorizontal: 16 });
+    expect(header.children[1]).toBeDefined();
+    expect((header.children[1] as any).children).toHaveLength(1);
+
+    fireEvent(header, 'pressIn');
+    expect(StyleSheet.flatten(getByTestId(headerTestId).props.style).backgroundColor).toEqual(colors.gray4);
+    fireEvent(header, 'pressOut');
+    expect(StyleSheet.flatten(getByTestId(headerTestId).props.style).backgroundColor).toEqual('transparent');
+  });
+
+  it('should use the ThemeProvider design for the summary and details', () => {
+    const { getByTestId } = render(
+      <AccordionDetails testID="ios-details">
+        <Text>Details</Text>
+      </AccordionDetails>,
+      { themeProps: { design: 'ios' } },
+    );
+
+    expect(StyleSheet.flatten(getByTestId('ios-details').props.style)).toMatchObject({
+      paddingHorizontal: 16,
+      paddingBottom: 16,
+    });
   });
 });

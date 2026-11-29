@@ -22,6 +22,7 @@ export const dividerLineStyles = ({
   lineType,
   color,
   themeColorSchemeConfig,
+  iosColors,
 }: DividerLineStyles) => {
   let borderColorValue: ColorValue;
 
@@ -29,6 +30,8 @@ export const dividerLineStyles = ({
     borderColorValue = borderColor;
   } else if (color) {
     borderColorValue = getVariant({ colors, variant: color, config: themeColorSchemeConfig });
+  } else if (iosColors) {
+    borderColorValue = iosColors.separator;
   } else if (mode === 'light') {
     borderColorValue = gray[400];
   } else {
@@ -98,3 +101,8 @@ export const dividerRootContainerStyles = ({
 
   return baseStyles;
 };
+
+export const dividerIOSLineStyles = (orientation: 'vertical' | 'horizontal'): ViewStyle =>
+  orientation === 'vertical'
+    ? { borderWidth: 0, borderStartWidth: StyleSheet.hairlineWidth }
+    : { borderWidth: 0, borderTopWidth: StyleSheet.hairlineWidth };

@@ -2,7 +2,7 @@ import React from 'react';
 import { Avatar, Chip, gray, green, lightBlue, primary, red, secondary, ThemeProvider, yellow } from '../src';
 import { SQUARE_BORDER_RADIUS } from '../src/components/Chip/constants';
 import { fireEvent, render } from './test-utils';
-import { View } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { render as testRenderer, waitFor } from '@testing-library/react-native';
 
 describe('Chip Component', () => {
@@ -416,5 +416,35 @@ describe('Chip Component', () => {
   it('should not render the label when label not passed', () => {
     const { getByTestId } = render(<Chip />);
     expect(getByTestId('chip-label-test-id').props.children).toBeUndefined();
+  });
+
+  describe('ios design', () => {
+    it('should render a tinted capsule chip', () => {
+      const { getByTestId } = render(<Chip design="ios" testID={chipMockTestId} label={chipMockLabel} />);
+
+      expect(StyleSheet.flatten(getByTestId(chipMockTestId).props.style)).toEqual(
+        expect.objectContaining({ backgroundColor: '#007AFF26', borderRadius: 999 }),
+      );
+      expect(StyleSheet.flatten(getByTestId('chip-label-test-id').props.style)).toEqual(
+        expect.objectContaining({ color: '#007AFF', fontSize: 15 }),
+      );
+    });
+
+    it('should fill the chip when active and dim it when disabled', () => {
+      const { getByTestId } = render(<Chip design="ios" isActive disabled testID={chipMockTestId} label={chipMockLabel} />);
+
+      expect(StyleSheet.flatten(getByTestId(chipMockTestId).props.style)).toEqual(
+        expect.objectContaining({ backgroundColor: '#007AFF', opacity: 0.4 }),
+      );
+      expect(StyleSheet.flatten(getByTestId('chip-label-test-id').props.style).color).toBe('#FFFFFF');
+    });
+
+    it('should use the ThemeProvider design', () => {
+      const { getByTestId } = render(<Chip testID={chipMockTestId} variant="outlined" />, { themeProps: { design: 'ios' } });
+
+      expect(StyleSheet.flatten(getByTestId(chipMockTestId).props.style)).toEqual(
+        expect.objectContaining({ borderColor: '#007AFF', backgroundColor: 'transparent', borderRadius: 999 }),
+      );
+    });
   });
 });

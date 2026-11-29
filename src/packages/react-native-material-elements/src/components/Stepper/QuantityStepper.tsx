@@ -1,7 +1,15 @@
 import React, { useCallback } from 'react';
-import { StyleSheet, TouchableWithoutFeedback, View, ViewStyle } from 'react-native';
+import { StyleSheet, TouchableOpacity, TouchableWithoutFeedback, View, ViewStyle } from 'react-native';
 import { useRestyle } from '../../hooks';
-import { useThemeColorsSelector } from '../../libraries';
+import {
+  IOS_DISABLED_OPACITY,
+  IOS_PRESSED_OPACITY,
+  iosFont,
+  iosFontFamily,
+  useDesign,
+  useIOSColors,
+  useThemeColorsSelector,
+} from '../../libraries';
 import { Text } from '../Typography';
 import { QuantityStepperProps } from './Stepper.types';
 import { iconStyle, styles } from './styles';
@@ -31,11 +39,14 @@ export const QuantityStepper = React.forwardRef<View, QuantityStepperProps>(
       decrementIcon,
       allowInfiniteIncrement = false,
       allowInfiniteDecrement = false,
+      design,
       ...props
     },
     ref,
   ) => {
     const themeColors = useThemeColorsSelector();
+    const isIOS = useDesign(design) === 'ios';
+    const iosColors = useIOSColors();
     const { getStyleFromProps } = useRestyle(props);
 
     const isBelowMinimum = value <= minDecrement;
@@ -60,6 +71,49 @@ export const QuantityStepper = React.forwardRef<View, QuantityStepperProps>(
       },
       [themeColors.gray, shouldDisableIncrement, shouldDisableDecrement],
     );
+
+    if (isIOS) {
+      const glyphStyle = { backgroundColor: iosColors.blue };
+      const buttonStyle = (disabled: boolean, custom?: ViewStyle) => [
+        styles.iosStepperButton,
+        disabled && { opacity: IOS_DISABLED_OPACITY },
+        custom,
+      ];
+
+      return (
+        <View style={[styles.stepperContainer, styles.iosStepperContainer, getStyleFromProps(), style]} ref={ref} {...props}>
+          <View style={styles.item} {...labelWrapperProps}>
+            <Text style={{ color: iosColors.label, fontSize: iosFont.body, fontFamily: iosFontFamily }} {...labelProps}>
+              {value}
+            </Text>
+          </View>
+          <View style={[styles.iosStepper, { backgroundColor: iosColors.tertiaryFill }]}>
+            <TouchableOpacity
+              activeOpacity={IOS_PRESSED_OPACITY}
+              onPress={onDecrement}
+              disabled={shouldDisableDecrement}
+              testID={onDecrementTestId}
+              style={buttonStyle(shouldDisableDecrement, decrementButtonStyle)}>
+              {decrementIcon ?? <View style={[styles.iosHorizontalLine, glyphStyle]} />}
+            </TouchableOpacity>
+            <View style={[styles.iosSeparator, { backgroundColor: iosColors.separator }]} />
+            <TouchableOpacity
+              activeOpacity={IOS_PRESSED_OPACITY}
+              onPress={onIncrement}
+              disabled={shouldDisableIncrement}
+              testID={onIncrementTestId}
+              style={buttonStyle(shouldDisableIncrement, incrementButtonStyle)}>
+              {incrementIcon ?? (
+                <React.Fragment>
+                  <View style={[styles.iosHorizontalLine, glyphStyle]} />
+                  <View style={[styles.iosVerticalLine, glyphStyle]} />
+                </React.Fragment>
+              )}
+            </TouchableOpacity>
+          </View>
+        </View>
+      );
+    }
 
     return (
       <View style={[styles.stepperContainer, getStyleFromProps(), style]} ref={ref} {...props}>

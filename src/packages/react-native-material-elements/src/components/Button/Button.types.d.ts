@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { ThemedIconProp } from '../../hooks';
 import { BaseStyles, StyledProps } from '../../libraries/style/styleTypes';
+import { Design } from '../../libraries/themes/design';
 import { Theme } from '../../libraries/themes/theme';
 import { VariantTypes } from '../../utils';
 import { RipplePosition, RippleProps } from '../Ripple/Ripple.types';
@@ -67,6 +68,11 @@ export interface BaseButtonProps extends React.ComponentPropsWithRef<typeof Touc
    * Full width button
    */
   fullWidth?: boolean;
+  /**
+   * Visual design of the component. `ios` renders the Apple HIG look (no ripple, opacity press feedback) on every platform.
+   * Defaults to the `design` of the ThemeProvider, then `material`.
+   */
+  design?: Design;
 }
 
 export type BaseButtonStyles = Pick<BaseButtonProps, 'fullWidth'>;

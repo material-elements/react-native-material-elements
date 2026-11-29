@@ -1,4 +1,5 @@
 import { StyleSheet, ViewStyle } from 'react-native';
+import { getIOSShadow } from '../../libraries';
 import { GenerateSegmentContainerStyle } from './SegmentedControlContainer';
 
 export const styles = StyleSheet.create({
@@ -37,6 +38,15 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.2,
     shadowRadius: 1,
+  },
+  iosContainer: {
+    height: 32,
+    borderRadius: 9,
+    padding: 2,
+  },
+  iosThumb: {
+    borderRadius: 7,
+    ...getIOSShadow('sm'),
   },
   itemValueContainer: {
     display: 'flex',

@@ -11,6 +11,11 @@ The `Avatar` component accepts all props from the React Native `Image` component
 | `variation` | Defines the shape of the image (default: 'square'). | Options include 'square', 'rounded', 'rounded-sm', 'rounded-md', 'rounded-lg', 'rounded-xl'. |
 | `size`      | Size of the image.                                  | Specifies the dimensions of the image.                                                       |
 | `sx`        | Custom styles for the image.                        | Allows for additional styling of the image.                                                  |
+| `design`    | Visual language: 'material' (default) or 'ios'.     | Takes precedence over the `ThemeProvider` `design`.                                          |
+
+## iOS design
+
+With `design="ios"` (or `<ThemeProvider design="ios">`) the avatar is a circle with a gray placeholder fill and the `variation` is ignored (use `sx` / `style` to override). See the [full documentation](../docs/pages/components/avatar.md) for details.
 
 ## Examples
 

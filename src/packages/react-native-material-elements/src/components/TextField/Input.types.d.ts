@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { ThemedIconProp } from '../../hooks';
 import { BaseStyles } from '../../libraries/style/styleTypes';
+import { Design, IOSColors } from '../../libraries/themes/design';
 import { Theme } from '../../libraries/themes/theme';
 import { BoxProps } from '../Box/Box.types';
 import { TextProps } from '../Typography/Text.types';
@@ -66,6 +67,11 @@ export interface BaseInputProps extends TextInputProps {
    * Border radius of the text field input
    */
   borderRadius?: number;
+  /**
+   * Visual language of the input. `ios` renders a rounded gray-filled field without the floating Material label or outline.
+   * Takes precedence over the ThemeProvider `design`.
+   */
+  design?: Design;
 }
 
 /**
@@ -74,7 +80,7 @@ export interface BaseInputProps extends TextInputProps {
 export interface InputLabelProps
   extends Pick<
       BaseInputProps,
-      'placeholder' | 'activeColor' | 'errorColor' | 'variant' | 'editable' | 'ignoreOpacityOnNonEditable' | 'error'
+      'placeholder' | 'activeColor' | 'errorColor' | 'variant' | 'editable' | 'ignoreOpacityOnNonEditable' | 'error' | 'design'
     >,
     Omit<TextProps, 'children'> {
   /**
@@ -181,6 +187,7 @@ export interface OutlineProps
       | 'ignoreOpacityOnNonEditable'
       | 'square'
       | 'borderRadius'
+      | 'design'
     > {}
 
 /**
@@ -219,6 +226,14 @@ export interface OutlineStyles
  */
 export interface TextInputStylesProps extends Pick<TextFieldProps, 'variant' | 'endAdornment' | 'startAdornment'> {}
 
+export interface IOSOutlineStyles
+  extends Pick<
+    OutlineProps,
+    'error' | 'errorColor' | 'isFocused' | 'activeColor' | 'editable' | 'ignoreOpacityOnNonEditable' | 'square' | 'borderRadius'
+  > {
+  colors: IOSColors;
+}
+
 export interface LabelTextStylesProps
   extends Pick<TextInputStylesProps, 'variant'>,
     Pick<BaseInputProps, 'ignoreOpacityOnNonEditable' | 'error' | 'errorColor'> {
@@ -227,6 +242,13 @@ export interface LabelTextStylesProps
 
 export interface BaseInputStylesProps extends Pick<BaseInputProps, 'variant' | 'height'> {
   colors: Theme;
+}
+
+export interface GetIOSOtpInputStylesParams
+  extends Pick<OTPInputProps, 'length' | 'square' | 'error' | 'tintColor' | 'offTintColor'> {
+  colors: IOSColors;
+  isFocused?: boolean;
+  underlined?: boolean;
 }
 
 export interface GetOtpInputStylesParams

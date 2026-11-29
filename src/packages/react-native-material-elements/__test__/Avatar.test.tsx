@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, StyleSheet } from 'react-native';
-import { Avatar } from '../src';
+import { Avatar, getIOSColors, iosRadius } from '../src';
 import { BaseStyles } from '../src/libraries/style/styleTypes';
 import { render, waitFor } from './test-utils';
 
@@ -81,5 +81,35 @@ describe('Avatar Component', () => {
 
     rerender(<Avatar testID={mockTestId} source={{ uri: mockAvatarUrl }} variation="rounded-lg" />);
     expect(flattenedStyle.borderRadius).toEqual(40);
+  });
+});
+
+describe('Avatar iOS design', () => {
+  const testID = 'avatar-ios-test-id';
+  const source = { uri: 'avatar.jpg' };
+
+  it('should render a circular avatar with a placeholder fill', () => {
+    const { getByTestId } = render(<Avatar design="ios" size={40} testID={testID} source={source} />);
+    const style = StyleSheet.flatten(getByTestId(testID).props.style);
+
+    expect(style.borderRadius).toEqual(iosRadius.pill);
+    expect(style.backgroundColor).toEqual(getIOSColors(false).gray5);
+    expect(style.width).toEqual(40);
+  });
+
+  it('should apply sx and style on top of the iOS defaults', () => {
+    const { getByTestId } = render(
+      <Avatar design="ios" sx={{ r: 8 }} style={{ opacity: 0.5 }} testID={testID} source={source} />,
+    );
+    const style = StyleSheet.flatten(getByTestId(testID).props.style);
+
+    expect(style.borderRadius).toEqual(8);
+    expect(style.opacity).toEqual(0.5);
+  });
+
+  it('should use the ThemeProvider design', () => {
+    const { getByTestId } = render(<Avatar testID={testID} source={source} />, { themeProps: { design: 'ios' } });
+
+    expect(StyleSheet.flatten(getByTestId(testID).props.style).borderRadius).toEqual(iosRadius.pill);
   });
 });

@@ -2,6 +2,7 @@ import { render as testRenderer, waitFor } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button, gray, green, lightBlue, primary, red, secondary, ThemeProvider, yellow } from '../src';
+import { Ripple } from '../src/components/Ripple';
 import { fireEvent, render } from './test-utils';
 
 describe('Button', () => {
@@ -487,4 +488,60 @@ describe('Button', () => {
   });
 
   it('should render the gray loader indicator when theme mode is light', () => {});
+
+  describe('ios design', () => {
+    it('should render a filled iOS button without ripple', () => {
+      const { getByTestId, getByText, UNSAFE_queryByType } = render(
+        <Button design="ios" label={mockLabel} testID={mockButtonTestId} />,
+      );
+
+      expect(StyleSheet.flatten(getByTestId(mockButtonTestId).props.style)).toEqual(
+        expect.objectContaining({ backgroundColor: '#007AFF', borderRadius: 14, height: 44 }),
+      );
+      expect(StyleSheet.flatten(getByText(mockLabel).props.style)).toEqual(
+        expect.objectContaining({ color: '#FFFFFF', fontWeight: '600' }),
+      );
+      expect(UNSAFE_queryByType(Ripple)).toBeNull();
+    });
+
+    it('should render tinted and plain variations', () => {
+      const { getByTestId, getByText } = render(
+        <Button design="ios" variation="outlined" buttonColor="error" label={mockLabel} testID={mockButtonTestId} />,
+      );
+      expect(StyleSheet.flatten(getByTestId(mockButtonTestId).props.style)).toEqual(
+        expect.objectContaining({ backgroundColor: '#FF3B3026' }),
+      );
+      expect(StyleSheet.flatten(getByText(mockLabel).props.style)).toEqual(expect.objectContaining({ color: '#FF3B30' }));
+    });
+
+    it('should dim the button when pressed or disabled instead of scaling', () => {
+      const { getByTestId, rerender } = render(<Button design="ios" onPress={mockOnPress} testID={mockButtonTestId} />);
+
+      fireEvent(getByTestId(mockButtonTestId), 'pressIn', { nativeEvent: {} });
+      const pressedStyle = StyleSheet.flatten(getByTestId(mockButtonTestId).props.style);
+      expect(pressedStyle.opacity).toBe(0.3);
+      expect(pressedStyle.transform).toBeUndefined();
+
+      rerender(<Button design="ios" disabled testID={mockButtonTestId} />);
+      expect(StyleSheet.flatten(getByTestId(mockButtonTestId).props.style).opacity).toBe(0.4);
+    });
+
+    it('should use the ThemeProvider design and let the design prop win', () => {
+      const { getByTestId } = render(
+        <>
+          <Button testID="themed" />
+          <Button design="material" testID="material" />
+        </>,
+        { themeProps: { design: 'ios' } },
+      );
+
+      expect(StyleSheet.flatten(getByTestId('themed').props.style)).toEqual(expect.objectContaining({ borderRadius: 14 }));
+      expect(StyleSheet.flatten(getByTestId('material').props.style)).toEqual(expect.objectContaining({ borderRadius: 8 }));
+    });
+
+    it('should keep the custom style on top of the iOS defaults', () => {
+      const { getByTestId } = render(<Button design="ios" style={{ borderRadius: 4 }} testID={mockButtonTestId} />);
+      expect(StyleSheet.flatten(getByTestId(mockButtonTestId).props.style).borderRadius).toBe(4);
+    });
+  });
 });

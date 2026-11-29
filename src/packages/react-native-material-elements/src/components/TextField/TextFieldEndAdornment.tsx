@@ -1,5 +1,6 @@
 import React from 'react';
 import { ActivityIndicatorProps } from 'react-native';
+import { Design, useDesign } from '../../libraries';
 import { ActivityIndicator } from '../ActivityIndicator';
 import { Box } from '../Box';
 import { BoxProps } from '../types';
@@ -12,6 +13,7 @@ export interface TextFieldEndAdornmentProps {
   isFocused?: boolean;
   endAdornmentContainerProps?: Omit<BoxProps, 'children'>;
   testID?: string;
+  design?: Design;
 }
 
 const TextFieldEndAdornment: React.FC<TextFieldEndAdornmentProps> = ({
@@ -22,7 +24,10 @@ const TextFieldEndAdornment: React.FC<TextFieldEndAdornmentProps> = ({
   loadingIndicatorProps,
   endAdornmentContainerProps,
   testID,
+  design,
 }) => {
+  const isIOS = useDesign(design) === 'ios';
+
   if (!loading && !endAdornment) {
     return null;
   }
@@ -32,7 +37,7 @@ const TextFieldEndAdornment: React.FC<TextFieldEndAdornmentProps> = ({
   if (endAdornment) {
     element = endAdornment;
   } else if ((showLoadingIndicatorWhenFocused && isFocused && loading) || (!showLoadingIndicatorWhenFocused && loading)) {
-    element = <ActivityIndicator {...loadingIndicatorProps} />;
+    element = <ActivityIndicator design={design} {...loadingIndicatorProps} />;
   }
 
   if (!element) {
@@ -40,7 +45,7 @@ const TextFieldEndAdornment: React.FC<TextFieldEndAdornmentProps> = ({
   }
 
   return (
-    <Box sx={{ me: 8, ms: 8 }} {...endAdornmentContainerProps} testID={testID}>
+    <Box sx={isIOS ? { ms: 8 } : { me: 8, ms: 8 }} {...endAdornmentContainerProps} testID={testID}>
       {element}
     </Box>
   );

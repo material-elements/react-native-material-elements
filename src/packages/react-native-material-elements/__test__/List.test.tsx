@@ -1,6 +1,6 @@
 import React from 'react';
 import { fireEvent, render, waitFor } from './test-utils';
-import { gray, List, ListItem, ListItemText, Text, ThemeProvider } from '../src';
+import { getIOSColors, gray, iosRadius, List, ListItem, ListItemText, Text, ThemeProvider } from '../src';
 import { StyleSheet, View } from 'react-native';
 import { BaseStyles } from '../src/libraries/style/styleTypes';
 import { BOTTOM_LARGE_SPACING, BOTTOM_MEDIUM_SPACING, BOTTOM_SMALL_SPACING } from '../src/components/List/constants';
@@ -353,5 +353,62 @@ describe('ListItemText Component', () => {
 
     const listItemTextContainer = getByTestId(mockListItemTextTestId);
     expect(listItemTextContainer.props.style).not.toHaveProperty('paddingLeft');
+  });
+});
+
+describe('List iOS design', () => {
+  const colors = getIOSColors(false);
+
+  it('should render an inset grouped list with hairline separators between the rows', () => {
+    const { toJSON } = render(
+      <List design="ios" subheader="Settings">
+        <ListItem listItemContainerTestId="row" />
+        <ListItem listItemContainerTestId="row" />
+        <ListItem listItemContainerTestId="row" />
+      </List>,
+    );
+
+    const group = (toJSON() as any).children[1];
+    const groupStyle = StyleSheet.flatten(group.props.style);
+    expect(groupStyle.borderRadius).toEqual(iosRadius.md);
+    expect(groupStyle.overflow).toEqual('hidden');
+    expect(groupStyle.backgroundColor).toEqual(colors.elevatedBackground);
+
+    const separators = group.children.filter(
+      (child: any) => StyleSheet.flatten(child.props.style)?.height === StyleSheet.hairlineWidth,
+    );
+    expect(separators).toHaveLength(2);
+    expect(StyleSheet.flatten(separators[0].props.style)).toMatchObject({ backgroundColor: colors.separator, marginLeft: 16 });
+  });
+
+  it('should render a 44pt row without bottom spacing and highlight it when pressed', () => {
+    const { getByTestId } = render(
+      <ListItem design="ios" listItemContainerTestId="row" testID="button" onPress={jest.fn()}>
+        <Text>Row</Text>
+      </ListItem>,
+    );
+
+    expect(StyleSheet.flatten(getByTestId('row').props.style).marginBottom).toEqual(0);
+    expect(StyleSheet.flatten(getByTestId('row').props.style).backgroundColor).toEqual('transparent');
+
+    fireEvent(getByTestId('button'), 'pressIn');
+    expect(StyleSheet.flatten(getByTestId('row').props.style).backgroundColor).toEqual(colors.gray4);
+    fireEvent(getByTestId('button'), 'pressOut');
+    expect(StyleSheet.flatten(getByTestId('row').props.style).backgroundColor).toEqual('transparent');
+  });
+
+  it('should use iOS typography for the list item text and the ThemeProvider design', () => {
+    const { getByText } = render(<ListItemText primary="Primary" secondary="Secondary" />, { themeProps: { design: 'ios' } });
+
+    expect(StyleSheet.flatten(getByText('Primary').props.style)).toMatchObject({ fontSize: 17, color: colors.label });
+    expect(StyleSheet.flatten(getByText('Secondary').props.style)).toMatchObject({ fontSize: 15, color: colors.secondaryLabel });
+  });
+
+  it('should let the component design take precedence over the ThemeProvider design', () => {
+    const { getByTestId } = render(<ListItem design="material" listItemContainerTestId="row" />, {
+      themeProps: { design: 'ios' },
+    });
+
+    expect(StyleSheet.flatten(getByTestId('row').props.style).marginBottom).toEqual(BOTTOM_MEDIUM_SPACING);
   });
 });

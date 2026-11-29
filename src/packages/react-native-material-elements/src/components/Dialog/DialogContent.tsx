@@ -1,9 +1,19 @@
 import React from 'react';
 import { View } from 'react-native';
 import { Box } from '../Box';
-import { BoxProps } from '../Box/Box.types';
-import { styles } from './Dialog.styles';
+import { iosDialogContentStyles, styles } from './Dialog.styles';
+import { useDialogDesign } from './DialogContext';
+import { DialogContentProps } from './Dialog.types';
 
-export const DialogContent = React.forwardRef<View, BoxProps>(({ style, sx, ...props }, ref) => {
-  return <Box sx={sx} style={[styles.dialogContent, style]} ref={ref} {...props} />;
+export const DialogContent = React.forwardRef<View, DialogContentProps>(({ style, sx, design: designProp, ...props }, ref) => {
+  const design = useDialogDesign(designProp);
+
+  return (
+    <Box
+      sx={sx}
+      style={[styles.dialogContent, ...(design === 'ios' ? [iosDialogContentStyles] : []), style]}
+      ref={ref}
+      {...props}
+    />
+  );
 });

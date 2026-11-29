@@ -9,9 +9,14 @@ import {
   ViewStyle,
 } from 'react-native';
 import { useRestyle, useThemedProps } from '../../hooks';
-import { useThemeColorsSelector } from '../../libraries';
+import { useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { Box } from '../Box';
-import { accordionSummaryStyles } from './Accordion.style';
+import {
+  IOS_ACCORDION_ROTATE_ANIMATION_RANGE,
+  accordionIOSSummaryContainerStyles,
+  accordionIOSSummaryStyles,
+  accordionSummaryStyles,
+} from './Accordion.style';
 import { AccordionSummaryProps } from './Accordion.types';
 import {
   ACCORDION_DETAILS_DEFAULT_EXPANDED,
@@ -43,8 +48,11 @@ export const AccordionSummary = React.forwardRef<View, AccordionSummaryProps>(
       defaultExpanded = ACCORDION_DETAILS_DEFAULT_EXPANDED,
       rotateAnimationDuration = ROTATE_ANIMATION_DURATION,
       heightValueAnimationDuration = HEIGHT_VALUE_ANIMATION_DURATION,
-      rotateAnimationRange = ROTATE_ANIMATION_RANGE,
+      rotateAnimationRange,
       headerTestId,
+      design,
+      onPressIn,
+      onPressOut,
       ...props
     },
     ref,
@@ -57,6 +65,9 @@ export const AccordionSummary = React.forwardRef<View, AccordionSummaryProps>(
     const [measuredHeight, setMeasuredHeight] = useState<number | null>(null);
     const accordionContentRef = useRef<View>(null);
     const themeColor = useThemeColorsSelector();
+    const iosColors = useIOSColors();
+    const isIOS = useDesign(design) === 'ios';
+    const [pressed, setPressed] = useState(false);
 
     const { expandIcon: expandThemedIcon, startAdornment: startThemedAdornment } = useThemedProps({
       expandIcon,
@@ -66,6 +77,10 @@ export const AccordionSummary = React.forwardRef<View, AccordionSummaryProps>(
     const { getStyleFromProps } = useRestyle(props);
 
     const summaryWrapperStyles = useMemo(() => {
+      if (isIOS) {
+        return accordionIOSSummaryContainerStyles({ colors: iosColors, pressed, topBorder, bottomBorder });
+      }
+
       let styles: ViewStyle = {};
       if (topBorder) {
         styles.borderTopWidth = 1;
@@ -78,7 +93,7 @@ export const AccordionSummary = React.forwardRef<View, AccordionSummaryProps>(
       }
 
       return styles;
-    }, [topBorder, bottomBorder, themeColor]);
+    }, [isIOS, iosColors, pressed, topBorder, bottomBorder, themeColor]);
 
     useEffect(() => {
       const animations: Animated.CompositeAnimation[] = [];
@@ -130,7 +145,7 @@ export const AccordionSummary = React.forwardRef<View, AccordionSummaryProps>(
 
     const rotateInterpolate = rotationValue.interpolate({
       inputRange: [0, 1],
-      outputRange: rotateAnimationRange,
+      outputRange: rotateAnimationRange ?? (isIOS && !expandIcon ? IOS_ACCORDION_ROTATE_ANIMATION_RANGE : ROTATE_ANIMATION_RANGE),
     });
 
     const onContentLayout = (event: LayoutChangeEvent) => {
@@ -146,13 +161,40 @@ export const AccordionSummary = React.forwardRef<View, AccordionSummaryProps>(
 
     return (
       <View ref={ref}>
-        <TouchableWithoutFeedback onPress={onPress} disabled={disabled} {...props}>
+        <TouchableWithoutFeedback
+          onPress={onPress}
+          disabled={disabled}
+          onPressIn={event => {
+            setPressed(true);
+            onPressIn?.(event);
+          }}
+          onPressOut={event => {
+            setPressed(false);
+            onPressOut?.(event);
+          }}
+          {...props}>
           <View
-            style={[accordionSummaryStyles.accordionSummaryWrapperContainer, summaryWrapperStyles, getStyleFromProps(), style]}
+            style={[
+              accordionSummaryStyles.accordionSummaryWrapperContainer,
+              ...(isIOS ? [accordionIOSSummaryStyles.summary] : []),
+              summaryWrapperStyles,
+              getStyleFromProps(),
+              style,
+            ]}
             testID={headerTestId}>
-            <View style={[accordionSummaryStyles.accordionSummaryChildWrapper, summaryChildWrapperStyles]}>
+            <View
+              style={[
+                accordionSummaryStyles.accordionSummaryChildWrapper,
+                ...(isIOS ? [accordionIOSSummaryStyles.childWrapper] : []),
+                summaryChildWrapperStyles,
+              ]}>
               {startAdornment && (
-                <View style={[accordionSummaryStyles.startAdornmentContainer, startAdornmentContainerStyle]}>
+                <View
+                  style={[
+                    accordionSummaryStyles.startAdornmentContainer,
+                    ...(isIOS ? [accordionIOSSummaryStyles.startAdornment] : []),
+                    startAdornmentContainerStyle,
+                  ]}>
                   {startThemedAdornment}
                 </View>
               )}
@@ -161,10 +203,12 @@ export const AccordionSummary = React.forwardRef<View, AccordionSummaryProps>(
             <Animated.View
               style={[
                 accordionSummaryStyles.accordionSummaryExpandIconWrapper,
+                ...(isIOS ? [accordionIOSSummaryStyles.expandIconWrapper] : []),
                 { transform: [{ rotate: rotateInterpolate }] },
                 expandIconWrapperStyles,
               ]}>
-              {expandThemedIcon}
+              {expandThemedIcon ??
+                (isIOS ? <View style={[accordionIOSSummaryStyles.chevron, { borderColor: iosColors.tertiaryLabel }]} /> : null)}
             </Animated.View>
           </View>
         </TouchableWithoutFeedback>

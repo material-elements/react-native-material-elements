@@ -1,5 +1,10 @@
-import { DimensionValue, StyleSheet, ViewStyle } from 'react-native';
+import { DimensionValue, StyleSheet, TextStyle, ViewStyle } from 'react-native';
+import { IOSColors, iosFont, iosFontFamily, iosRadius } from '../../libraries/themes/design';
 import { DialogActionsContainerStylesInterface, DialogContainerStylesInterface } from './Dialog.types';
+
+export const IOS_DIALOG_WIDTH = 270;
+
+const iosFontStyle: TextStyle = iosFontFamily ? { fontFamily: iosFontFamily } : {};
 
 export const styles = StyleSheet.create({
   dialogRootContainer: {
@@ -33,6 +38,14 @@ export const styles = StyleSheet.create({
     paddingLeft: 15,
     paddingRight: 15,
     paddingBottom: 8,
+  },
+  iosDialogActionsContainer: {
+    flex: 1,
+    paddingHorizontal: 0,
+    alignItems: 'stretch',
+  },
+  iosDialogActionsStacked: {
+    flexDirection: 'column',
   },
 });
 
@@ -91,3 +104,64 @@ export const dialogActionsContainerStyles = ({ align }: DialogActionsContainerSt
 
   return { justifyContent };
 };
+
+export const iosDialogContainerStyles = ({
+  colors,
+  fullWidth,
+  borderRadius,
+}: {
+  colors: IOSColors;
+  fullWidth?: boolean;
+  borderRadius?: number;
+}): ViewStyle => ({
+  backgroundColor: colors.elevatedBackground,
+  width: fullWidth ? '100%' : IOS_DIALOG_WIDTH,
+  maxWidth: '100%',
+  borderRadius: borderRadius ?? iosRadius.lg,
+  overflow: 'hidden',
+  paddingBottom: 0,
+});
+
+export const iosDialogTitleStyles = (colors: IOSColors): TextStyle => ({
+  ...iosFontStyle,
+  color: colors.label,
+  fontSize: iosFont.headline,
+  fontWeight: '600',
+  textAlign: 'center',
+  paddingTop: 20,
+  paddingLeft: 16,
+  paddingRight: 16,
+  paddingBottom: 4,
+});
+
+export const iosDialogContentTextStyles = (colors: IOSColors): TextStyle => ({
+  ...iosFontStyle,
+  color: colors.label,
+  fontSize: iosFont.footnote,
+  lineHeight: 18,
+  textAlign: 'center',
+});
+
+export const iosDialogContentStyles: ViewStyle = {
+  paddingHorizontal: 16,
+  paddingTop: 0,
+  paddingBottom: 20,
+};
+
+export const iosDialogActionsStyles = (colors: IOSColors): ViewStyle => ({
+  borderTopWidth: StyleSheet.hairlineWidth,
+  borderTopColor: colors.separator,
+  paddingTop: 0,
+  alignItems: 'stretch',
+  justifyContent: 'flex-start',
+});
+
+export const iosDialogActionStyles = (colors: IOSColors, stacked: boolean, index: number): ViewStyle => ({
+  minHeight: 44,
+  justifyContent: 'center',
+  ...(!stacked && { flex: 1 }),
+  ...(index > 0 && {
+    borderColor: colors.separator,
+    ...(stacked ? { borderTopWidth: StyleSheet.hairlineWidth } : { borderLeftWidth: StyleSheet.hairlineWidth }),
+  }),
+});

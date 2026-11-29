@@ -1,6 +1,7 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { BaseButton } from '../src';
+import { Ripple } from '../src/components/Ripple';
 import { fireEvent, render, waitFor } from './test-utils';
 
 describe('Base button component', () => {
@@ -76,5 +77,26 @@ describe('Base button component', () => {
     const button = getByTestId(mockTestId);
     fireEvent(button, 'longPress', { nativeEvent: {} });
     expect(mockOnLongPress).toHaveBeenCalled();
+  });
+
+  it('should skip the ripple and scale animation and dim on press in the iOS design', () => {
+    const mockOnPressIn = jest.fn();
+    const { getByTestId, UNSAFE_queryByType } = render(
+      <BaseButton design="ios" testID={mockTestId} onPressIn={mockOnPressIn} onPress={mockOnPress} />,
+    );
+
+    expect(UNSAFE_queryByType(Ripple)).toBeNull();
+    expect(StyleSheet.flatten(getByTestId(mockTestId).props.style).transform).toBeUndefined();
+
+    fireEvent(getByTestId(mockTestId), 'pressIn', { nativeEvent: {} });
+    expect(mockOnPressIn).toHaveBeenCalledTimes(1);
+    expect(StyleSheet.flatten(getByTestId(mockTestId).props.style).opacity).toBe(0.3);
+  });
+
+  it('should use the ThemeProvider design', () => {
+    expect(render(<BaseButton />).UNSAFE_queryByType(Ripple)).not.toBeNull();
+
+    const { UNSAFE_queryByType } = render(<BaseButton />, { themeProps: { design: 'ios' } });
+    expect(UNSAFE_queryByType(Ripple)).toBeNull();
   });
 });

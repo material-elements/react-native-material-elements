@@ -47,6 +47,11 @@ Props for the Pagination component.
 - `disabled?: boolean`: If true, the component is disabled.
 - `activeCount?: number`: The active state of the component.
 - `renderItem?: React.ReactNode`: Custom pagination item.
+- `design?: 'material' | 'ios'`: Visual design of the pagination. Defaults to the `ThemeProvider` `design`, then `'material'`.
+
+### iOS design
+
+With `design="ios"` the items look like iOS plain buttons: system colors, 17 pt system font, a tinted active item and a 30% opacity press feedback instead of the ripple. See the [full Pagination page](../docs/pages/components/pagination.md#design-material-vs-ios) for the details.
 
 These interfaces and types provide the necessary props and styling options for implementing pagination functionality in your React Native applications.
 

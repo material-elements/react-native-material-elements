@@ -32,6 +32,7 @@ import {
   TextProps,
   TextVariationThemeConfig,
 } from '../../components/types';
+import { Design } from './design';
 import { initialLightTheme } from './v1/colors';
 import { font, fontWeight, latterSpacing, lineHeight, spacing } from './v1/sizes';
 import { themeDimensions } from './V2ThemeContext';
@@ -70,6 +71,21 @@ export type ThemeType = {
 } & ThemeDimensions;
 export type ThemeSpacingType = typeof themeDimensions;
 /**
+ * Available theme versions.
+ * `v1` default, `v2` Material You, `v3` iOS, `v4` Modern, `v5` High contrast.
+ */
+export type ThemeVersion = 'v1' | 'v2' | 'v3' | 'v4' | 'v5';
+/**
+ * A complete theme version: the light and dark colors and the size tokens.
+ */
+export interface ThemeVersionConfig {
+  /** Display name of the version */
+  name: string;
+  light: { colors: Theme };
+  dark: { colors: Theme };
+  dimensions: ThemeDimensions;
+}
+/**
  * A utility type that makes all properties of an object type `T` optional,
  * while keeping the nested objects partially optional.
  */
@@ -95,7 +111,12 @@ export type CreateThemeDimensionsReturnValues = ThemeDimensions & InnerPartial<T
  * Interface for creating color shades dynamically within the theme,
  * with support for specifying the theme property name (e.g., 'primary' or 'secondary') for each shade.
  */
-export type CreateColorShadesInterface<T> = { shades: Partial<ColorShades>; themePropertyName: ThemeKeys | T };
+export type CreateColorShadesInterface<T> = {
+  shades: Partial<ColorShades>;
+  themePropertyName: ThemeKeys | T;
+  /** Theme version the shades are based on, defaults to `v1` */
+  themeVersion?: ThemeVersion;
+};
 
 type TextFileThemeConfig = Pick<
   TextFieldProps,
@@ -209,6 +230,18 @@ export interface ThemeInterface<T> extends ThemeConfigInterface {
    * The current theme, extended with any additional properties
    */
   theme: ThemeType & T;
+  /**
+   * Visual language used by the components, defaults to `material`
+   */
+  design?: Design;
+  /**
+   * Whether the resolved theme is the dark theme
+   */
+  isDark?: boolean;
+  /**
+   * Theme version in use
+   */
+  themeVersion?: ThemeVersion;
 }
 export interface ThemeProviderProps extends ThemeConfigInterface {
   /**
@@ -216,21 +249,32 @@ export interface ThemeProviderProps extends ThemeConfigInterface {
    */
   children: React.ReactNode;
   /**
-   * Optional light theme, extended with additional properties
+   * Optional light theme, extended with additional properties. Takes precedence over the colors of the `themeVersion`.
    */
   lightTheme?: Pick<ThemeType, 'colors'>;
   /**
-   * Optional dark theme, extended with additional properties
+   * Optional dark theme, extended with additional properties. Takes precedence over the colors of the `themeVersion`.
    */
   darkTheme?: Pick<ThemeType, 'colors'>;
   /**
-   * Optional theme dimensions values
+   * Optional theme dimensions values. Takes precedence over the dimensions of the `themeVersion`.
    */
   dimensions?: ThemeDimensions;
   /**
    * Theme mode
    */
   mode?: ColorSchemeName;
+  /**
+   * Version of the theme (colors and size tokens): `v1` default, `v2` Material You, `v3` iOS, `v4` Modern, `v5` High contrast.
+   * @default 'v1'
+   */
+  themeVersion?: ThemeVersion;
+  /**
+   * Visual language of all the components. Use `ios` to render iOS styled components on every platform.
+   * A component level `design` prop takes precedence.
+   * @default 'material'
+   */
+  design?: Design;
 }
 
 export type CreateColorShades = ColorShades;

@@ -1,5 +1,5 @@
 import { StyleSheet, TouchableOpacity, useColorScheme, View } from 'react-native';
-import { Alert, gray, Text, yellow } from '../src';
+import { Alert, Button, gray, Text, yellow } from '../src';
 import { fireEvent, render } from './test-utils';
 import * as RN from 'react-native';
 
@@ -162,5 +162,34 @@ describe('Alert', () => {
 
     const subTitleFlattenStyles = StyleSheet.flatten(subTitle.props.style);
     expect(subTitleFlattenStyles).toEqual(expect.objectContaining({ color: yellow[400] }));
+  });
+});
+
+describe('Alert ios design', () => {
+  const flat = (element: { props: { style?: unknown } }) => StyleSheet.flatten(element.props.style as any);
+
+  it('should render the centered 270pt wide rounded alert with a hairline separated action', () => {
+    const { getByTestId, getByText } = render(
+      <Alert design="ios" testID="alert" title="Title" subTitle="Message" action={<Button testID="action" label="OK" />} />,
+    );
+
+    expect(flat(getByTestId('alert'))).toEqual(expect.objectContaining({ width: 270, borderRadius: 14, alignSelf: 'center' }));
+    expect(flat(getByText('Title'))).toEqual(expect.objectContaining({ textAlign: 'center', fontSize: 17, fontWeight: '600' }));
+    expect(flat(getByText('Message'))).toEqual(expect.objectContaining({ textAlign: 'center', fontSize: 13 }));
+    expect(flat(getByText('OK'))).toEqual(expect.objectContaining({ fontWeight: '600' }));
+  });
+
+  it('should follow the ThemeProvider design and keep the user styles on top', () => {
+    const { getByTestId } = render(<Alert testID="alert" title="Title" style={{ width: 300 }} />, {
+      themeProps: { design: 'ios' },
+    });
+
+    expect(flat(getByTestId('alert'))).toEqual(expect.objectContaining({ width: 300, borderRadius: 14 }));
+  });
+
+  it('should let the component design win over the ThemeProvider design', () => {
+    const { getByTestId } = render(<Alert testID="alert" design="material" />, { themeProps: { design: 'ios' } });
+
+    expect(flat(getByTestId('alert'))).toEqual(expect.objectContaining({ borderRadius: 6 }));
   });
 });

@@ -1,6 +1,7 @@
 import React from 'react';
 import { GestureResponderEvent, View, ViewProps, ViewStyle } from 'react-native';
 import { StyledProps } from '../../libraries/style/styleTypes';
+import { Design } from '../../libraries/themes/design';
 import { TextProps } from '../Typography/Text.types';
 
 export interface QuantityStepperProps extends React.ComponentPropsWithRef<typeof View>, StyledProps {
@@ -104,4 +105,10 @@ export interface QuantityStepperProps extends React.ComponentPropsWithRef<typeof
    * stop calculating the min increment
    */
   allowInfiniteDecrement?: boolean;
+
+  /**
+   * Visual design of the component. `ios` renders a native UIStepper like control on every platform.
+   * Defaults to the `design` of the ThemeProvider, then `material`.
+   */
+  design?: Design;
 }

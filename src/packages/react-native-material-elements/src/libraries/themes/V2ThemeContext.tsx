@@ -2,8 +2,10 @@ import _ from 'lodash';
 import React, { useMemo } from 'react';
 import { ColorSchemeName, useColorScheme } from 'react-native';
 import { createContext, useContext } from 'use-context-selector';
+import { DEFAULT_DESIGN } from './design';
 import { initialDarkTheme, initialLightTheme } from './v1/colors';
 import { font, fontWeight, latterSpacing, lineHeight, spacing } from './v1/sizes';
+import { DEFAULT_THEME_VERSION, getThemeVersion } from './versions';
 import {
   CreateColorShades,
   CreateColorShadesInterface,
@@ -15,6 +17,7 @@ import {
   ThemeKeys,
   ThemeProviderProps,
   ThemeType,
+  ThemeVersion,
   UseTheme,
 } from './theme';
 
@@ -50,13 +53,14 @@ export const ThemeContext = createContext<ThemeInterface<ThemeType> | undefined>
 export const createColorShades = <T extends string>({
   shades,
   themePropertyName,
+  themeVersion,
 }: CreateColorShadesInterface<T>): CreateColorShades => ({
-  ...defaultLightTheme.colors[themePropertyName as ThemeKeys],
+  ...getThemeVersion(themeVersion).light.colors[themePropertyName as ThemeKeys],
   ...shades,
 });
 
 /**
- * Function to create them dimensions by merging default dimensions with custom dimensions.
+ * Function to create them dimensions by merging the dimensions of a theme version (default `v1`) with custom dimensions.
  * @returns CreateThemeDimensionsReturnValues
  *
  * @example
@@ -66,15 +70,21 @@ export const createColorShades = <T extends string>({
  *      xs: 10
  *  },
  * });
+ *
+ * // based on the iOS theme version
+ * const iosDimensions = createThemeDimensions({ spacing: { xs: 10 } }, 'v3');
  */
-export const createThemeDimensions = (dimensions: CreateThemeDimensions): CreateThemeDimensionsReturnValues =>
-  _.merge({}, themeDimensions, dimensions);
+export const createThemeDimensions = (
+  dimensions: CreateThemeDimensions,
+  themeVersion?: ThemeVersion,
+): CreateThemeDimensionsReturnValues => _.merge({}, getThemeVersion(themeVersion).dimensions, dimensions);
 
 /**
  * Function to create a theme based on the specified mode (light or dark) and additional theme configurations.
- * Merges the base theme (either light or dark) with the custom theme configurations
+ * Merges the base theme of the theme version (default `v1`), either light or dark, with the custom theme configurations
  * @param mode ColorSchemeName
  * @param theme CreateThemeType
+ * @param themeVersion ThemeVersion
  * @returns CreateThemeReturnValues
  *
  * @example
@@ -87,10 +97,14 @@ export const createThemeDimensions = (dimensions: CreateThemeDimensions): Create
  *    })
  *  }
  * });
+ *
+ * // based on the Material You theme version
+ * const m3LightTheme = createTheme('light', { colors: { red: { 500: '#ff0000' } } }, 'v2');
  */
-export const createTheme = function <T>(mode: ColorSchemeName, theme: CreateThemeType & T) {
+export const createTheme = function <T>(mode: ColorSchemeName, theme: CreateThemeType & T, themeVersion?: ThemeVersion) {
+  const { light, dark } = getThemeVersion(themeVersion);
   const isLightTheme = mode === 'light';
-  return _.merge({}, isLightTheme ? defaultLightTheme : defaultDarkTheme, theme);
+  return _.merge({}, isLightTheme ? light : dark, theme);
 };
 
 /**
@@ -102,6 +116,8 @@ export const createTheme = function <T>(mode: ColorSchemeName, theme: CreateThem
  * @param {Theme} props.darkTheme - The theme object used in dark mode.
  * @param {Dimensions} [props.dimensions] - Optional dimensions for theme calculations.
  * @param {Record<string, any>} [props.components={}] - Custom component styles merged with the theme.
+ * @param {'material' | 'ios'} [props.design='material'] - Visual language of every component, individual components can override it with their own `design` prop.
+ * @param {'v1' | 'v2' | 'v3' | 'v4' | 'v5'} [props.themeVersion='v1'] - Version of the theme (colors and size tokens). `lightTheme`, `darkTheme` and `dimensions` take precedence over it.
  *
  * @returns {JSX.Element} A ThemeContext provider that wraps the application.
  *
@@ -140,6 +156,8 @@ export const ThemeProvider = ({
   dimensions,
   components = {},
   mode,
+  design = DEFAULT_DESIGN,
+  themeVersion = DEFAULT_THEME_VERSION,
 }: ThemeProviderProps): JSX.Element => {
   const colorScheme = useColorScheme();
 
@@ -150,11 +168,12 @@ export const ThemeProvider = ({
       isDark = mode === 'dark';
     }
 
-    const baseTheme = isDark ? darkTheme ?? defaultDarkTheme : lightTheme ?? defaultLightTheme;
-    const theme = { ...baseTheme, ...(dimensions ?? themeDimensions) };
+    const version = getThemeVersion(themeVersion);
+    const baseTheme = isDark ? darkTheme ?? version.dark : lightTheme ?? version.light;
+    const theme = { ...baseTheme, ...(dimensions ?? version.dimensions) };
 
-    return { theme, components };
-  }, [colorScheme, darkTheme, lightTheme, dimensions, mode, components]);
+    return { theme, components, design, isDark, themeVersion };
+  }, [colorScheme, darkTheme, lightTheme, dimensions, mode, components, design, themeVersion]);
 
   return <ThemeContext.Provider value={themeValues}>{children}</ThemeContext.Provider>;
 };

@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { ActivityIndicator, Text } from '../src';
 import TextFieldEndAdornment from '../src/components/TextField/TextFieldEndAdornment';
 import { render } from './test-utils';
@@ -67,5 +68,14 @@ describe('TextFieldEndAdornment', () => {
   it('returns null when showLoadingIndicatorWhenFocused=true but not focused', () => {
     const { toJSON } = render(<TextFieldEndAdornment loading showLoadingIndicatorWhenFocused isFocused={false} />);
     expect(toJSON()).toBeNull();
+  });
+});
+
+describe('TextFieldEndAdornment ios design', () => {
+  it('should drop the trailing margin as the iOS field already has padding', () => {
+    const { getByTestId } = render(<TextFieldEndAdornment design="ios" testID="end" endAdornment={<Text>x</Text>} />);
+    const style = StyleSheet.flatten(getByTestId('end').props.style);
+    expect(style.marginStart).toBe(8);
+    expect(style.marginEnd).toBeUndefined();
   });
 });

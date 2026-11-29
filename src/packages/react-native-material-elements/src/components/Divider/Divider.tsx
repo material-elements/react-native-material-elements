@@ -1,11 +1,18 @@
 import React, { useCallback, useMemo } from 'react';
 import { ColorSchemeName, ColorValue, StyleProp, useColorScheme, View, ViewProps, ViewStyle } from 'react-native';
 import { useRestyle } from '../../hooks';
-import { useThemeColorsSelector, useThemeDividerConfigSelector, useThemeSpacingSelector } from '../../libraries';
+import {
+  useDesign,
+  useIOSColors,
+  useThemeColorsSelector,
+  useThemeDividerConfigSelector,
+  useThemeSpacingSelector,
+} from '../../libraries';
 import { StyledProps } from '../../libraries/style/styleTypes';
+import { Design, IOSColors } from '../../libraries/themes/design';
 import { Theme, ThemeDimensions } from '../../libraries/themes/theme';
 import { DefaultVariationOptions, GetVariantArgs, VariantTypes, VariationThemeConfig } from '../../utils';
-import { dividerLineStyles, dividerRootContainerStyles, styles } from './Divider.styles';
+import { dividerIOSLineStyles, dividerLineStyles, dividerRootContainerStyles, styles } from './Divider.styles';
 
 export type DividerColorThemeConfig = {
   colors?: VariationThemeConfig<DefaultVariationOptions>;
@@ -65,6 +72,11 @@ export interface DividerProps extends ViewProps, StyledProps {
    * Color variants of the divider line
    */
   color?: VariantTypes;
+  /**
+   * Visual language of the divider. `ios` renders a hairline line using the iOS separator color.
+   * Falls back to the ThemeProvider `design`, then `material`.
+   */
+  design?: Design;
 }
 
 export type LineType = 'start' | 'end';
@@ -93,6 +105,10 @@ export interface DividerLineStyles extends Pick<DividerProps, 'borderColor' | 't
    * Divider line theme scheme configuration
    */
   themeColorSchemeConfig?: GetVariantArgs<DividerColorThemeConfig>['config'];
+  /**
+   * iOS system colors, when provided the line uses the iOS separator color unless a custom color is set.
+   */
+  iosColors?: IOSColors;
 }
 
 export const Divider = React.forwardRef<View, DividerProps>(
@@ -111,6 +127,7 @@ export const Divider = React.forwardRef<View, DividerProps>(
       variant = 'fullWidth',
       orientation = 'horizontal',
       children,
+      design,
       ...props
     },
     ref,
@@ -118,6 +135,8 @@ export const Divider = React.forwardRef<View, DividerProps>(
     const themeColors = useThemeColorsSelector();
     const themeSpacing = useThemeSpacingSelector();
     const colorScheme = useColorScheme();
+    const iosColors = useIOSColors();
+    const isIOS = useDesign(design) === 'ios';
     const hasChild = Boolean(children);
     const dividerThemeConfig = useThemeDividerConfigSelector();
     const { getStyleFromProps } = useRestyle(props);
@@ -149,9 +168,10 @@ export const Divider = React.forwardRef<View, DividerProps>(
           lineType,
           color,
           themeColorSchemeConfig: themeVariantColors,
+          iosColors: isIOS ? iosColors : undefined,
         });
       },
-      [dividerBorderColor, colorScheme, textAlign, color, themeColors, themeVariantColors],
+      [dividerBorderColor, colorScheme, textAlign, color, themeColors, themeVariantColors, isIOS, iosColors],
     );
 
     return (
@@ -160,11 +180,26 @@ export const Divider = React.forwardRef<View, DividerProps>(
         style={[styles.rootContainer, containerStyles, dividerThemeConfig?.style, getStyleFromProps(), style]}
         {...props}>
         <View
-          style={[styles.line, lineStyles('start'), dividerThemeConfig?.startLineStyles, startLineStyles]}
+          style={[
+            styles.line,
+            lineStyles('start'),
+            ...(isIOS ? [dividerIOSLineStyles(orientation)] : []),
+            dividerThemeConfig?.startLineStyles,
+            startLineStyles,
+          ]}
           testID={startLineTestId}
         />
         {children}
-        <View style={[styles.line, lineStyles('end'), dividerThemeConfig?.endLineStyles, endLineStyles]} testID={endLineTestId} />
+        <View
+          style={[
+            styles.line,
+            lineStyles('end'),
+            ...(isIOS ? [dividerIOSLineStyles(orientation)] : []),
+            dividerThemeConfig?.endLineStyles,
+            endLineStyles,
+          ]}
+          testID={endLineTestId}
+        />
       </View>
     );
   },

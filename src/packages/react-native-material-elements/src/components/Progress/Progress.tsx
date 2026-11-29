@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, ColorValue, DimensionValue, I18nManager, LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { useRestyle } from '../../hooks';
-import { useThemeColorsSelector } from '../../libraries';
+import { Design, useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { StyledProps } from '../../libraries/style/styleTypes';
 import { Theme } from '../../libraries/types';
-import { VariantTypes } from '../../utils';
+import { getVariant, VariantTypes } from '../../utils';
 import { AnimatedView } from '../Box';
 import { getProgressBarContainerStyles, getProgressBarIndicatorStyles } from './utils';
 
@@ -60,6 +60,12 @@ export interface ProgressBarProps extends React.ComponentPropsWithRef<typeof Vie
    * Border radius of the progress bar
    */
   borderRadius?: number;
+
+  /**
+   * Visual design of the component. `ios` renders a thin (4px) rounded UIProgressView style bar with a
+   * systemBlue fill on every platform. Takes precedence over the ThemeProvider `design`.
+   */
+  design?: Design;
 }
 export interface ProgressBarContainerStylesParams
   extends Pick<ProgressBarProps, 'borderColor' | 'removeBorder' | 'borderWidth' | 'height' | 'borderRadius'> {
@@ -72,6 +78,7 @@ export interface ProgressBarIndicatorStylesParams
 
 const INDETERMINATE_DURATION = 2000;
 const INDETERMINATE_MAX_WIDTH = 0.6;
+const IOS_PROGRESS_HEIGHT = 4;
 const { isRTL } = I18nManager;
 
 export const ProgressBar = React.forwardRef<View, ProgressBarProps>(
@@ -81,18 +88,25 @@ export const ProgressBar = React.forwardRef<View, ProgressBarProps>(
       borderColor,
       backgroundColor,
       testID,
-      height = 9,
+      height: heightProp,
       indeterminate = false,
-      variant = 'secondary',
+      variant: variantProp,
       removeBorder = false,
       borderWidth = 0.6,
       progress = 0,
-      borderRadius = 3,
+      borderRadius: borderRadiusProp,
+      design: designProp,
       ...rest
     },
     ref,
   ) => {
     const themeColors = useThemeColorsSelector();
+    const design = useDesign(designProp);
+    const iosColors = useIOSColors();
+    const isIOS = design === 'ios';
+    const variant = variantProp ?? 'secondary';
+    const height = heightProp ?? (isIOS ? IOS_PROGRESS_HEIGHT : 9);
+    const borderRadius = borderRadiusProp ?? (isIOS ? IOS_PROGRESS_HEIGHT / 2 : 3);
     const { getStyleFromProps } = useRestyle(rest);
 
     const animatedWidth = useRef(new Animated.Value(0)).current;
@@ -102,6 +116,10 @@ export const ProgressBar = React.forwardRef<View, ProgressBarProps>(
     const [prevWidth, setPrevWidth] = useState(0);
 
     const progressBarContainerStyles = useMemo(() => {
+      if (isIOS) {
+        return { height, borderRadius, backgroundColor: iosColors.gray5, ...(borderColor && { borderColor, borderWidth }) };
+      }
+
       return getProgressBarContainerStyles({
         colors: themeColors,
         variant,
@@ -111,11 +129,17 @@ export const ProgressBar = React.forwardRef<View, ProgressBarProps>(
         height,
         borderRadius,
       });
-    }, [themeColors, variant, borderColor, removeBorder, borderWidth, height, borderRadius]);
+    }, [isIOS, iosColors.gray5, themeColors, variant, borderColor, removeBorder, borderWidth, height, borderRadius]);
 
     const progressBarIndicatorStyles = useMemo(() => {
+      if (isIOS) {
+        return {
+          backgroundColor: backgroundColor ?? (variantProp ? getVariant({ variant, colors: themeColors }) : iosColors.blue),
+        };
+      }
+
       return getProgressBarIndicatorStyles({ variant, colors: themeColors, backgroundColor });
-    }, [themeColors, variant, backgroundColor]);
+    }, [isIOS, iosColors.blue, themeColors, variant, variantProp, backgroundColor]);
 
     const startAnimation = useCallback(() => {
       if (indeterminate) {

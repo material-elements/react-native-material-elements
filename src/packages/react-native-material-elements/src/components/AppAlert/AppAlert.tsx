@@ -1,4 +1,25 @@
-import { Alert, AlertOptions, AlertButton } from 'react-native';
+import { Alert, AlertOptions, AlertButton, DeviceEventEmitter, Platform } from 'react-native';
+import { Design } from '../../libraries/themes/design';
+
+export const SHOW_APP_ALERT = 'SHOW_APP_ALERT';
+
+export interface AppAlertPayload {
+  title: string;
+  message: string;
+  buttons: AlertButton[];
+  options?: AlertOptions;
+  design?: Design;
+}
+
+let hostCount = 0;
+
+/** Registers a mounted `AppAlertHost`, returns the unregister function. */
+export const registerAppAlertHost = () => {
+  hostCount += 1;
+  return () => {
+    hostCount -= 1;
+  };
+};
 
 export interface AppAlertOptions {
   title?: string;
@@ -27,7 +48,22 @@ export interface AppAlertOptions {
 
   /** Additional native alert options (e.g., cancelable) */
   options?: AlertOptions;
+
+  /**
+   * Visual design of the alert. iOS always shows the native UIAlertController. On Android the `ios` design is rendered
+   * by the `AppAlertHost` component (when mounted), which also follows the ThemeProvider `design` when this is omitted.
+   */
+  design?: Design;
 }
+
+const presentAlert = ({ title, message, buttons, options, design }: AppAlertPayload) => {
+  if (Platform.OS === 'android' && hostCount > 0) {
+    DeviceEventEmitter.emit(SHOW_APP_ALERT, { title, message, buttons, options, design });
+    return;
+  }
+
+  Alert.alert(title, message, buttons, options);
+};
 
 export const appAlert = ({
   title = 'Alert',
@@ -39,12 +75,13 @@ export const appAlert = ({
   onConfirm,
   onCancel,
   options,
+  design,
 }: AppAlertOptions) => {
   const finalButtons: AlertButton[] = [];
 
   if (buttons?.length) {
     // If custom buttons are passed, use them directly
-    Alert.alert(title, message, buttons, options);
+    presentAlert({ title, message, buttons, options, design });
     return;
   }
 
@@ -61,5 +98,5 @@ export const appAlert = ({
     onPress: onConfirm,
   });
 
-  Alert.alert(title, message, finalButtons, options);
+  presentAlert({ title, message, buttons: finalButtons, options, design });
 };

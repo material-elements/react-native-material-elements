@@ -10,7 +10,14 @@ import {
   ViewStyle,
 } from 'react-native';
 import { useRestyle } from '../../hooks';
-import { useThemeColorsSelector, useThemeRadioConfigSelector } from '../../libraries';
+import {
+  Design,
+  IOS_DISABLED_OPACITY,
+  useDesign,
+  useIOSColors,
+  useThemeColorsSelector,
+  useThemeRadioConfigSelector,
+} from '../../libraries';
 import { StyledProps } from '../../libraries/style/styleTypes';
 import { DefaultVariationOptions, getVariant, VariantTypes, VariationThemeConfig } from '../../utils';
 import { BaseButton } from '../Button';
@@ -141,6 +148,11 @@ export interface RadioProps extends ViewProps, BaseInterface, StyledProps {
    * Radio item test id
    */
   radioItemTestId?: string;
+  /**
+   * Visual language of the radio. `ios` renders a list row with a trailing blue checkmark for the selected item on every platform,
+   * `adornmentType` is ignored as the checkmark is always trailing. Takes precedence over the ThemeProvider `design`.
+   */
+  design?: Design;
 }
 
 export const Radio = React.forwardRef<View, RadioProps>(
@@ -167,7 +179,8 @@ export const Radio = React.forwardRef<View, RadioProps>(
       size = 'medium',
       isActive = false,
       animationDuration = 100,
-      variant = 'info',
+      variant,
+      design,
       actionType = 'element',
       adornmentType = 'end',
       radioItemTestId = 'radio-item-test-id',
@@ -175,6 +188,10 @@ export const Radio = React.forwardRef<View, RadioProps>(
     },
     ref,
   ) => {
+    const resolvedDesign = useDesign(design);
+    const isIOS = resolvedDesign === 'ios';
+    const iosColors = useIOSColors();
+    const themeColors = useThemeColorsSelector();
     const radioThemeConfig = useThemeRadioConfigSelector();
     const { getStyleFromProps } = useRestyle(props);
 
@@ -202,12 +219,12 @@ export const Radio = React.forwardRef<View, RadioProps>(
         ) : (
           <View style={StyleSheet.flatten([radioThemeConfig?.labelContainerStyles, labelContainerStyles])}>
             {label && (
-              <Text variation="h4" sx={labelSx} {...restLabelProps}>
+              <Text variation="h4" design={resolvedDesign} sx={labelSx} {...restLabelProps}>
                 {label}
               </Text>
             )}
             {description && (
-              <Text variation="h5" sx={descriptionSx} {...restDescriptionProps}>
+              <Text variation="h5" design={resolvedDesign} sx={descriptionSx} {...restDescriptionProps}>
                 {description}
               </Text>
             )}
@@ -235,6 +252,7 @@ export const Radio = React.forwardRef<View, RadioProps>(
       actionType,
       isActive,
       adornmentType,
+      resolvedDesign,
     ]);
 
     const renderDivider = useCallback(() => {
@@ -245,6 +263,69 @@ export const Radio = React.forwardRef<View, RadioProps>(
       );
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [showDivider, dividerProps]);
+
+    if (isIOS) {
+      const checkColor =
+        activeColor ??
+        (variant ? (getVariant({ variant, colors: themeColors, config: radioThemeConfig?.colors }) as string) : iosColors.blue);
+      const { sx: labelSx, ...restLabelProps } = labelProps || {};
+      const { sx: descriptionSx, ...restDescriptionProps } = descriptionProps || {};
+
+      return (
+        <View
+          ref={ref}
+          style={[styles.radioRootContainer, styles.iosRoot, radioThemeConfig?.style, getStyleFromProps(), style]}
+          {...props}>
+          <BaseButton
+            design="ios"
+            fullWidth
+            onPress={radioOnPressHandler}
+            disabled={disabled}
+            style={[
+              styles.iosRow,
+              disabled && { opacity: IOS_DISABLED_OPACITY },
+              radioThemeConfig?.baseButtonStyles,
+              baseButtonStyles,
+            ]}
+            testID={radioBaseButtonTestId}>
+            <View style={styles.iosContent}>
+              {adornment ? (
+                <View style={[adornmentContainerStyles]}>{adornment}</View>
+              ) : (
+                (label || description) && (
+                  <View style={StyleSheet.flatten([radioThemeConfig?.labelContainerStyles, labelContainerStyles])}>
+                    {label && (
+                      <Text variation="body1" design="ios" sx={labelSx} {...restLabelProps}>
+                        {label}
+                      </Text>
+                    )}
+                    {description && (
+                      <Text
+                        variation="h5"
+                        design="ios"
+                        color={iosColors.secondaryLabel}
+                        sx={descriptionSx}
+                        {...restDescriptionProps}>
+                        {description}
+                      </Text>
+                    )}
+                  </View>
+                )
+              )}
+            </View>
+            <View style={styles.iosCheckContainer}>
+              {isActive &&
+                (radioItem ? (
+                  <View style={[radioThemeConfig?.radioItemContainerStyles, radioItemContainerStyles]}>{radioItem}</View>
+                ) : (
+                  <View style={[styles.iosCheckMark, { borderColor: checkColor }]} testID={radioItemTestId} />
+                ))}
+            </View>
+          </BaseButton>
+          {showDivider && <View style={[styles.iosSeparator, { backgroundColor: iosColors.separator }, dividerProps?.style]} />}
+        </View>
+      );
+    }
 
     return (
       <View ref={ref} style={[styles.radioRootContainer, radioThemeConfig?.style, getStyleFromProps(), style]} {...props}>
@@ -270,7 +351,7 @@ export const Radio = React.forwardRef<View, RadioProps>(
               ) : (
                 <RadioCircle
                   isActive={isActive}
-                  variant={variant}
+                  variant={variant ?? 'info'}
                   animationDuration={animationDuration}
                   size={size}
                   sizeConfig={themeSizeConfig}

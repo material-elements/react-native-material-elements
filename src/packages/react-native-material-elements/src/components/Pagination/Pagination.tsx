@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { GestureResponderEvent, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
-import { useThemePaginationConfigSelector } from '../../libraries';
+import { iosFontFamily, useDesign, useIOSColors, useThemePaginationConfigSelector } from '../../libraries';
 import { Box } from '../Box';
 import { Text } from '../Typography';
 import { styles } from './Pagination.style';
@@ -24,11 +24,14 @@ export const Pagination = React.forwardRef<View, PaginationProps>(
       activeCount: active = 1,
       renderItem,
       count = 1,
+      design,
       ...props
     },
     ref,
   ) => {
     const paginationThemeConfig = useThemePaginationConfigSelector();
+    const isIOS = useDesign(design) === 'ios';
+    const iosColors = useIOSColors();
     const [activeCount, setActiveCount] = useState<number>(1);
     const paginationItemShape = itemShape ?? paginationThemeConfig?.itemShape;
 
@@ -100,6 +103,7 @@ export const Pagination = React.forwardRef<View, PaginationProps>(
                   variation="h2"
                   style={StyleSheet.flatten([
                     { marginHorizontal: 5, opacity: disabled ? 0.4 : 1 },
+                    isIOS && { color: iosColors.gray, fontFamily: iosFontFamily },
                     paginationThemeConfig?.dotStyles,
                     dotStyles,
                   ])}>
@@ -122,6 +126,7 @@ export const Pagination = React.forwardRef<View, PaginationProps>(
               color={color}
               shape={paginationItemShape}
               variant={variant}
+              design={design}
               themeColorScheme={themeColorScheme}
               {...paginationItemProps}
             />

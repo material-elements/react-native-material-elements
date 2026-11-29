@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { gray, lightBlue, red, TextField, ThemeProvider } from '../src';
 import { fireEvent, render } from './test-utils';
 import { render as testRenderer, waitFor } from '@testing-library/react-native';
@@ -604,5 +604,73 @@ describe('TextField Component', () => {
     );
     const outline = getByTestId(mockTextFieldOutlineTestId);
     expect(outline.props.style).not.toEqual(expect.objectContaining({ borderWidth: 10, borderColor: 'red' }));
+  });
+});
+
+describe('TextField ios design', () => {
+  const outlineTestId = 'ios-outline';
+  const placeholder = 'Email';
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.clearAllMocks();
+  });
+
+  it('should render a rounded gray-filled field with a native placeholder and no floating label', () => {
+    const { getByTestId, getByPlaceholderText, queryAllByText } = render(
+      <TextField design="ios" placeholder={placeholder} outlineContainerTestId={outlineTestId} />,
+    );
+    expect(StyleSheet.flatten(getByTestId(outlineTestId).props.style)).toEqual(
+      expect.objectContaining({ borderRadius: 10, borderWidth: 0, backgroundColor: 'rgba(118,118,128,0.12)' }),
+    );
+    const input = getByPlaceholderText(placeholder);
+    expect(input.props.placeholderTextColor).toBe('rgba(60,60,67,0.3)');
+    expect(StyleSheet.flatten(input.props.style)).toEqual(expect.objectContaining({ fontSize: 17, minHeight: 44 }));
+    expect(queryAllByText(placeholder)).toHaveLength(0);
+  });
+
+  it('should highlight the error and keep the custom border radius and styles on top', () => {
+    const { getByTestId } = render(
+      <TextField design="ios" error borderRadius={20} style={{ marginTop: 4 }} outlineContainerTestId={outlineTestId} />,
+    );
+    expect(StyleSheet.flatten(getByTestId(outlineTestId).props.style)).toEqual(
+      expect.objectContaining({ borderRadius: 20, marginTop: 4, borderColor: '#FF3B30', borderWidth: 1.5 }),
+    );
+  });
+
+  it('should show the clear button while editing and clear the text', () => {
+    const onChangeText = jest.fn();
+    const { getByPlaceholderText, queryByTestId, getByTestId } = render(
+      <TextField design="ios" placeholder={placeholder} onChangeText={onChangeText} />,
+    );
+    const input = getByPlaceholderText(placeholder);
+    expect(queryByTestId('text-field-clear-button')).toBeNull();
+
+    fireEvent(input, 'focus');
+    fireEvent.changeText(input, 'abc');
+    fireEvent.press(getByTestId('text-field-clear-button'));
+
+    expect(onChangeText).toHaveBeenLastCalledWith('');
+    expect(queryByTestId('text-field-clear-button')).toBeNull();
+  });
+
+  it('should not render the clear button when clearButtonMode is never', () => {
+    const { getByPlaceholderText, queryByTestId } = render(
+      <TextField design="ios" placeholder={placeholder} clearButtonMode="never" value="abc" />,
+    );
+    fireEvent(getByPlaceholderText(placeholder), 'focus');
+    expect(queryByTestId('text-field-clear-button')).toBeNull();
+  });
+
+  it('should resolve the design from the ThemeProvider and let the prop win', () => {
+    const { getByTestId } = render(
+      <>
+        <TextField outlineContainerTestId="themed" />
+        <TextField design="material" outlineContainerTestId="material" />
+      </>,
+      { themeProps: { design: 'ios' } },
+    );
+    expect(StyleSheet.flatten(getByTestId('themed').props.style)).toEqual(expect.objectContaining({ borderRadius: 10 }));
+    expect(StyleSheet.flatten(getByTestId('material').props.style)).toEqual(expect.objectContaining({ borderRadius: 5 }));
   });
 });

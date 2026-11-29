@@ -1,6 +1,6 @@
-import { DeviceEventEmitter } from 'react-native';
+import { DeviceEventEmitter, StyleSheet, View } from 'react-native';
 import { HIDE_SNACK_BAR_MESSAGE, SHOW_SNACK_BAR_MESSAGE, Snackbar, snackbar, SnackbarProperties } from '../src';
-import { render } from './test-utils';
+import { act, render } from './test-utils';
 
 describe('snackbar utils', () => {
   beforeEach(() => {
@@ -38,5 +38,49 @@ describe('snackbar utils', () => {
     snackbar.hide();
     expect(DeviceEventEmitter.emit).toHaveReturnedTimes(1);
     expect(DeviceEventEmitter.emit).toHaveBeenCalledWith(HIDE_SNACK_BAR_MESSAGE);
+  });
+});
+
+describe('snackbar ios design', () => {
+  let show: (config: SnackbarProperties) => void;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.spyOn(DeviceEventEmitter, 'addListener').mockImplementation(((event: string, callback: typeof show) => {
+      if (event === SHOW_SNACK_BAR_MESSAGE) {
+        show = callback;
+      }
+      return { remove: jest.fn() };
+    }) as any);
+  });
+
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.restoreAllMocks();
+  });
+
+  const config: SnackbarProperties = { message: 'Saved', type: 'success', showActionButton: true, actionButtonLabel: 'Undo' };
+  const flatten = (style: unknown) => StyleSheet.flatten(style as any);
+
+  it('should render a rounded system banner without the android elevation', () => {
+    const { UNSAFE_getAllByType, getByText } = render(<Snackbar design="ios" />);
+    act(() => show(config));
+
+    const banner = UNSAFE_getAllByType(View).find(view => flatten(view.props.style)?.borderRadius === 14);
+
+    expect(flatten(banner?.props.style)).toEqual(expect.objectContaining({ elevation: 0, backgroundColor: '#FFFFFF' }));
+    expect(flatten(getByText('Saved').props.style)).toEqual(expect.objectContaining({ fontSize: 15, color: '#000000' }));
+    expect(flatten(getByText('Undo').props.style)).toEqual(expect.objectContaining({ color: '#007AFF', fontWeight: '600' }));
+  });
+
+  it('should follow the ThemeProvider design and keep the material look when the prop says so', () => {
+    const { UNSAFE_getAllByType, unmount } = render(<Snackbar />, { themeProps: { design: 'ios' } });
+    act(() => show(config));
+    expect(UNSAFE_getAllByType(View).some(view => flatten(view.props.style)?.borderRadius === 14)).toBe(true);
+    unmount();
+
+    const material = render(<Snackbar design="material" />, { themeProps: { design: 'ios' } });
+    act(() => show(config));
+    expect(material.UNSAFE_getAllByType(View).some(view => flatten(view.props.style)?.borderRadius === 14)).toBe(false);
   });
 });

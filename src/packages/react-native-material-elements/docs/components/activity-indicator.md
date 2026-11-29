@@ -8,6 +8,11 @@ The `ActivityIndicator` component accepts all props from the React Native `Activ
 
 - `size?: 'small' | 'large'` - Size of the indicator (default: 'small').
 - `color?: string` - Color of the indicator (default: system default).
+- `design?: 'material' | 'ios'` - Visual design of the indicator (default: the `ThemeProvider` `design`, then `'material'`). The component prop wins.
+
+## iOS design
+
+With `design="ios"` (or `<ThemeProvider design="ios">`) the indicator is the iOS spinner: the native one on iOS, a drawn 12-spoke animated spinner (system gray by default) on Android. See the [full documentation](../docs/pages/components/activity-indicator.md#design-material-vs-ios) for details.
 
 ## Examples
 

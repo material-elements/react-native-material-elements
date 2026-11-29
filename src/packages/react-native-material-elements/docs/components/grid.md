@@ -12,14 +12,19 @@ The `Grid` component is a flexible layout system designed for creating responsiv
 
 Props for the `Grid` component. Extends `BoxProps` and includes grid-specific configuration options.
 
-| Prop            | Type             | Default     | Description                                                                                           |
-| --------------- | ---------------- | ----------- | ----------------------------------------------------------------------------------------------------- |
-| `width`         | `DimensionValue` | `undefined` | The width of the grid container. Can be a numeric value or a percentage string.                       |
-| `spacing`       | `number`         | `0`         | General spacing between grid items (in pixels). Can be overridden by `columnSpacing` or `rowSpacing`. |
-| `container`     | `boolean`        | `false`     | Enables container behavior for the component. Necessary for defining parent grid structures.          |
-| `item`          | `boolean`        | `false`     | Enables item behavior for the component. Allows defining size and spacing.                            |
-| `columnSpacing` | `number`         | `0`         | Spacing between columns (in pixels). Overrides `spacing` for column-specific gaps.                    |
-| `rowSpacing`    | `number`         | `0`         | Spacing between rows (in pixels). Overrides `spacing` for row-specific gaps.                          |
+| Prop            | Type                  | Default                | Description                                                                                           |
+| --------------- | --------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------- |
+| `width`         | `DimensionValue`      | `undefined`            | The width of the grid container. Can be a numeric value or a percentage string.                       |
+| `spacing`       | `number`              | `0`                    | General spacing between grid items (in pixels). Can be overridden by `columnSpacing` or `rowSpacing`. |
+| `container`     | `boolean`             | `false`                | Enables container behavior for the component. Necessary for defining parent grid structures.          |
+| `item`          | `boolean`             | `false`                | Enables item behavior for the component. Allows defining size and spacing.                            |
+| `columnSpacing` | `number`              | `0`                    | Spacing between columns (in pixels). Overrides `spacing` for column-specific gaps.                    |
+| `rowSpacing`    | `number`              | `0`                    | Spacing between rows (in pixels). Overrides `spacing` for row-specific gaps.                          |
+| `design`        | `'material' \| 'ios'` | ThemeProvider `design` | Accepted for API consistency, `Grid` is purely structural and has no visual effect.                   |
+
+## iOS design
+
+`Grid` and `FlatGrid` are purely structural and look the same in both designs; they accept `design` for API consistency. See the [full documentation](../docs/pages/components/grid.md) for details.
 
 ---
 

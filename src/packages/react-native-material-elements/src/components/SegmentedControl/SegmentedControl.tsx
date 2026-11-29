@@ -9,7 +9,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { gray } from '../../libraries';
+import { gray, getIOSColors, iosFont, iosFontFamily, useDesign, useIOSColors } from '../../libraries';
 import { styles } from './SegmentedControl.styles';
 import { SegmentedControlContainer, SegmentedControlContainerProps } from './SegmentedControlContainer';
 import {
@@ -64,6 +64,7 @@ export const SegmentedControl = ({
   segmentItemContainerStyles,
   selectedIndex = 0,
   segmentedControlItemTestId = 'segmented-item',
+  design,
   ...props
 }: SegmentedControlProps) => {
   const animatedSegmentWidth = useRef(new Animated.Value(0));
@@ -71,6 +72,8 @@ export const SegmentedControl = ({
   const themeAnimation = useRef(new Animated.Value(0));
 
   const colorScheme = useColorScheme();
+  const isIOS = useDesign(design) === 'ios';
+  const iosColors = useIOSColors();
 
   const [segmentRect, setSegmentRect] = useState<LayoutRectangle | null>(null);
 
@@ -92,12 +95,20 @@ export const SegmentedControl = ({
     return applySegmentItemStyleIndex && index === applySegmentItemStyleIndex ? segmentItemStyles : undefined;
   };
 
+  const getIOSLabelStyle = (index: number): TextStyle => ({
+    color: iosColors.label,
+    fontSize: iosFont.footnote,
+    fontWeight: index === selectedIndex ? '600' : '500',
+    fontFamily: iosFontFamily,
+  });
+
   const getSegmentItemHeadingStyle = function (index: number) {
     if (applySegmentItemTextStyleIndex === null || applySegmentItemTextStyleIndex === undefined) {
-      return segmentTextStyle;
+      return isIOS ? { ...getIOSLabelStyle(index), ...segmentTextStyle } : segmentTextStyle;
     }
 
-    return data.length && index === applySegmentItemTextStyleIndex ? segmentTextStyle : undefined;
+    const customStyle = data.length && index === applySegmentItemTextStyleIndex ? segmentTextStyle : undefined;
+    return isIOS ? { ...getIOSLabelStyle(index), ...customStyle } : customStyle;
   };
 
   const backgroundColor = themeAnimation.current.interpolate({
@@ -105,8 +116,13 @@ export const SegmentedControl = ({
     outputRange: [activeSegmentLightModeBackgroundColor ?? gray[100], activeSegmentDarkModeBackgroundColor ?? gray[400]],
   }) as unknown as ColorValue;
 
+  const iosThumbColor =
+    iosColors === getIOSColors(true)
+      ? activeSegmentDarkModeBackgroundColor ?? iosColors.gray2
+      : activeSegmentLightModeBackgroundColor ?? iosColors.white;
+
   const animatedViewStyles: ViewStyle = {
-    backgroundColor: backgroundColor,
+    backgroundColor: isIOS ? iosThumbColor : backgroundColor,
     width: animatedSegmentWidth.current,
     transform: [{ translateX: animatedTranslateX.current }],
   };
@@ -132,12 +148,15 @@ export const SegmentedControl = ({
   }, [segmentRect, selectedIndex, data]);
 
   return (
-    <SegmentedControlContainer {...props}>
+    <SegmentedControlContainer design={design} {...props}>
       <View style={styles.segmentContainer}>
-        <Animated.View style={[styles.animatedSegmentContainer, animatedViewStyles, animatedSegmentStyle]} />
+        <Animated.View
+          style={[styles.animatedSegmentContainer, animatedViewStyles, isIOS && styles.iosThumb, animatedSegmentStyle]}
+        />
         {data.map((value, index) => (
           <SegmentedControlItem
             onLayout={index === 0 ? onLayout : undefined}
+            design={design}
             onPress={segmentedItemHandler}
             data={value}
             index={index}

@@ -1,6 +1,7 @@
-import { TextStyle, ViewStyle } from 'react-native';
+import { StyleSheet, TextStyle, ViewStyle } from 'react-native';
 import { getVariant } from '../../utils';
 import { gray } from '../../libraries';
+import { IOSColors, iosFont, iosFontFamily, iosRadius } from '../../libraries/themes/design';
 import { GetAlertContainerStylesParams, GetAlertTitleStylesParams } from './Alert.types';
 
 export const getAlertContainerStyles = ({
@@ -57,3 +58,42 @@ export const getAlertTitleStyles = ({ variant, variation, colorScheme, colors }:
       !isLightGrayVariant && { color: getVariant({ variant, colors }) }),
   };
 };
+
+const iosFontStyle: TextStyle = iosFontFamily ? { fontFamily: iosFontFamily } : {};
+
+export const getIOSAlertStyles = (colors: IOSColors) => ({
+  container: {
+    width: 270,
+    maxWidth: '100%',
+    alignSelf: 'center',
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    padding: 0,
+    borderRadius: iosRadius.lg,
+    overflow: 'hidden',
+    backgroundColor: colors.elevatedBackground,
+  } as ViewStyle,
+  content: { alignItems: 'center', paddingTop: 20, paddingBottom: 20, paddingHorizontal: 16 } as ViewStyle,
+  title: {
+    ...iosFontStyle,
+    color: colors.label,
+    fontSize: iosFont.headline,
+    fontWeight: '600',
+    textAlign: 'center',
+  } as TextStyle,
+  subTitle: {
+    ...iosFontStyle,
+    color: colors.label,
+    fontSize: iosFont.footnote,
+    lineHeight: 18,
+    textAlign: 'center',
+    marginTop: 4,
+  } as TextStyle,
+  action: {
+    minHeight: 44,
+    alignItems: 'stretch',
+    justifyContent: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.separator,
+  } as ViewStyle,
+});

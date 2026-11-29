@@ -1,9 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, LayoutChangeEvent, StyleSheet, TouchableWithoutFeedback, View, ViewStyle } from 'react-native';
-import { useThemeColorsSelector, useThemeSwitchConfigSelector } from '../../libraries';
+import {
+  Design,
+  getIOSShadow,
+  IOS_DISABLED_OPACITY,
+  useDesign,
+  useIOSColors,
+  useThemeColorsSelector,
+  useThemeSwitchConfigSelector,
+} from '../../libraries';
 import { BaseStyles } from '../../libraries/style/styleTypes';
 import { DefaultVariationOptions, generateElementStyles, getVariant, VariantTypes, VariationThemeConfig } from '../../utils';
-import { getSwitchSizes } from './utils';
+import { getIOSSwitchSizes, getSwitchSizes } from './utils';
 import { ThemedIconProp, useThemedProps } from '../../hooks';
 
 export type SwitchThemeConfig = {
@@ -107,6 +115,12 @@ export interface SwitchProps extends Omit<React.ComponentPropsWithoutRef<typeof 
    * Thumb icon
    */
   thumbIcon?: ThemedIconProp;
+
+  /**
+   * Visual language of the switch. `ios` renders the native iOS switch (51x31 green track, white thumb with shadow) on every platform.
+   * Takes precedence over the ThemeProvider `design`.
+   */
+  design?: Design;
 }
 
 export interface GetSwitchSizesArgs extends Pick<SwitchProps, 'size' | 'type'> {}
@@ -131,11 +145,14 @@ export const Switch = React.forwardRef<View, SwitchProps>(
       overrideRootToggleDuration = false,
       isActive = false,
       thumbIcon,
+      design,
       ...props
     },
     ref,
   ) => {
-    const isAndroidSwitch = type === 'android';
+    const isIOS = useDesign(design) === 'ios';
+    const iosColors = useIOSColors();
+    const isAndroidSwitch = type === 'android' && !isIOS;
 
     const { thumbIcon: thumbThemedIcon } = useThemedProps({
       thumbIcon,
@@ -231,10 +248,13 @@ export const Switch = React.forwardRef<View, SwitchProps>(
     const backgroundColorInterpolation = switchWrapperBgAnimatedValue.interpolate({
       inputRange: [0, 1],
       outputRange: [
-        switchWrapperDefaultBgColor ?? themeColors.gray[300],
-        switchWrapperActiveBgColor ?? (getVariant({ variant, colors: themeColors, config: themeColorScheme }) as string),
+        switchWrapperDefaultBgColor ?? (isIOS ? iosColors.fill : themeColors.gray[300]),
+        switchWrapperActiveBgColor ??
+          (isIOS ? iosColors.green : (getVariant({ variant, colors: themeColors, config: themeColorScheme }) as string)),
       ],
     });
+
+    const iosSizes = isIOS ? getIOSSwitchSizes(size) : undefined;
 
     return (
       <View ref={ref}>
@@ -243,6 +263,8 @@ export const Switch = React.forwardRef<View, SwitchProps>(
             style={StyleSheet.flatten([
               styles.switchContainer,
               getSwitchSizes({ size, type }).thumbContainerStyles,
+              iosSizes?.thumbContainerStyles,
+              isIOS && props.disabled && { opacity: IOS_DISABLED_OPACITY },
               { backgroundColor: backgroundColorInterpolation },
               switchThemeConfig?.style,
               style,
@@ -254,6 +276,8 @@ export const Switch = React.forwardRef<View, SwitchProps>(
               style={StyleSheet.flatten([
                 styles.thumb,
                 getSwitchSizes({ size }).thumbStyles,
+                iosSizes?.thumbStyles,
+                isIOS && getIOSShadow('md'),
                 switchThumbAnimationStyles,
                 switchThemeConfig?.thumbStyles,
                 thumbStyles,

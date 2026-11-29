@@ -1,7 +1,7 @@
 import { render as testRenderer, waitFor } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Divider, Text, ThemeProvider } from '../src';
+import { Divider, getIOSColors, Text, ThemeProvider } from '../src';
 import { spacing } from '../src/libraries/themes/v1/sizes';
 import { render } from './test-utils';
 
@@ -250,5 +250,33 @@ describe('Divider Component', () => {
     const flattenedStyle = StyleSheet.flatten(divider.props.style);
     expect(flattenedStyle.borderWidth).toEqual(2);
     expect(flattenedStyle.backgroundColor).toEqual('red');
+  });
+});
+
+describe('Divider iOS design', () => {
+  const startLineTestId = 'ios-divider-start-line';
+  const endLineTestId = 'ios-divider-end-line';
+
+  it('should render hairline lines with the iOS separator color', () => {
+    const { getByTestId } = render(<Divider design="ios" startLineTestId={startLineTestId} endLineTestId={endLineTestId} />);
+
+    [startLineTestId, endLineTestId].forEach(testID => {
+      const style = StyleSheet.flatten(getByTestId(testID).props.style);
+      expect(style.borderColor).toEqual(getIOSColors(false).separator);
+      expect(style.borderTopWidth).toEqual(StyleSheet.hairlineWidth);
+      expect(style.borderWidth).toEqual(0);
+    });
+  });
+
+  it('should keep a custom border color and the ThemeProvider design', () => {
+    const { getByTestId } = testRenderer(
+      <ThemeProvider design="ios">
+        <Divider borderColor="red" startLineTestId={startLineTestId} />
+      </ThemeProvider>,
+    );
+    const style = StyleSheet.flatten(getByTestId(startLineTestId).props.style);
+
+    expect(style.borderColor).toEqual('red');
+    expect(style.borderTopWidth).toEqual(StyleSheet.hairlineWidth);
   });
 });

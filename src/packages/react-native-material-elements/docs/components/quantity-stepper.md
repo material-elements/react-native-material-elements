@@ -20,3 +20,8 @@ The `QuantityStepper` component is a customizable stepper for React Native appli
 | `maxIncrement`         | Specifies the maximum limit for the value when incrementing.                           | If provided, the value cannot exceed this limit when the increment button is pressed.   |
 | `minDecrement`         | Specifies the minimum limit for the value when decrementing.                           | If provided, the value cannot go below this limit when the decrement button is pressed. |
 | `buttonType`           | Different options for button styles.                                                   | Options are `'square'` or `'round'`.                                                    |
+| `design`               | Visual design of the component, `'material'` (default) or `'ios'`.                     | Defaults to the `ThemeProvider` `design`, the component prop wins.                      |
+
+## iOS design
+
+With `design="ios"` the buttons are merged into a native `UIStepper` style control (94 × 32 pt, tertiary fill, systemBlue glyphs, separator in the middle) and the value is shown to its left. `buttonType` is ignored. See the [full QuantityStepper page](../docs/pages/components/quantity-stepper.md#design-material-vs-ios) for the details.

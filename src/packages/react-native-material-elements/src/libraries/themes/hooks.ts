@@ -1,7 +1,34 @@
 import { useContextSelector } from 'use-context-selector';
 import { ThemeContext } from './V2ThemeContext';
+import { DEFAULT_DESIGN, Design, getIOSColors, IOSColors } from './design';
+import { ThemeVersion } from './theme';
+import { DEFAULT_THEME_VERSION } from './versions';
 
 export const themeErrorMsg = 'Please ensure the ThemeProvider is correctly wrapped around the application.';
+
+/**
+ * Resolves the design of a component: the component `design` prop wins, then the ThemeProvider `design`, then `material`.
+ */
+export const useDesign = (design?: Design): Design => {
+  const themeDesign = useContextSelector(ThemeContext, values => values?.design);
+  return design ?? themeDesign ?? DEFAULT_DESIGN;
+};
+
+/**
+ * Returns the iOS system colors for the current light/dark mode.
+ */
+export const useIOSColors = (): IOSColors => {
+  const isDark = useContextSelector(ThemeContext, values => values?.isDark);
+  return getIOSColors(!!isDark);
+};
+
+/**
+ * Returns the theme version (`v1` ... `v5`) provided by the ThemeProvider.
+ */
+export const useThemeVersion = (): ThemeVersion => {
+  const themeVersion = useContextSelector(ThemeContext, values => values?.themeVersion);
+  return themeVersion ?? DEFAULT_THEME_VERSION;
+};
 
 export const useThemeFontSelector = () => {
   const themeFonts = useContextSelector(ThemeContext, values => values?.theme?.font);

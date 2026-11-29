@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Animated, Text as RnText, useColorScheme } from 'react-native';
 import { useRestyle } from '../../hooks';
-import { useThemeFontSelector, useThemeTextConfigSelector } from '../../libraries';
+import { useDesign, useIOSColors, useThemeFontSelector, useThemeTextConfigSelector } from '../../libraries';
 import { maxLength as maxLengthUtile } from '../../utils';
 import { generateTextStyles } from './Text.styles';
 import { TextProps } from './Text.types';
@@ -24,6 +24,7 @@ export const Text = React.forwardRef<RnText, TextProps>(
       gutterBottomSpace = 10,
       overrideRootGutterBottomConfig = false,
       disabled = false,
+      design,
       ...props
     },
     ref,
@@ -31,6 +32,8 @@ export const Text = React.forwardRef<RnText, TextProps>(
     const themeTextConfig = useThemeTextConfigSelector();
     const themeFontConfig = useThemeFontSelector();
     const themeMode = useColorScheme();
+    const resolvedDesign = useDesign(design);
+    const iosColors = useIOSColors();
     const { getStyleFromProps } = useRestyle(props);
 
     const hasMaxLength = maxLength ?? themeTextConfig?.maxLength;
@@ -72,6 +75,8 @@ export const Text = React.forwardRef<RnText, TextProps>(
             themeComponentConfig: themeTextConfig,
             themeFonts: themeFontConfig,
             themeMode,
+            design: resolvedDesign,
+            iosColors,
           }),
           themeTextConfig?.style,
           getStyleFromProps(),

@@ -1,9 +1,10 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRestyle } from '../../hooks';
+import { useDesign } from '../../libraries';
 import { Box } from '../Box';
 import { DEFAULT_ITEM_BOTTOM_SPACE, DEFAULT_ITEM_SPACING, DEFAULT_ITEMS } from './constants';
-import { generateImageListItemStyles } from './Image.styles';
+import { generateImageListItemStyles, imageListItemIOSStyles } from './Image.styles';
 import { ImageListItemProps } from './Image.types';
 
 export const ImageListItem = React.forwardRef<View, ImageListItemProps>(
@@ -17,6 +18,7 @@ export const ImageListItem = React.forwardRef<View, ImageListItemProps>(
       itemBottomSpace = DEFAULT_ITEM_BOTTOM_SPACE,
       itemSpace = DEFAULT_ITEM_SPACING,
       items = DEFAULT_ITEMS,
+      design,
       ...props
     },
     ref,
@@ -26,6 +28,7 @@ export const ImageListItem = React.forwardRef<View, ImageListItemProps>(
     }
 
     const { getStyleFromProps } = useRestyle(props);
+    const isIOS = useDesign(design) === 'ios';
 
     const imageListItemStyles = useMemo(
       () => generateImageListItemStyles({ index, items, itemSpace, itemBottomSpace }),
@@ -35,7 +38,9 @@ export const ImageListItem = React.forwardRef<View, ImageListItemProps>(
 
     return (
       <Box style={[styles.container, imageListItemStyles, getStyleFromProps(), style]} ref={ref} {...props}>
-        <Box style={[styles.listWrapperContainer, listWrapperContainerStyles]} testID={listWrapperTestId}>
+        <Box
+          style={[styles.listWrapperContainer, ...(isIOS ? [imageListItemIOSStyles] : []), listWrapperContainerStyles]}
+          testID={listWrapperTestId}>
           {children}
         </Box>
       </Box>

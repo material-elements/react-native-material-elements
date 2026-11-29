@@ -1,3 +1,9 @@
+// iOS design, the native UISwitch is 51x31 with a 27 thumb
+export const SWITCH_IOS_CONTAINER_WIDTH = 51;
+export const SWITCH_IOS_CONTAINER_HEIGHT = 31;
+export const SWITCH_IOS_THUMB_SIZE = 27;
+export const SWITCH_IOS_SIZE_SCALE = { small: 0.8, medium: 1, large: 1.2 };
+
 // small version of the switch component ( default config )
 export const SWITCH_CONTAINER_HEIGHT_SMALL = 20;
 export const SWITCH_CONTAINER_WIDTH_SMALL = 35;

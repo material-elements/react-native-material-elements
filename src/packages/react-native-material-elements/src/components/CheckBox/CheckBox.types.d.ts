@@ -1,6 +1,7 @@
 import React from 'react';
 import { TextStyle, TouchableWithoutFeedback, ViewProps, ViewStyle } from 'react-native';
 import { ThemedIconProp } from '../../hooks';
+import { Design } from '../../libraries/themes/design';
 import { StyledProps } from '../../libraries/style/styleTypes';
 import { DefaultVariationOptions, VariantTypes, VariationThemeConfig } from '../../utils';
 
@@ -9,6 +10,12 @@ export type CheckBoxVariationThemeConfig = {
 };
 
 export interface CheckBoxProps extends React.ComponentPropsWithoutRef<typeof TouchableWithoutFeedback>, StyledProps {
+  /**
+   * Visual language of the checkbox. `ios` renders a circular checkmark checkbox with iOS colors on every platform.
+   * Takes precedence over the ThemeProvider `design`.
+   */
+  design?: Design;
+
   /**
    * Boolean value indicating whether the checkbox is checked.
    * This is a required prop.

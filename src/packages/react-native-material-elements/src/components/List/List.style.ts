@@ -1,4 +1,5 @@
-import { StyleSheet, ViewStyle } from 'react-native';
+import { StyleSheet, TextStyle, ViewStyle } from 'react-native';
+import { IOSColors, IOS_DISABLED_OPACITY, iosFont, iosFontFamily, iosRadius } from '../../libraries/themes/design';
 import { ListItemContainerStylesProps, ListItemTextStylesProps, ListStylesProps } from './List.types';
 
 export const styles = StyleSheet.create({
@@ -122,3 +123,124 @@ export const listItemTextStyles = ({ disablePadding, alignItems, disableLeftPadd
 
   return baseStyles;
 };
+
+const IOS_ROW_HEIGHT = 44;
+const IOS_ROW_INSET = 16;
+
+export const iosListStyles = StyleSheet.create({
+  group: {
+    borderRadius: iosRadius.md,
+    overflow: 'hidden',
+  },
+  subheaderContainer: {
+    paddingHorizontal: IOS_ROW_INSET,
+    paddingTop: 0,
+    paddingBottom: 6,
+  },
+  separator: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: IOS_ROW_INSET,
+  },
+  row: {
+    minHeight: IOS_ROW_HEIGHT,
+    alignItems: 'center',
+    paddingLeft: IOS_ROW_INSET,
+  },
+  rowButton: {
+    paddingVertical: 11,
+  },
+  rootRowButton: {
+    paddingHorizontal: IOS_ROW_INSET,
+    minHeight: IOS_ROW_HEIGHT,
+  },
+  rootRowContent: {
+    alignItems: 'center',
+  },
+  startAdornment: {
+    minWidth: 0,
+    paddingHorizontal: 0,
+    paddingRight: 12,
+  },
+  endAdornment: {
+    minWidth: 0,
+    paddingHorizontal: 0,
+    paddingLeft: 8,
+  },
+  itemText: {
+    paddingLeft: 0,
+    paddingRight: 8,
+    paddingVertical: 0,
+  },
+  itemIcon: {
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+    paddingRight: 12,
+  },
+});
+
+export const iosListGroupStyles = (colors: IOSColors): ViewStyle => ({ backgroundColor: colors.elevatedBackground });
+
+export const iosListSubheaderTextStyles = (colors: IOSColors): TextStyle => ({
+  fontFamily: iosFontFamily,
+  fontSize: iosFont.footnote,
+  fontWeight: '400',
+  color: colors.secondaryLabel,
+  textTransform: 'uppercase',
+});
+
+export const iosListSeparatorStyles = (colors: IOSColors): ViewStyle => ({ backgroundColor: colors.separator });
+
+export const iosListItemContainerStyles = ({
+  colors,
+  selected,
+  selectedColor,
+  pressed,
+  disabled,
+  showOutline,
+  outlineWidth,
+  outlineColor,
+  showDefaultBg,
+  softRadius,
+}: Pick<
+  ListItemContainerStylesProps,
+  'selected' | 'selectedColor' | 'showOutline' | 'outlineWidth' | 'outlineColor' | 'showDefaultBg' | 'softRadius'
+> & { colors: IOSColors; pressed?: boolean; disabled?: boolean }): ViewStyle => {
+  const baseStyles: ViewStyle = { marginBottom: 0, backgroundColor: 'transparent' };
+
+  if (pressed) {
+    baseStyles.backgroundColor = colors.gray4;
+  } else if (selected) {
+    baseStyles.backgroundColor = selectedColor ?? colors.gray5;
+  } else if (showDefaultBg) {
+    baseStyles.backgroundColor = colors.elevatedBackground;
+  }
+
+  if (showOutline) {
+    baseStyles.borderWidth = outlineWidth ?? StyleSheet.hairlineWidth;
+    baseStyles.borderColor = outlineColor ?? colors.separator;
+  }
+
+  if (softRadius) {
+    baseStyles.borderRadius = iosRadius.md;
+  }
+
+  if (disabled) {
+    baseStyles.opacity = IOS_DISABLED_OPACITY;
+  }
+
+  return baseStyles;
+};
+
+export const iosListItemPrimaryTextStyles = (colors: IOSColors): TextStyle => ({
+  fontFamily: iosFontFamily,
+  fontSize: iosFont.body,
+  fontWeight: '400',
+  color: colors.label,
+});
+
+export const iosListItemSecondaryTextStyles = (colors: IOSColors): TextStyle => ({
+  fontFamily: iosFontFamily,
+  fontSize: iosFont.subhead,
+  fontWeight: '400',
+  color: colors.secondaryLabel,
+});

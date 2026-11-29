@@ -25,6 +25,11 @@ Interface for the properties that can be passed to a text component.
 - `disabled?: boolean`: Specifies if the text component is disabled.
 - `mode?: 'light' | 'dark'`: Mode used for text light and dark variation color.
 - `color` prop allows dynamic text color changes
+- `design?: 'material' | 'ios'`: Visual language of the text. Takes precedence over the `ThemeProvider` `design`.
+
+### iOS design
+
+With `design="ios"` (or `<ThemeProvider design="ios">`) the text uses the iOS type scale, the system font and the iOS label colors (for example `h1` is 28pt bold and `body1` is 17pt regular). `FormHelperText` renders an iOS footnote in the secondary label color. See the [full Text documentation](../docs/pages/components/text.md) for details.
 
 ### `TextGutter`
 

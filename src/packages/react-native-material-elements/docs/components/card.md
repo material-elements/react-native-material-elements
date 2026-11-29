@@ -15,6 +15,7 @@ The `CardProps` interface defines the properties that can be passed to a card co
 - `sx?: BaseStyles`: Additional styles for the card container.
 - `children?: React.ReactNode`: Children elements to be rendered within the card.
 - `variation?: CardVariations`: Variation of the card, such as 'outlined' or undefined.
+- `design?: 'material' | 'ios'`: Visual language of the card. Takes precedence over the `ThemeProvider` `design`.
 
 ### `CardMediaProps`
 
@@ -28,6 +29,7 @@ The `CardHeaderProps` interface defines the properties for the card header compo
 
 - `sx?: BaseStyles`: Additional styles for the card header.
 - `children?: React.ReactNode`: Children elements to be rendered within the card header.
+- `design?: 'material' | 'ios'`: Visual language of the card header. Takes precedence over the `ThemeProvider` `design`.
 
 ### `CardContentProps`
 
@@ -36,6 +38,10 @@ The `CardContentProps` interface extends from `CardHeaderProps` and defines the 
 ### `CardActionProps`
 
 The `CardActionProps` interface extends from `BaseButtonProps` and defines the properties for the card action component.
+
+## iOS design
+
+With `design="ios"` (or `<ThemeProvider design="ios">`) the card is a rounded (14) surface with a soft iOS shadow and no Android elevation; `CardHeader` / `CardContent` get 16pt padding and `CardAction` loses its ripple. See the [full documentation](../docs/pages/components/card.md) for details.
 
 ## Examples
 

@@ -1,6 +1,6 @@
 import { render as testRenderer, waitFor } from '@testing-library/react-native';
 import React from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   CheckBox,
   CHECKBOX_MEDIUM_SIZE,
@@ -264,6 +264,52 @@ describe('CheckBox Component', () => {
       );
       const checkBox = getByTestId(mockCheckBoxTestId);
       expect(checkBox.props.style).toEqual(expect.objectContaining({ tintColor: expectedStyle.color }));
+    });
+  });
+
+  describe('ios design', () => {
+    it('should render a filled blue circle with a checkmark when checked', () => {
+      const { getByTestId, toJSON } = render(<CheckBox design="ios" isChecked checkBoxImageTestId={mockCheckBoxImageTestId} />);
+      const checkBox = getByTestId(mockCheckBoxImageTestId);
+      expect(checkBox.props.style).toEqual(
+        expect.objectContaining({ width: 24, height: 24, borderRadius: 12, backgroundColor: '#007AFF' }),
+      );
+      expect(JSON.stringify(toJSON())).toContain('"rotate":"45deg"');
+    });
+
+    it('should render an outlined circle when unchecked and use the custom color when checked', () => {
+      const { getByTestId, rerender } = render(<CheckBox design="ios" checkBoxImageTestId={mockCheckBoxImageTestId} />);
+      expect(getByTestId(mockCheckBoxImageTestId).props.style).toEqual(
+        expect.objectContaining({ borderWidth: 1.5, borderColor: '#C7C7CC' }),
+      );
+      expect(getByTestId(mockCheckBoxImageTestId).props.style.backgroundColor).toBeUndefined();
+
+      rerender(<CheckBox design="ios" isChecked checkBoxColor="red" checkBoxImageTestId={mockCheckBoxImageTestId} />);
+      expect(getByTestId(mockCheckBoxImageTestId).props.style).toEqual(expect.objectContaining({ backgroundColor: 'red' }));
+    });
+
+    it('should call onPress, use the iOS disabled opacity and the iOS label typography', () => {
+      const { getByTestId, getByText, rerender } = render(
+        <CheckBox design="ios" onPress={mockOnPress} testID={mockCheckBoxTestId} label={mockCheckBoxLabel} />,
+      );
+      fireEvent.press(getByTestId(mockCheckBoxTestId));
+      expect(mockOnPress).toHaveBeenCalledTimes(1);
+      expect(getByText(mockCheckBoxLabel).props.style).toEqual(expect.objectContaining({ fontSize: 17, fontWeight: '400' }));
+
+      rerender(<CheckBox design="ios" disabled containerProps={{ testID: 'root' }} />);
+      expect(StyleSheet.flatten(getByTestId('root').props.style)).toEqual(expect.objectContaining({ opacity: 0.4 }));
+    });
+
+    it('should resolve the design from the ThemeProvider and let the prop win', () => {
+      const { getByTestId } = render(
+        <>
+          <CheckBox isChecked checkBoxImageTestId="themed" />
+          <CheckBox design="material" isChecked checkBoxImageTestId="material" />
+        </>,
+        { themeProps: { design: 'ios' } },
+      );
+      expect(getByTestId('themed').props.style).toEqual(expect.objectContaining({ borderRadius: 12 }));
+      expect(getByTestId('material').props.style).toEqual(expect.objectContaining({ width: CHECKBOX_MEDIUM_SIZE }));
     });
   });
 });

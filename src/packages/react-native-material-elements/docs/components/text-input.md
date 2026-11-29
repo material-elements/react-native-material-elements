@@ -17,6 +17,7 @@ Defines common properties for a base input component.
 - `variant`: The variation type of the text field (outlined or filled).
 - `square` prop allows control over border radius.
 - `hideLabel` prop for scenarios where the label is unnecessary.
+- `design`: Visual language of the input, `'material'` (default) or `'ios'`. Takes precedence over the `ThemeProvider` `design`.
 
 ### `InputLabelProps`
 
@@ -84,6 +85,10 @@ Represents properties required to get label text styles.
 Represents properties required to get base input styles.
 
 - Inherits from BaseInputProps and includes `theme`.
+
+## iOS design
+
+With `design="ios"` (or `<ThemeProvider design="ios">`) `TextField` renders a rounded, gray-filled iOS field with a native placeholder instead of the floating Material label, and a clear (x) button controlled by `clearButtonMode`. `IconInput`, `OTPInput` and `InputLabel` also support `design`. See the [full TextField documentation](../docs/pages/components/text-field.md) for details.
 
 ## Examples
 

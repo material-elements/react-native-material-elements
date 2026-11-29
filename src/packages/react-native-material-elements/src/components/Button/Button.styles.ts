@@ -1,10 +1,12 @@
 import { ColorValue, StyleSheet, TextStyle, ViewStyle } from 'react-native';
-import { getVariant } from '../../utils';
+import { IOSColors, IOS_DISABLED_OPACITY, iosFontFamily, iosRadius } from '../../libraries';
+import { VariantTypes, getVariant } from '../../utils';
 import {
   BaseButtonStyles,
   ButtonLabelStylesParams,
   ButtonSizeConfig,
   ButtonSizeVariant,
+  ButtonVariations,
   ButtonVariationsType,
   GetButtonStylesProps,
 } from './Button.types';
@@ -15,6 +17,8 @@ import {
   BUTTON_LARGE_HEIGHT,
   BUTTON_MEDIUM_SIZE,
   BUTTON_SMALL_HEIGHT,
+  IOS_BUTTON_HEIGHT,
+  IOS_BUTTON_LABEL_SIZE,
 } from './constants';
 
 export const styles = StyleSheet.create({
@@ -48,6 +52,9 @@ export const styles = StyleSheet.create({
   rightAndLeftButtonPaddingWithoutIcon: {
     paddingLeft: 10,
     paddingRight: 10,
+  },
+  iosLabelPadding: {
+    paddingHorizontal: 16,
   },
   iconContainer: {
     height: '100%',
@@ -168,6 +175,86 @@ export const buttonLabelStyles = ({ size, sizeConfig }: ButtonLabelStylesParams)
 
   return { fontSize };
 };
+
+// iOS apps use a single tint, so the primary and secondary variants both map to systemBlue.
+export const getIOSVariantColor = (variant: VariantTypes | undefined, colors: IOSColors): string => {
+  switch (variant) {
+    case 'success':
+      return colors.green;
+    case 'error':
+      return colors.red;
+    case 'warning':
+      return colors.orange;
+    case 'info':
+      return colors.teal;
+    case 'gray':
+      return colors.gray;
+    case 'lightGray':
+      return colors.gray5;
+    default:
+      return colors.blue;
+  }
+};
+
+type IOSButtonStylesParams = Pick<
+  GetButtonStylesProps,
+  'disabled' | 'buttonColor' | 'square' | 'backgroundColor' | 'size' | 'sizeConfig'
+> & {
+  colors: IOSColors;
+  variation?: ButtonVariationsType;
+};
+
+export const getIOSButtonLabelColor = ({
+  colors,
+  buttonColor,
+  variation,
+}: Pick<IOSButtonStylesParams, 'colors' | 'buttonColor' | 'variation'>) => {
+  if (buttonColor === 'lightGray') {
+    return colors.label;
+  }
+  return variation === 'contained' ? colors.white : getIOSVariantColor(buttonColor, colors);
+};
+
+export const getIOSButtonStyles = ({
+  colors,
+  buttonColor,
+  disabled,
+  square,
+  backgroundColor,
+  variation = 'contained',
+  size = 'medium',
+  sizeConfig,
+}: IOSButtonStylesParams): ViewStyle => {
+  const disabledStyle: ViewStyle = disabled ? { opacity: IOS_DISABLED_OPACITY } : {};
+
+  if (variation === 'roundedIconButton' || variation === 'squareIconButton') {
+    return {
+      ...styles.iconButton,
+      borderRadius: variation === 'squareIconButton' ? iosRadius.md : iosRadius.pill,
+      ...disabledStyle,
+    };
+  }
+
+  const tint = getIOSVariantColor(buttonColor, colors);
+  const backgrounds = { contained: backgroundColor ?? tint, outlined: `${tint}26`, text: 'transparent' };
+
+  return {
+    height: sizeConfig?.[size]?.height ?? IOS_BUTTON_HEIGHT[size],
+    backgroundColor: backgrounds[variation],
+    borderRadius: square ? 0 : size === 'small' ? iosRadius.pill : iosRadius.lg,
+    ...disabledStyle,
+  };
+};
+
+export const iosButtonLabelStyles = ({
+  size = 'medium',
+  sizeConfig,
+  variation,
+}: ButtonLabelStylesParams & { variation?: ButtonVariations }): TextStyle => ({
+  fontSize: sizeConfig?.[size]?.fontSize ?? IOS_BUTTON_LABEL_SIZE[size],
+  fontWeight: variation === 'text' ? '400' : '600',
+  fontFamily: iosFontFamily,
+});
 
 export const baseButtonStyles = ({ fullWidth }: BaseButtonStyles): ViewStyle => {
   const _styles: ViewStyle = {

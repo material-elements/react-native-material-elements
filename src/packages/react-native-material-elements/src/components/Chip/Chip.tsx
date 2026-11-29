@@ -1,11 +1,11 @@
 import React, { useCallback, useMemo } from 'react';
 import { StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { useThemedProps } from '../../hooks';
-import { useThemeChipConfigSelector, useThemeColorsSelector } from '../../libraries';
+import { iosRadius, useDesign, useIOSColors, useThemeChipConfigSelector, useThemeColorsSelector } from '../../libraries';
 import { Box } from '../Box';
 import { BaseButton } from '../Button/BaseButton';
 import { Text } from '../Typography';
-import { generateChipStyles, labelStyles, styles } from './Chip.style';
+import { generateChipStyles, generateIOSChipStyles, iosLabelStyles, labelStyles, styles } from './Chip.style';
 import { ChipProps } from './Chip.types';
 import { DEFAULT_BORDER_RADIUS, SQUARE_BORDER_RADIUS } from './constants';
 
@@ -31,11 +31,14 @@ export const Chip = React.forwardRef<View, ChipProps>(
       square,
       syncBorderAndLabelColor = false,
       labelStyles: chipLabelStyles,
+      design,
       ...props
     },
     ref,
   ) => {
     const themeColors = useThemeColorsSelector();
+    const isIOS = useDesign(design) === 'ios';
+    const iosColors = useIOSColors();
     const isOutlinedVariant = variant === 'outlined';
     const hasIcon = Boolean(startIcon) || Boolean(endIcon);
     const chipThemeConfig = useThemeChipConfigSelector();
@@ -73,33 +76,48 @@ export const Chip = React.forwardRef<View, ChipProps>(
 
     const chipStyles = useMemo(
       () =>
-        generateChipStyles({
-          variant,
-          disabled,
-          color,
-          colors: themeColors,
-          colorSchemeConfig: themeColorScheme,
-          isActive,
-          backgroundColor,
-          activeBackgroundColor,
-        }),
-      [variant, disabled, color, themeColors, themeColorScheme, isActive, backgroundColor, activeBackgroundColor],
+        isIOS
+          ? generateIOSChipStyles({ variant, disabled, color, iosColors, isActive, backgroundColor, activeBackgroundColor })
+          : generateChipStyles({
+              variant,
+              disabled,
+              color,
+              colors: themeColors,
+              colorSchemeConfig: themeColorScheme,
+              isActive,
+              backgroundColor,
+              activeBackgroundColor,
+            }),
+      [
+        variant,
+        disabled,
+        color,
+        themeColors,
+        themeColorScheme,
+        isActive,
+        backgroundColor,
+        activeBackgroundColor,
+        isIOS,
+        iosColors,
+      ],
     );
 
     const renderLabel = useCallback(() => {
       return (
         <Text
           style={[
-            labelStyles({
-              isOutlinedVariant,
-              colors: themeColors,
-              labelColor: chipLabelColor,
-              color,
-              syncBorderAndLabelColor,
-              colorSchemeConfig: themeColorScheme,
-              isActive,
-              activeLabelColor,
-            }),
+            isIOS
+              ? iosLabelStyles({ color, iosColors, labelColor: chipLabelColor, isActive, activeLabelColor })
+              : labelStyles({
+                  isOutlinedVariant,
+                  colors: themeColors,
+                  labelColor: chipLabelColor,
+                  color,
+                  syncBorderAndLabelColor,
+                  colorSchemeConfig: themeColorScheme,
+                  isActive,
+                  activeLabelColor,
+                }),
             chipLabelStyles,
           ]}
           variation="h4"
@@ -118,14 +136,23 @@ export const Chip = React.forwardRef<View, ChipProps>(
       isActive,
       activeLabelColor,
       chipLabelStyles,
+      isIOS,
+      iosColors,
     ]);
+
+    const getChipBorderRadius = () => {
+      if (isIOS) {
+        return chipSquareHandler() ? iosRadius.sm : iosRadius.pill;
+      }
+      return chipSquareHandler() ? SQUARE_BORDER_RADIUS : DEFAULT_BORDER_RADIUS;
+    };
 
     const getChipBaseButtonStyles = () =>
       StyleSheet.flatten([
-        styles.chip,
+        isIOS ? styles.iosChip : styles.chip,
         chipStyles,
         style,
-        { borderRadius: chipSquareHandler() ? SQUARE_BORDER_RADIUS : DEFAULT_BORDER_RADIUS },
+        { borderRadius: getChipBorderRadius() },
         computeChipStyles(),
       ]);
 
@@ -134,6 +161,7 @@ export const Chip = React.forwardRef<View, ChipProps>(
         <BaseButton
           disabled={disabled}
           disableRipple={true}
+          design={design}
           scaleAnimationValue={0.98}
           style={getChipBaseButtonStyles()}
           ref={ref}
@@ -162,6 +190,7 @@ export const Chip = React.forwardRef<View, ChipProps>(
       <BaseButton
         disabled={disabled}
         disableRipple={true}
+        design={design}
         scaleAnimationValue={0.98}
         style={getChipBaseButtonStyles()}
         ref={ref}

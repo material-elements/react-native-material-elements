@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native';
+import { iosRadius } from '../../libraries';
 import { Theme } from '../../libraries/themes/theme';
 
 export const styles = StyleSheet.create({
@@ -29,6 +30,39 @@ export const styles = StyleSheet.create({
   },
   stepperOptions: {
     borderWidth: 2,
+  },
+  iosStepperContainer: {
+    gap: 12,
+  },
+  iosStepper: {
+    width: 94,
+    height: 32,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: iosRadius.sm,
+    overflow: 'hidden',
+  },
+  iosStepperButton: {
+    flex: 1,
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iosSeparator: {
+    width: 1,
+    height: 16,
+  },
+  iosHorizontalLine: {
+    width: 14,
+    height: 2,
+    borderRadius: 1,
+    position: 'absolute',
+  },
+  iosVerticalLine: {
+    width: 2,
+    height: 14,
+    borderRadius: 1,
+    position: 'absolute',
   },
 });
 

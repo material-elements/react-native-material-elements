@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useThemeColorsSelector } from '../../libraries';
+import { useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { OutlineProps } from './Input.types';
-import { inputOutlineVariationStyles, outlineStyles } from './TextField.style';
+import { inputOutlineVariationStyles, iosOutlineStyles, outlineStyles } from './TextField.style';
 
 export const Outline = React.forwardRef<View, OutlineProps>(
   (
@@ -17,13 +17,30 @@ export const Outline = React.forwardRef<View, OutlineProps>(
       square,
       variant = 'outlined',
       borderRadius,
+      design,
       ...props
     },
     ref,
   ) => {
     const themeColors = useThemeColorsSelector();
+    const isIOS = useDesign(design) === 'ios';
+    const iosColors = useIOSColors();
 
     const outlineGeneratedStyles = useMemo(() => {
+      if (isIOS) {
+        return iosOutlineStyles({
+          error,
+          errorColor,
+          isFocused,
+          activeColor,
+          colors: iosColors,
+          editable,
+          ignoreOpacityOnNonEditable,
+          square,
+          borderRadius,
+        });
+      }
+
       return {
         ...inputOutlineVariationStyles(variant, themeColors),
         ...outlineStyles({
@@ -50,6 +67,8 @@ export const Outline = React.forwardRef<View, OutlineProps>(
       ignoreOpacityOnNonEditable,
       square,
       borderRadius,
+      isIOS,
+      iosColors,
     ]);
 
     return <View ref={ref} style={StyleSheet.flatten([outlineGeneratedStyles, style])} {...props} />;

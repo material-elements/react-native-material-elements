@@ -7,11 +7,19 @@ import {
   ImageStyle,
   Pressable,
   StyleSheet,
+  TouchableOpacity,
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
 import { useRestyle, useThemedProps } from '../../hooks';
-import { useThemeCheckBoxConfigSelector, useThemeColorsSelector } from '../../libraries';
+import {
+  IOS_DISABLED_OPACITY,
+  IOS_PRESSED_OPACITY,
+  useDesign,
+  useIOSColors,
+  useThemeCheckBoxConfigSelector,
+  useThemeColorsSelector,
+} from '../../libraries';
 import { getVariant, merge } from '../../utils';
 import { Text } from '../Typography';
 import { CheckBoxProps } from './CheckBox.types';
@@ -23,6 +31,8 @@ const checkBoxOutlineMedium = require('./images/check-box-outline-medium.png');
 
 export const CHECKBOX_SMALL_SIZE = 20;
 export const CHECKBOX_MEDIUM_SIZE = 30;
+export const CHECKBOX_IOS_SMALL_SIZE = 20;
+export const CHECKBOX_IOS_MEDIUM_SIZE = 24;
 
 export const CheckBox = React.forwardRef<View, CheckBoxProps>(
   (
@@ -42,6 +52,7 @@ export const CheckBox = React.forwardRef<View, CheckBoxProps>(
       subLabelStyles,
       checkBoxImageTestId,
       adornmentTestId,
+      design,
       actionType = 'root',
       adornmentType = 'end',
       size = 'medium',
@@ -51,6 +62,9 @@ export const CheckBox = React.forwardRef<View, CheckBoxProps>(
     },
     ref,
   ) => {
+    const resolvedDesign = useDesign(design);
+    const isIOS = resolvedDesign === 'ios';
+    const iosColors = useIOSColors();
     const themeColors = useThemeColorsSelector();
     const checkBoxThemeConfig = useThemeCheckBoxConfigSelector();
     const { getStyleFromProps } = useRestyle(props);
@@ -77,6 +91,33 @@ export const CheckBox = React.forwardRef<View, CheckBoxProps>(
 
     const displayCheckedImage = useCallback(() => {
       const isSmallCheckBox = size === 'small';
+
+      if (isIOS) {
+        const iosSize = isSmallCheckBox ? CHECKBOX_IOS_SMALL_SIZE : CHECKBOX_IOS_MEDIUM_SIZE;
+        const iosColor =
+          checkBoxColorValue ??
+          (variant ? getVariant({ variant, colors: themeColors, config: themeVariantColors }) : iosColors.blue);
+        const scale = iosSize / CHECKBOX_IOS_MEDIUM_SIZE;
+
+        return (
+          <View
+            style={StyleSheet.flatten([
+              styles.iosCheckBox,
+              { width: iosSize, height: iosSize, borderRadius: iosSize / 2 },
+              isChecked ? { backgroundColor: iosColor } : { borderWidth: 1.5, borderColor: iosColors.gray3 },
+            ])}
+            testID={checkBoxImageTestId}>
+            {isChecked && (
+              <View
+                style={[
+                  styles.iosCheckMark,
+                  { width: 7 * scale, height: 12 * scale, borderColor: iosColors.white, marginTop: -2 * scale },
+                ]}
+              />
+            )}
+          </View>
+        );
+      }
       let source: ImageSourcePropType;
 
       if (isChecked) {
@@ -101,7 +142,7 @@ export const CheckBox = React.forwardRef<View, CheckBoxProps>(
       }
 
       return <Image source={source} style={StyleSheet.flatten([{ tintColor }, sizeStyles])} testID={checkBoxImageTestId} />;
-    }, [isChecked, variant, themeVariantColors, themeColors, checkBoxColorValue, size, checkBoxImageTestId]);
+    }, [isChecked, variant, themeVariantColors, themeColors, checkBoxColorValue, size, checkBoxImageTestId, isIOS, iosColors]);
 
     const elementOnPressHandler = (event: GestureResponderEvent) => {
       if (onPress && typeof onPress === 'function' && actionType === 'root') {
@@ -116,11 +157,18 @@ export const CheckBox = React.forwardRef<View, CheckBoxProps>(
       } else {
         element = (
           <React.Fragment>
-            <Text variation="h4" style={StyleSheet.flatten([checkBoxThemeConfig?.labelStyles, labelStyles])}>
+            <Text
+              design={resolvedDesign}
+              variation={isIOS ? 'body1' : 'h4'}
+              style={StyleSheet.flatten([checkBoxThemeConfig?.labelStyles, labelStyles])}>
               {label}
             </Text>
             {subLabel && (
-              <Text variation="h5" style={StyleSheet.flatten([checkBoxThemeConfig?.subLabelStyles, subLabelStyles])}>
+              <Text
+                design={resolvedDesign}
+                variation="h5"
+                color={isIOS ? iosColors.secondaryLabel : undefined}
+                style={StyleSheet.flatten([checkBoxThemeConfig?.subLabelStyles, subLabelStyles])}>
                 {subLabel}
               </Text>
             )}
@@ -131,8 +179,13 @@ export const CheckBox = React.forwardRef<View, CheckBoxProps>(
       const elementContainerStyles = hasAdornment ? mergeCheckBoxAdornmentContainerStyles : mergeCheckBoxLabelContainerStyles;
 
       return (
-        <View style={StyleSheet.flatten([styles.adornmentContainer, elementContainerStyles])}>
-          <Pressable disabled={disabled} onPress={elementOnPressHandler} testID={adornmentTestId}>
+        <View
+          style={StyleSheet.flatten([styles.adornmentContainer, isIOS && styles.iosAdornmentContainer, elementContainerStyles])}>
+          <Pressable
+            disabled={disabled}
+            onPress={elementOnPressHandler}
+            style={isIOS ? ({ pressed }) => ({ opacity: pressed ? IOS_PRESSED_OPACITY : 1 }) : undefined}
+            testID={adornmentTestId}>
             {element}
           </Pressable>
         </View>
@@ -153,6 +206,9 @@ export const CheckBox = React.forwardRef<View, CheckBoxProps>(
       checkBoxThemeConfig?.subLabelStyles,
       subLabelStyles,
       adornmentTestId,
+      isIOS,
+      iosColors,
+      resolvedDesign,
     ]);
 
     const renderImage = useCallback(() => {
@@ -162,16 +218,25 @@ export const CheckBox = React.forwardRef<View, CheckBoxProps>(
 
       return displayCheckedImage();
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isChecked, variant, themeColors, checkBoxColorValue, themeVariantColors, size]);
+    }, [isChecked, variant, themeColors, checkBoxColorValue, themeVariantColors, size, isIOS, iosColors]);
 
     return (
-      // eslint-disable-next-line react-native/no-inline-styles
-      <View ref={ref} style={[styles.container, getStyleFromProps(), style, { opacity: disabled ? 0.5 : 1 }]} {...containerProps}>
+      <View
+        ref={ref}
+        // eslint-disable-next-line react-native/no-inline-styles
+        style={[styles.container, getStyleFromProps(), style, { opacity: disabled ? (isIOS ? IOS_DISABLED_OPACITY : 0.5) : 1 }]}
+        {...containerProps}>
         {shouldRenderAdornment && renderAdornment()}
         <View style={[styles.checkboxContainer, checkBoxThemeConfig?.checkBoxWrapperStyles, checkBoxWrapperStyles]}>
-          <TouchableWithoutFeedback disabled={disabled} onPress={onPress} {...props}>
-            {renderImage()}
-          </TouchableWithoutFeedback>
+          {isIOS ? (
+            <TouchableOpacity activeOpacity={IOS_PRESSED_OPACITY} disabled={disabled} onPress={onPress} {...props}>
+              {renderImage()}
+            </TouchableOpacity>
+          ) : (
+            <TouchableWithoutFeedback disabled={disabled} onPress={onPress} {...props}>
+              {renderImage()}
+            </TouchableWithoutFeedback>
+          )}
         </View>
         {shouldRenderEndAdornment && renderAdornment()}
       </View>
@@ -195,5 +260,17 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     paddingHorizontal: 6,
+  },
+  iosAdornmentContainer: {
+    paddingHorizontal: 10,
+  },
+  iosCheckBox: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iosCheckMark: {
+    borderRightWidth: 2,
+    borderBottomWidth: 2,
+    transform: [{ rotate: '45deg' }],
   },
 });

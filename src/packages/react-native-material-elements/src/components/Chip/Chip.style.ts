@@ -1,6 +1,7 @@
 import { ColorValue, StyleSheet, TextStyle, ViewStyle } from 'react-native';
-import { gray } from '../../libraries';
+import { IOSColors, IOS_DISABLED_OPACITY, gray, iosFont, iosFontFamily } from '../../libraries';
 import { getVariant } from '../../utils';
+import { getIOSVariantColor } from '../Button/Button.styles';
 import { GenerateChipStylesProps, LabelStylesInterface } from './Chip.types';
 
 export const styles = StyleSheet.create({
@@ -9,6 +10,11 @@ export const styles = StyleSheet.create({
     paddingBottom: 3,
     paddingLeft: 7,
     paddingRight: 7,
+    alignSelf: 'flex-start',
+  },
+  iosChip: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
     alignSelf: 'flex-start',
   },
   chipWrapper: {
@@ -107,3 +113,40 @@ export const labelStyles = ({
     fontSize: 12,
   };
 };
+
+type IOSChipParams = Pick<
+  GenerateChipStylesProps,
+  'variant' | 'disabled' | 'color' | 'isActive' | 'backgroundColor' | 'activeBackgroundColor'
+> &
+  Pick<LabelStylesInterface, 'labelColor' | 'activeLabelColor'> & { iosColors: IOSColors };
+
+export const generateIOSChipStyles = ({
+  variant,
+  disabled,
+  color,
+  iosColors,
+  isActive,
+  backgroundColor,
+  activeBackgroundColor,
+}: IOSChipParams): ViewStyle => {
+  const tint = getIOSVariantColor(color, iosColors);
+  let baseStyles: ViewStyle = { backgroundColor: backgroundColor ?? `${tint}26` };
+
+  if (variant === 'outlined') {
+    baseStyles = { backgroundColor: backgroundColor ?? 'transparent', borderWidth: 1, borderColor: tint };
+  }
+
+  if (isActive) {
+    baseStyles.backgroundColor = activeBackgroundColor ?? tint;
+    baseStyles.borderColor = activeBackgroundColor ?? tint;
+  }
+
+  return disabled ? { ...baseStyles, opacity: IOS_DISABLED_OPACITY } : baseStyles;
+};
+
+export const iosLabelStyles = ({ color, iosColors, labelColor, isActive, activeLabelColor }: IOSChipParams): TextStyle => ({
+  color: isActive ? activeLabelColor ?? iosColors.white : labelColor ?? getIOSVariantColor(color, iosColors),
+  fontSize: iosFont.subhead,
+  fontWeight: '500',
+  fontFamily: iosFontFamily,
+});

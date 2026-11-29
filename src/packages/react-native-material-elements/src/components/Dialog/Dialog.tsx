@@ -1,9 +1,10 @@
 import React from 'react';
 import { StyleSheet, TouchableWithoutFeedback } from 'react-native';
-import { useThemeColorsSelector } from '../../libraries';
+import { useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { Box } from '../Box';
 import { Portal } from '../Portal';
-import { dialogContainerStyles, styles } from './Dialog.styles';
+import { dialogContainerStyles, iosDialogContainerStyles, styles } from './Dialog.styles';
+import { DialogDesignContext } from './DialogContext';
 import { DialogProps } from './Dialog.types';
 
 export const Dialog: React.FC<DialogProps> = ({
@@ -12,27 +13,34 @@ export const Dialog: React.FC<DialogProps> = ({
   dialogContainerProps,
   maxWidth,
   fullWidth = false,
-  borderRadius = 10,
+  borderRadius,
+  design: designProp,
   ...props
 }) => {
   const themeColors = useThemeColorsSelector();
+  const design = useDesign(designProp);
+  const iosColors = useIOSColors();
+  const isIOS = design === 'ios';
   const { style: modalContainerStyles, ...rest } = modalContainerProps || {};
   const { style: dialogContainerStyle, ...dialogOtherProps } = dialogContainerProps || {};
 
   return (
     <Portal
       animationType="fade"
+      design={design}
       modalContainerProps={{ style: [styles.dialogRootContainer, modalContainerStyles], ...rest }}
       {...props}>
       <TouchableWithoutFeedback accessible={false}>
         <Box
           style={StyleSheet.flatten([
             styles.dialogContainer,
-            dialogContainerStyles({ colors: themeColors, fullWidth, maxWidth, borderRadius }),
+            isIOS
+              ? iosDialogContainerStyles({ colors: iosColors, fullWidth, borderRadius })
+              : dialogContainerStyles({ colors: themeColors, fullWidth, maxWidth, borderRadius: borderRadius ?? 10 }),
             dialogContainerStyle,
           ])}
           {...dialogOtherProps}>
-          {children}
+          <DialogDesignContext.Provider value={design}>{children}</DialogDesignContext.Provider>
         </Box>
       </TouchableWithoutFeedback>
     </Portal>
