@@ -352,7 +352,7 @@ describe('ListItemText Component', () => {
     const { getByTestId } = render(<ListItemText testID={mockListItemTextTestId} primary="primary" disableLeftPadding />);
 
     const listItemTextContainer = getByTestId(mockListItemTextTestId);
-    expect(listItemTextContainer.props.style).not.toHaveProperty('paddingLeft');
+    expect(listItemTextContainer.props.style).not.toHaveProperty('paddingStart');
   });
 });
 
@@ -378,7 +378,7 @@ describe('List iOS design', () => {
       (child: any) => StyleSheet.flatten(child.props.style)?.height === StyleSheet.hairlineWidth,
     );
     expect(separators).toHaveLength(2);
-    expect(StyleSheet.flatten(separators[0].props.style)).toMatchObject({ backgroundColor: colors.separator, marginLeft: 16 });
+    expect(StyleSheet.flatten(separators[0].props.style)).toMatchObject({ backgroundColor: colors.separator, marginStart: 16 });
   });
 
   it('should render a 44pt row without bottom spacing and highlight it when pressed', () => {
@@ -410,5 +410,24 @@ describe('List iOS design', () => {
     });
 
     expect(StyleSheet.flatten(getByTestId('row').props.style).marginBottom).toEqual(BOTTOM_MEDIUM_SPACING);
+  });
+});
+
+describe('List accessibility', () => {
+  it('should expose the list and its subheader roles', () => {
+    const { getByTestId, getByText } = render(<List testID="list" subheader="Section" />);
+
+    expect(getByTestId('list').props.accessibilityRole).toBe('list');
+    expect(getByText('Section').props.accessibilityRole).toBe('header');
+  });
+
+  it('should expose the selected state of the list item', () => {
+    const { getByRole } = render(
+      <ListItem selected>
+        <ListItemText primary="Item" />
+      </ListItem>,
+    );
+
+    expect(getByRole('button').props.accessibilityState).toMatchObject({ selected: true, disabled: false });
   });
 });

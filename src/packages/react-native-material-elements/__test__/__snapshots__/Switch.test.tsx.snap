@@ -3,11 +3,12 @@
 exports[`Switch Component should match the snapshot with default props 1`] = `
 <View>
   <View
+    accessibilityRole="switch"
     accessibilityState={
       {
         "busy": undefined,
-        "checked": undefined,
-        "disabled": undefined,
+        "checked": false,
+        "disabled": false,
         "expanded": undefined,
         "selected": undefined,
       }

@@ -1,8 +1,9 @@
 import React from 'react';
-import { Modal, PanResponder, StyleSheet, Text as RNText, View } from 'react-native';
+import { I18nManager, Modal, PanResponder, StyleSheet, Text as RNText, View } from 'react-native';
 import { Drawer } from '../src';
 import { act, fireEvent, render } from './test-utils';
 
+const setRTL = (isRTL: boolean) => Object.defineProperty(I18nManager, 'isRTL', { get: () => isRTL, configurable: true });
 const flatten = (style: unknown) => StyleSheet.flatten(style as any) ?? {};
 
 // Window width of the jest environment is 750
@@ -31,6 +32,7 @@ describe('Drawer', () => {
   });
 
   afterEach(() => {
+    setRTL(false);
     jest.restoreAllMocks();
     jest.clearAllTimers();
     jest.useRealTimers();
@@ -211,16 +213,16 @@ describe('Drawer', () => {
           justifyContent: 'flex-start',
         });
         expect(flatten(left.getByTestId('drawer').props.style)).toMatchObject({
-          borderTopRightRadius: 16,
-          borderBottomRightRadius: 16,
+          borderTopEndRadius: 16,
+          borderBottomEndRadius: 16,
         });
         left.unmount();
 
         const right = render(<Drawer open anchor="right" />);
         expect(flatten(right.getByTestId('drawer-root').props.style)).toMatchObject({ justifyContent: 'flex-end' });
         expect(flatten(right.getByTestId('drawer').props.style)).toMatchObject({
-          borderTopLeftRadius: 16,
-          borderBottomLeftRadius: 16,
+          borderTopStartRadius: 16,
+          borderBottomStartRadius: 16,
         });
       });
 
@@ -282,12 +284,49 @@ describe('Drawer', () => {
     });
   });
 
+  describe('rtl', () => {
+    it('should mirror the swipe direction of the start anchored drawer', () => {
+      setRTL(true);
+      const onClose = jest.fn();
+      render(<Drawer open onClose={onClose} width={300} />);
+      settleAnimations();
+
+      swipe(-200);
+      expect(onClose).not.toHaveBeenCalled();
+
+      swipe(200);
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('should slide in from the mirrored side', () => {
+      setRTL(true);
+      const { getByTestId } = render(<Drawer open width={300} />);
+      const { transform } = flatten(getByTestId('drawer-wrapper').props.style);
+
+      expect(transform[0].translateX).toBe(300);
+    });
+
+    it('should slide in from the start edge in LTR', () => {
+      const { getByTestId } = render(<Drawer open width={300} />);
+      const { transform } = flatten(getByTestId('drawer-wrapper').props.style);
+
+      expect(transform[0].translateX).toBe(-300);
+    });
+  });
+
+  it('should be a modal dialog', () => {
+    const { getByTestId } = render(<Drawer open />);
+
+    expect(getByTestId('drawer').props.role).toBe('dialog');
+    expect(getByTestId('drawer-root').props.accessibilityViewIsModal).toBe(true);
+  });
+
   describe('design', () => {
     it('should render the Material drawer by default', () => {
       const { getByTestId } = render(<Drawer open />);
       expect(flatten(getByTestId('drawer').props.style)).toMatchObject({
         backgroundColor: '#FAFAFA',
-        borderTopRightRadius: 16,
+        borderTopEndRadius: 16,
         elevation: 1,
       });
     });
@@ -295,13 +334,13 @@ describe('Drawer', () => {
     it('should render the iOS sidebar with a hairline edge and the grouped background', () => {
       const left = render(<Drawer open design="ios" />);
       const leftStyle = flatten(left.getByTestId('drawer').props.style);
-      expect(leftStyle).toMatchObject({ backgroundColor: '#F2F2F7', borderRightWidth: StyleSheet.hairlineWidth });
-      expect(leftStyle.borderTopRightRadius).toBeUndefined();
+      expect(leftStyle).toMatchObject({ backgroundColor: '#F2F2F7', borderEndWidth: StyleSheet.hairlineWidth });
+      expect(leftStyle.borderTopEndRadius).toBeUndefined();
       expect(leftStyle.elevation).toBeUndefined();
       left.unmount();
 
       const right = render(<Drawer open design="ios" anchor="right" />);
-      expect(flatten(right.getByTestId('drawer').props.style)).toMatchObject({ borderLeftWidth: StyleSheet.hairlineWidth });
+      expect(flatten(right.getByTestId('drawer').props.style)).toMatchObject({ borderStartWidth: StyleSheet.hairlineWidth });
     });
 
     it('should use the ThemeProvider design and let the prop win', () => {

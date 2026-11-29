@@ -2,7 +2,31 @@ import { render as testRenderer, waitFor } from '@testing-library/react-native';
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Pagination, Text, ThemeProvider } from '../src';
-import { fireEvent, render } from './test-utils';
+import { act, fireEvent, render } from './test-utils';
+
+describe('Pagination accessibility', () => {
+  beforeEach(() => jest.useFakeTimers());
+
+  afterEach(() => {
+    act(() => jest.runOnlyPendingTimers());
+    jest.useRealTimers();
+  });
+
+  it('should expose each page as a button with its selected state', () => {
+    const { getByRole } = render(<Pagination count={3} />);
+
+    expect(getByRole('button', { name: 'Page 1' }).props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
+    expect(getByRole('button', { name: 'Page 2' }).props.accessibilityState).toEqual(
+      expect.objectContaining({ selected: false }),
+    );
+  });
+
+  it('should let consumer item props win', () => {
+    const { getAllByRole } = render(<Pagination count={2} paginationItemProps={{ accessibilityLabel: 'Go to page' }} />);
+
+    expect(getAllByRole('button', { name: 'Go to page' })).toHaveLength(2);
+  });
+});
 
 describe('Pagination Component', () => {
   const mockPaginationItemTestId = 'pagination-item-test-id';

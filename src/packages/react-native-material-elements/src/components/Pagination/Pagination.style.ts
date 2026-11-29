@@ -1,4 +1,4 @@
-import { StyleSheet, TextStyle, ViewStyle } from 'react-native';
+import { ColorValue, StyleSheet, TextStyle, ViewStyle } from 'react-native';
 import { IOSColors, IOS_DISABLED_OPACITY, iosFont, iosFontFamily, iosRadius } from '../../libraries';
 import { getVariant } from '../../utils';
 import { getIOSVariantColor } from '../Button/Button.styles';
@@ -46,7 +46,7 @@ export const paginationItemStyles = ({
     borderColor: variant === 'outlined' ? colors.gray[200] : 'transparent',
     borderRadius: shape === 'circular' ? 100 : 5,
     opacity: disabled ? 0.4 : 1,
-    backgroundColor: backgroundColorInterpolation as any,
+    backgroundColor: backgroundColorInterpolation as unknown as ColorValue,
   };
   return baseStyles;
 };
@@ -72,7 +72,7 @@ export const iosPaginationItemStyles = ({
   backgroundColor: isActive.interpolate({
     inputRange: [0, 1],
     outputRange: ['transparent', getIOSVariantColor(color, iosColors)],
-  }) as any,
+  }) as unknown as ColorValue,
 });
 
 export const iosPaginationItemLabelStyles = ({

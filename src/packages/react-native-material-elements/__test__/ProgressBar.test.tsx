@@ -50,3 +50,34 @@ describe('ProgressBar component', () => {
     });
   });
 });
+
+describe('ProgressBar accessibility', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.clearAllTimers();
+  });
+
+  it('should expose the progressbar role with the percentage as value', () => {
+    const { getByTestId } = render(<ProgressBar testID="progress" progress={0.256} />);
+
+    expect(getByTestId('progress').props).toMatchObject({
+      accessibilityRole: 'progressbar',
+      accessibilityValue: { min: 0, max: 100, now: 26 },
+    });
+  });
+
+  it('should not report a value while indeterminate', () => {
+    const { getByTestId } = render(<ProgressBar testID="progress" indeterminate />);
+
+    expect(getByTestId('progress').props.accessibilityValue).toEqual({ min: 0, max: 100 });
+  });
+
+  it('should let the consumer override the accessibility value', () => {
+    const { getByTestId } = render(<ProgressBar testID="progress" progress={0.5} accessibilityValue={{ text: 'Halfway' }} />);
+
+    expect(getByTestId('progress').props.accessibilityValue).toEqual({ text: 'Halfway' });
+  });
+});

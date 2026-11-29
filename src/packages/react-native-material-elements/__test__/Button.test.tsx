@@ -5,6 +5,30 @@ import { Button, gray, green, lightBlue, primary, red, secondary, ThemeProvider,
 import { Ripple } from '../src/components/Ripple';
 import { fireEvent, render } from './test-utils';
 
+describe('Button accessibility', () => {
+  it('should expose the button role, label and busy state', () => {
+    const { getByRole } = render(<Button label="Save" loading />);
+
+    const button = getByRole('button', { name: 'Save' });
+    expect(button.props.accessibilityState).toEqual(expect.objectContaining({ disabled: true, busy: true }));
+  });
+
+  it('should let consumer accessibility props win', () => {
+    const { getByRole } = render(<Button label="Save" accessibilityLabel="Save draft" accessibilityState={{ busy: false }} />);
+
+    const button = getByRole('button', { name: 'Save draft' });
+    expect(button.props.accessibilityState).toEqual(expect.objectContaining({ busy: false, disabled: false }));
+  });
+
+  it('should grow the touch target to 44x44 once laid out', () => {
+    const { getByRole } = render(<Button label="Save" />);
+
+    fireEvent(getByRole('button'), 'layout', { nativeEvent: { layout: { width: 100, height: 30, x: 0, y: 0 } } });
+
+    expect(getByRole('button').props.hitSlop).toEqual({ top: 7, bottom: 7, left: 0, right: 0 });
+  });
+});
+
 describe('Button', () => {
   const mockButtonTestId = 'mock-button-test-id';
   const mockButtonRef = React.createRef<View>();
@@ -466,7 +490,7 @@ describe('Button', () => {
     const text = getByText('Save');
 
     const flattenStyles = StyleSheet.flatten(text.props.style);
-    expect(flattenStyles).toEqual(expect.objectContaining({ paddingLeft: 5, paddingRight: 5 }));
+    expect(flattenStyles).toEqual(expect.objectContaining({ paddingStart: 5, paddingEnd: 5 }));
   });
 
   it('should apply left padding when start icon passed', () => {
@@ -475,7 +499,7 @@ describe('Button', () => {
     const text = getByText('Save');
 
     const flattenStyles = StyleSheet.flatten(text.props.style);
-    expect(flattenStyles).toEqual(expect.objectContaining({ paddingLeft: 5, paddingRight: 10 }));
+    expect(flattenStyles).toEqual(expect.objectContaining({ paddingStart: 5, paddingEnd: 10 }));
   });
 
   it('should apply right padding when end icon passed', () => {
@@ -484,7 +508,7 @@ describe('Button', () => {
     const text = getByText('Save');
 
     const flattenStyles = StyleSheet.flatten(text.props.style);
-    expect(flattenStyles).toEqual(expect.objectContaining({ paddingLeft: 10, paddingRight: 5 }));
+    expect(flattenStyles).toEqual(expect.objectContaining({ paddingStart: 10, paddingEnd: 5 }));
   });
 
   it('should render the gray loader indicator when theme mode is light', () => {});

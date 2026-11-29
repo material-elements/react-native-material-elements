@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { I18nManager, View } from 'react-native';
 import { Slider } from '../src';
 import { act, fireEvent, render, within } from './test-utils';
 
@@ -46,6 +46,44 @@ const layout = (el: any, width: number) =>
 
 const flat = (style: any) => (Array.isArray(style) ? Object.assign({}, ...style.flat(5).filter(Boolean)) : style) as any;
 
+const setRTL = (isRTL: boolean) => {
+  Object.defineProperty(I18nManager, 'isRTL', { configurable: true, get: () => isRTL });
+};
+
+describe('Slider accessibility and RTL', () => {
+  afterEach(() => setRTL(false));
+
+  it('should let consumer accessibility props win', () => {
+    const { getByTestId } = render(<Slider accessibilityValue={{ text: 'Loud' }} accessibilityState={{ busy: true }} />);
+
+    expect(getByTestId('slider').props.accessibilityValue).toEqual({ text: 'Loud' });
+    expect(getByTestId('slider').props.accessibilityState).toEqual(expect.objectContaining({ busy: true, disabled: false }));
+  });
+
+  it('should grow the touch area to 44 points once laid out', () => {
+    const { getByTestId } = render(<Slider />);
+
+    layout(getByTestId('slider'), 200);
+
+    expect(getByTestId('slider').props.hitSlop).toEqual({ top: 2, bottom: 2, left: 0, right: 0 });
+  });
+
+  it.each([
+    [false, 100],
+    [true, 0],
+  ])('should map touches from the reading direction (isRTL: %s)', (isRTL, expected) => {
+    setRTL(isRTL);
+    const onChange = jest.fn();
+    const { getByTestId } = render(<Slider defaultValue={50} onChange={onChange} />);
+    const root = getByTestId('slider');
+    layout(root, 200);
+
+    act(() => createTouch(190).grant(root));
+
+    expect(onChange).toHaveBeenCalledWith(expected);
+  });
+});
+
 describe('Slider Component', () => {
   const setup = (props: React.ComponentProps<typeof Slider> = {}) => {
     const utils = render(<Slider {...props} />);
@@ -80,7 +118,7 @@ describe('Slider Component', () => {
     it('should render the default value and position the thumb', () => {
       const { getByTestId } = setup({ defaultValue: 50 });
       expect(getByTestId('slider').props.accessibilityValue.now).toBe(50);
-      expect(flat(getByTestId('slider-thumb-0').props.style).left).toBe(90);
+      expect(flat(getByTestId('slider-thumb-0').props.style).start).toBe(90);
       expect(flat(getByTestId('slider-fill').props.style).width).toBe(100);
     });
 
@@ -127,7 +165,7 @@ describe('Slider Component', () => {
       createTouch(150).grant(root);
       expect(onChange).not.toHaveBeenCalled();
       expect(getByTestId('slider').props.accessibilityValue.now).toBe(5);
-      expect(flat(getByTestId('slider-thumb-0').props.style).left).toBe(0);
+      expect(flat(getByTestId('slider-thumb-0').props.style).start).toBe(0);
     });
 
     it('should format the value', () => {
@@ -254,7 +292,7 @@ describe('Slider Component', () => {
       expect(getByTestId('slider-thumb-0')).toBeTruthy();
       expect(getByTestId('slider-thumb-1')).toBeTruthy();
       const fill = flat(getByTestId('slider-fill').props.style);
-      expect(fill.left).toBe(46);
+      expect(fill.start).toBe(46);
       expect(fill.width).toBe(108);
       expect(getByTestId('slider').props.accessible).toBe(false);
       expect(getByTestId('slider-thumb-1').props.accessibilityValue).toEqual({ min: 0, max: 100, now: 80, text: '80' });

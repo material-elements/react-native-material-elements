@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LayoutChangeEvent, Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { I18nManager, LayoutChangeEvent, Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useContextSelector } from 'use-context-selector';
+import { useReducedMotion } from '../../hooks';
 import { ThemeContext, useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { generateElementStyles } from '../../utils';
 import { Text } from '../Typography';
@@ -52,6 +53,8 @@ export const AnchoredOverlay = React.forwardRef<View, AnchoredOverlayProps>(
     const isDark = !!useContextSelector(ThemeContext, values => values?.isDark);
     const isIOS = useDesign(design) === 'ios';
     const window = useWindowDimensions();
+    const reduceMotion = useReducedMotion();
+    const isRTL = I18nManager.isRTL;
 
     const triggerRef = useRef<View>(null);
     const timerRef = useRef<ReturnType<typeof setTimeout>>();
@@ -75,7 +78,14 @@ export const AnchoredOverlay = React.forwardRef<View, AnchoredOverlayProps>(
       [ref],
     );
 
-    useEffect(() => () => clearTimeout(timerRef.current), []);
+    useEffect(
+      () => () => {
+        if (timerRef.current !== undefined) {
+          clearTimeout(timerRef.current);
+        }
+      },
+      [],
+    );
 
     useEffect(() => {
       if (!isOpen) {
@@ -89,7 +99,9 @@ export const AnchoredOverlay = React.forwardRef<View, AnchoredOverlayProps>(
 
     const requestOpen = useCallback(
       (next: boolean) => {
-        clearTimeout(timerRef.current);
+        if (timerRef.current !== undefined) {
+          clearTimeout(timerRef.current);
+        }
         const apply = () => {
           if (!isControlled) {
             setInnerOpen(next);
@@ -156,7 +168,7 @@ export const AnchoredOverlay = React.forwardRef<View, AnchoredOverlayProps>(
         <Modal
           transparent
           statusBarTranslucent
-          animationType="fade"
+          animationType={reduceMotion ? 'none' : 'fade'}
           visible={!!isOpen && !!anchor}
           onRequestClose={() => requestOpen(false)}>
           <Pressable
@@ -171,6 +183,8 @@ export const AnchoredOverlay = React.forwardRef<View, AnchoredOverlayProps>(
             onLayout={onLayout}
             pointerEvents={isTooltip ? 'none' : 'auto'}
             accessibilityRole={isTooltip ? ('tooltip' as 'text') : undefined}
+            accessibilityLiveRegion={isTooltip ? 'polite' : undefined}
+            onAccessibilityEscape={isTooltip ? undefined : () => requestOpen(false)}
             style={[
               styles.bubble,
               bubble,
@@ -178,7 +192,14 @@ export const AnchoredOverlay = React.forwardRef<View, AnchoredOverlayProps>(
               isTooltip && { maxWidth: Math.min(280, window.width - SCREEN_PADDING * 2) },
               sx && generateElementStyles(sx),
               style,
-              position ? { left: position.left, top: position.top, width: size?.width } : styles.hiddenBubble,
+              position
+                ? {
+                    // Window coordinates are physical, `left` is flipped in RTL while `end` is measured from the physical left edge
+                    [isRTL ? 'end' : 'left']: position.left,
+                    top: position.top,
+                    width: size?.width,
+                  }
+                : styles.hiddenBubble,
             ]}>
             {isTooltip ? (
               renderText(tooltipText)
@@ -191,7 +212,7 @@ export const AnchoredOverlay = React.forwardRef<View, AnchoredOverlayProps>(
             {hasArrow && position ? (
               <View
                 testID={`${contentTestID}-arrow`}
-                style={[styles.arrow, getArrowStyle(position.placement, position.arrowOffset, backgroundColor)]}
+                style={[styles.arrow, getArrowStyle(position.placement, position.arrowOffset, backgroundColor, isRTL)]}
               />
             ) : null}
           </View>

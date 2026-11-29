@@ -11,6 +11,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { useReducedMotion } from '../../hooks';
 import { useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { generateElementStyles } from '../../utils';
 import { Text } from '../Typography';
@@ -28,6 +29,8 @@ import { BottomSheetProps } from './BottomSheet.types';
 import { clampIndex, getNearestIndex, resolveSnapHeights } from './utils';
 
 const VELOCITY_PROJECTION_MS = 200;
+const HANDLE_ACTIONS = [{ name: 'increment' }, { name: 'decrement' }];
+const HANDLE_HIT_SLOP = { top: 20, bottom: 20, left: 6, right: 6 };
 const DRAG_THRESHOLD = 4;
 
 interface MotionArgs
@@ -47,6 +50,7 @@ const useBottomSheetMotion = ({
   onClose,
   onSnapChange,
 }: MotionArgs) => {
+  const reduceMotion = useReducedMotion();
   const [mounted, setMounted] = useState(visible);
   const [translateY] = useState(() => new Animated.Value(sheetHeight));
   const indexRef = useRef(clampIndex(initialIndex, positions.length));
@@ -59,12 +63,12 @@ const useBottomSheetMotion = ({
     (toValue: number, callback?: Animated.EndCallback) => {
       Animated.timing(translateY, {
         toValue,
-        duration: 250,
+        duration: reduceMotion ? 0 : 250,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }).start(callback);
     },
-    [translateY],
+    [translateY, reduceMotion],
   );
 
   const snapToIndex = useCallback(
@@ -200,7 +204,8 @@ export const BottomSheet = forwardRef<View, BottomSheetProps>(
         accessibilityRole="adjustable"
         accessibilityLabel="Drag handle"
         accessibilityHint="Swipe up or down to resize the sheet"
-        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+        hitSlop={HANDLE_HIT_SLOP}
+        accessibilityActions={HANDLE_ACTIONS}
         onAccessibilityAction={onAccessibilityAction}
         style={[
           isIOS ? styles.iosHandle : styles.materialHandle,
@@ -246,6 +251,7 @@ export const BottomSheet = forwardRef<View, BottomSheetProps>(
             <View
               ref={ref}
               testID={testID}
+              role="dialog"
               style={[
                 styles.sheet,
                 isIOS ? iosSheetStyle(iosColors) : [styles.materialSheet, materialSheetStyle(colors)],

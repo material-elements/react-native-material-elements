@@ -1,4 +1,5 @@
 export * from './DatePicker';
+export * from './DatePickerModal';
 export * from './TimePicker';
 export * from './DateTimePicker.types';
 export {

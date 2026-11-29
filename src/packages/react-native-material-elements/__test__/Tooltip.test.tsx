@@ -1,9 +1,10 @@
 import React, { createRef } from 'react';
-import { StyleSheet, Text as RnText, View } from 'react-native';
+import { I18nManager, StyleSheet, Text as RnText, View } from 'react-native';
 import { Popover, Tooltip } from '../src';
 import { getAvailableSpace, resolvePlacement } from '../src/components/Tooltip/utils';
 import { act, fireEvent, render } from './test-utils';
 
+const setRTL = (isRTL: boolean) => Object.defineProperty(I18nManager, 'isRTL', { get: () => isRTL, configurable: true });
 const anchorRect = { x: 100, y: 300, width: 80, height: 40 };
 
 const mockMeasure = (rect = anchorRect) => {
@@ -524,5 +525,42 @@ describe('Popover', () => {
   it('renders in dark mode with the iOS design', () => {
     const { getByTestId } = renderPopover({ defaultOpen: true, design: 'ios' }, { mode: 'dark' });
     expect(style(getByTestId('popover-content-test-id')).backgroundColor).toBe('#1C1C1E');
+  });
+});
+
+describe('Tooltip RTL', () => {
+  afterEach(() => {
+    setRTL(false);
+    jest.restoreAllMocks();
+  });
+
+  it('should anchor the bubble and the arrow from the physical left edge in RTL', () => {
+    setRTL(true);
+    mockMeasure();
+    const { getByTestId } = render(
+      <Tooltip title="Tip" defaultOpen arrow>
+        <RnText>Target</RnText>
+      </Tooltip>,
+    );
+    layoutBubble(getByTestId, 'tooltip-content-test-id', 120, 30);
+
+    const bubble = style(getByTestId('tooltip-content-test-id'));
+    expect(bubble).toMatchObject({ end: 80, width: 120 });
+    expect(bubble).not.toHaveProperty('left');
+    expect(style(getByTestId('tooltip-content-test-id-arrow'))).toMatchObject({ bottom: -5, end: 60 - 5 });
+  });
+
+  it('should expose the tooltip role and a polite live region', () => {
+    mockMeasure();
+    const { getByTestId } = render(
+      <Tooltip title="Tip" defaultOpen>
+        <RnText>Target</RnText>
+      </Tooltip>,
+    );
+
+    expect(getByTestId('tooltip-content-test-id').props).toMatchObject({
+      accessibilityRole: 'tooltip',
+      accessibilityLiveRegion: 'polite',
+    });
   });
 });

@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, useColorScheme, View } from 'react-native';
 import { useThemedProps } from '../../hooks';
+import { useAnnounceForAccessibility } from '../../hooks/useAnnounceForAccessibility';
 import { useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { Box } from '../Box';
 import { Button } from '../Button';
@@ -39,6 +40,8 @@ export const Alert = React.forwardRef<View, AlertProps>(
       endIcon,
     });
 
+    useAnnounceForAccessibility([title, subTitle].filter(Boolean).join('. '));
+
     const alertContainerStyles = useMemo(() => {
       return getAlertContainerStyles({ colors: themeColors, variant, variation, colorScheme });
     }, [themeColors, variant, variation, colorScheme]);
@@ -60,7 +63,7 @@ export const Alert = React.forwardRef<View, AlertProps>(
           : action;
 
       return (
-        <Box ref={ref} style={[iosStyles.container, style]} {...props}>
+        <Box ref={ref} style={[iosStyles.container, style]} accessibilityRole="alert" accessibilityLiveRegion="polite" {...props}>
           <View style={iosStyles.content}>
             {startIcon ? <View style={[styles.iosIconContainer, startIconContainerStyles]}>{startThemedIcon}</View> : null}
             {title ? (
@@ -81,7 +84,12 @@ export const Alert = React.forwardRef<View, AlertProps>(
     }
 
     return (
-      <Box ref={ref} style={[styles.alertContainer, alertContainerStyles, style]} {...props}>
+      <Box
+        ref={ref}
+        style={[styles.alertContainer, alertContainerStyles, style]}
+        accessibilityRole="alert"
+        accessibilityLiveRegion="polite"
+        {...props}>
         {startIcon ? <View style={[styles.startIconContainer, startIconContainerStyles]}>{startThemedIcon}</View> : null}
         <View style={styles.contentContainer}>
           {title ? (
@@ -106,8 +114,8 @@ const styles = StyleSheet.create({
   alertContainer: {
     paddingTop: 4,
     paddingBottom: 4,
-    paddingLeft: 10,
-    paddingRight: 10,
+    paddingStart: 10,
+    paddingEnd: 10,
     minHeight: 30,
     display: 'flex',
     flexDirection: 'row',
@@ -115,11 +123,11 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   startIconContainer: {
-    paddingRight: 10,
+    paddingEnd: 10,
   },
   endIconContainer: {
-    paddingLeft: 10,
-    paddingRight: 10,
+    paddingStart: 10,
+    paddingEnd: 10,
   },
   contentContainer: {
     flex: 1,
@@ -128,7 +136,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   actionContainer: {
-    paddingLeft: 5,
+    paddingStart: 5,
   },
   iosIconContainer: {
     paddingVertical: 4,

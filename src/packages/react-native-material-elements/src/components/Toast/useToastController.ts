@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, DeviceEventEmitter, PanResponder } from 'react-native';
+import { useReducedMotion } from '../../hooks';
 import { HIDE_TOAST_MESSAGE, SHOW_TOAST_MESSAGE } from './constants';
 import { ToastOptions, ToastPosition } from './Toast.types';
 
@@ -22,12 +23,17 @@ export const useToastController = ({ defaultPosition, defaultDuration, defaultSw
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const durationRef = useRef(defaultDuration);
   durationRef.current = defaultDuration;
+  const reduceMotion = useReducedMotion();
+  const reduceMotionRef = useRef(reduceMotion);
+  reduceMotionRef.current = reduceMotion;
 
   const position = options?.position ?? defaultPosition;
   const swipeEnabled = options?.swipeToDismiss ?? defaultSwipe;
 
   const clearTimer = useCallback(() => {
-    clearTimeout(timer.current);
+    if (timer.current !== undefined) {
+      clearTimeout(timer.current);
+    }
     timer.current = undefined;
   }, []);
 
@@ -38,11 +44,13 @@ export const useToastController = ({ defaultPosition, defaultDuration, defaultSw
       return;
     }
     current.current = null;
-    Animated.timing(progress, { toValue: 0, duration: 200, useNativeDriver: true }).start(({ finished }) => {
-      if (finished) {
-        setOptions(previous => (previous === active ? null : previous));
-      }
-    });
+    Animated.timing(progress, { toValue: 0, duration: reduceMotionRef.current ? 0 : 200, useNativeDriver: true }).start(
+      ({ finished }) => {
+        if (finished) {
+          setOptions(previous => (previous === active ? null : previous));
+        }
+      },
+    );
     active.onHide?.();
   }, [clearTimer, progress]);
 
@@ -70,7 +78,7 @@ export const useToastController = ({ defaultPosition, defaultDuration, defaultSw
     if (options && options === current.current) {
       dragY.setValue(0);
       progress.setValue(0);
-      Animated.timing(progress, { toValue: 1, duration: 250, useNativeDriver: true }).start();
+      Animated.timing(progress, { toValue: 1, duration: reduceMotionRef.current ? 0 : 250, useNativeDriver: true }).start();
     }
   }, [options, progress, dragY]);
 

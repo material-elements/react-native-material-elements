@@ -15,6 +15,8 @@ import {
   ViewProps,
   ViewStyle,
 } from 'react-native';
+import { useReducedMotion } from '../../hooks';
+import { useAnnounceForAccessibility } from '../../hooks/useAnnounceForAccessibility';
 import { Design, useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { Theme } from '../../libraries/themes/theme';
 import { maxLength as maxLengthUtile, screenHeight, VariantTypes } from '../../utils';
@@ -156,9 +158,12 @@ export const Snackbar: React.FC<SnackbarProps> = ({
   const design = useDesign(designProp);
   const iosColors = useIOSColors();
   const isIOS = design === 'ios';
+  const reduceMotion = useReducedMotion();
 
   const [snackbarConfig, setSnackbarConfig] = useState<SnackbarProperties | null>(null);
   const [snackbarRootRectangle, setSnackbarRootRectangle] = useState<LayoutRectangle | null>(null);
+
+  useAnnounceForAccessibility(snackbarConfig?.message, visible);
 
   useEffect(() => {
     positionRef.current = position;
@@ -200,12 +205,12 @@ export const Snackbar: React.FC<SnackbarProps> = ({
     Animated.parallel([
       Animated.timing(opacityValue, {
         toValue: 0,
+        ...(reduceMotion && { duration: 0 }),
         useNativeDriver: true,
       }),
-      Animated.spring(translateY, {
-        toValue: translateYToValue,
-        useNativeDriver: true,
-      }),
+      reduceMotion
+        ? Animated.timing(translateY, { toValue: translateYToValue, duration: 0, useNativeDriver: true })
+        : Animated.spring(translateY, { toValue: translateYToValue, useNativeDriver: true }),
     ]).start(({ finished }) => {
       if (finished) {
         setSnackbarConfig(null);
@@ -213,7 +218,7 @@ export const Snackbar: React.FC<SnackbarProps> = ({
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [snackbarConfig, opacityValue, positionRef, snackbarRootRectangle, translateY, screenHeight, autoHideRef]);
+  }, [snackbarConfig, opacityValue, positionRef, snackbarRootRectangle, translateY, screenHeight, autoHideRef, reduceMotion]);
 
   const startAnimation = useCallback(() => {
     const snackbarHeight = snackbarRootRectangle?.height ? snackbarRootRectangle.height + SNACK_BAR_SCREEN_GAP : 100;
@@ -222,12 +227,12 @@ export const Snackbar: React.FC<SnackbarProps> = ({
     Animated.parallel([
       Animated.timing(opacityValue, {
         toValue: 1,
+        ...(reduceMotion && { duration: 0 }),
         useNativeDriver: true,
       }),
-      Animated.spring(translateY, {
-        toValue: translateYToValue,
-        useNativeDriver: true,
-      }),
+      reduceMotion
+        ? Animated.timing(translateY, { toValue: translateYToValue, duration: 0, useNativeDriver: true })
+        : Animated.spring(translateY, { toValue: translateYToValue, useNativeDriver: true }),
     ]).start(({ finished }) => {
       if (finished && autoHideRef.current) {
         setTimeout(() => {
@@ -236,7 +241,17 @@ export const Snackbar: React.FC<SnackbarProps> = ({
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [snackbarConfig, opacityValue, positionRef, snackbarRootRectangle, translateY, screenHeight, autoHideRef, extraSpace]);
+  }, [
+    snackbarConfig,
+    opacityValue,
+    positionRef,
+    snackbarRootRectangle,
+    translateY,
+    screenHeight,
+    autoHideRef,
+    extraSpace,
+    reduceMotion,
+  ]);
 
   useEffect(() => {
     DeviceEventEmitter.addListener(SHOW_SNACK_BAR_MESSAGE, (config: SnackbarProperties) => {
@@ -315,6 +330,9 @@ export const Snackbar: React.FC<SnackbarProps> = ({
       pointerEvents="box-none"
       {...props}>
       <View
+        accessible={!snackbarConfig?.showActionButton}
+        accessibilityRole="alert"
+        accessibilityLiveRegion="assertive"
         style={StyleSheet.flatten([
           styles.snackbar,
           isIOS
@@ -328,7 +346,7 @@ export const Snackbar: React.FC<SnackbarProps> = ({
             style={StyleSheet.flatten([
               styles.snackbarLabelContainer,
               snackbarLabelContainerStyles,
-              { paddingLeft: disableLabelContainerPadding ? 0 : 10 },
+              { paddingStart: disableLabelContainerPadding ? 0 : 10 },
             ])}>
             {Boolean(snackbarConfig?.message) && (
               <Text

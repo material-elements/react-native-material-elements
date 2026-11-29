@@ -73,14 +73,14 @@ describe('Fab Component', () => {
       expect(getByText('Compose')).toBeTruthy();
       expect(getByTestId('fab').props.accessibilityLabel).toBe('Compose');
       expect(flat(getByTestId('fab'))).toEqual(expect.objectContaining({ height: 56, minWidth: 56 }));
-      expect(flat(getByText('Compose')).marginLeft).toBe(8);
+      expect(flat(getByText('Compose')).marginStart).toBe(8);
       expect(flat(getByTestId('fab')).paddingHorizontal).toBe(16);
     });
 
     it('should render a label without an icon and apply labelStyle', () => {
       const { getByText } = render(<Fab label="Create" labelStyle={{ letterSpacing: 2 }} />);
 
-      expect(flat(getByText('Create')).marginLeft).toBeUndefined();
+      expect(flat(getByText('Create')).marginStart).toBeUndefined();
       expect(flat(getByText('Create')).letterSpacing).toBe(2);
     });
   });
@@ -125,19 +125,19 @@ describe('Fab Component', () => {
     it('should float at the bottom right by default', () => {
       const { getByTestId } = render(<Fab icon={icon} />);
 
-      expect(flat(getByTestId('fab-container'))).toEqual(
-        expect.objectContaining({ position: 'absolute', bottom: 16, right: 16 }),
-      );
+      expect(flat(getByTestId('fab-container'))).toEqual(expect.objectContaining({ position: 'absolute', bottom: 16, end: 16 }));
       expect(getByTestId('fab-container').props.pointerEvents).toBe('box-none');
     });
 
     it('should support bottomLeft, bottomCenter and a custom offset', () => {
       const { getByTestId, rerender } = render(<Fab icon={icon} position="bottomLeft" offset={24} />);
-      expect(flat(getByTestId('fab-container'))).toEqual(expect.objectContaining({ position: 'absolute', bottom: 24, left: 24 }));
+      expect(flat(getByTestId('fab-container'))).toEqual(
+        expect.objectContaining({ position: 'absolute', bottom: 24, start: 24 }),
+      );
 
       rerender(<Fab icon={icon} position="bottomCenter" />);
       expect(flat(getByTestId('fab-container'))).toEqual(
-        expect.objectContaining({ position: 'absolute', bottom: 16, left: 0, right: 0, alignItems: 'center' }),
+        expect.objectContaining({ position: 'absolute', bottom: 16, start: 0, end: 0, alignItems: 'center' }),
       );
     });
 

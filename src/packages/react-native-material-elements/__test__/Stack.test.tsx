@@ -84,9 +84,9 @@ describe('getStackInnerContainerStyles', () => {
     expect(result).toEqual({});
   });
 
-  it('should apply marginLeft style for second element in the row', () => {
+  it('should apply marginStart style for second element in the row', () => {
     const result = getStackInnerContainerStyles({ spacing: 10, count: 2, index: 1, direction: 'row' });
-    expect(result).toStrictEqual(expect.objectContaining({ marginLeft: 10 }));
+    expect(result).toStrictEqual(expect.objectContaining({ marginStart: 10 }));
   });
 
   it('should apply marginTop styles for second element when direction (column)', () => {

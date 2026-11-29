@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { I18nManager, StyleSheet, Text, View } from 'react-native';
 import { gray, lightBlue, red, TextField, ThemeProvider } from '../src';
 import { fireEvent, render } from './test-utils';
 import { render as testRenderer, waitFor } from '@testing-library/react-native';
@@ -257,8 +257,8 @@ describe('TextField Component', () => {
     expect(input.props.style).toEqual(
       expect.objectContaining({
         borderColor: red[500],
-        borderBottomRightRadius: 0,
-        borderBottomLeftRadius: 0,
+        borderBottomEndRadius: 0,
+        borderBottomStartRadius: 0,
         borderBottomWidth: 1,
       }),
     );
@@ -672,5 +672,46 @@ describe('TextField ios design', () => {
     );
     expect(StyleSheet.flatten(getByTestId('themed').props.style)).toEqual(expect.objectContaining({ borderRadius: 10 }));
     expect(StyleSheet.flatten(getByTestId('material').props.style)).toEqual(expect.objectContaining({ borderRadius: 5 }));
+  });
+});
+
+describe('TextField accessibility and RTL', () => {
+  // isRTL is a plain value in the RN mock, expose it as a getter so it can be spied on
+  beforeAll(() => {
+    Object.defineProperty(I18nManager, 'isRTL', { get: () => false, configurable: true });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('should label the input with the placeholder and expose the disabled, busy and error states', () => {
+    const { getByPlaceholderText, getByLabelText } = render(
+      <TextField placeholder="Email" editable={false} loading error hideLabel />,
+    );
+
+    const input = getByPlaceholderText('Email');
+    expect(getByLabelText('Email')).toBe(input);
+    expect(input.props.accessibilityState).toMatchObject({ disabled: true, busy: true });
+    expect(input.props.accessibilityHint).toBe('Invalid input');
+  });
+
+  it('should let the consumer override the accessibility props', () => {
+    const { getByLabelText } = render(
+      <TextField placeholder="Email" accessibilityLabel="Work email" accessibilityHint="Enter it" />,
+    );
+
+    expect(getByLabelText('Work email').props.accessibilityHint).toBe('Enter it');
+  });
+
+  it('should anchor the floating label to the start edge', () => {
+    const { getByText } = render(<TextField placeholder="Email" />);
+    let label = getByText('Email').parent;
+    while (label && !('start' in (StyleSheet.flatten(label.props.style) ?? {}))) {
+      label = label.parent;
+    }
+
+    expect(StyleSheet.flatten(label?.props.style)).toMatchObject({ start: 8 });
+    expect(StyleSheet.flatten(label?.props.style)).not.toHaveProperty('left');
   });
 });

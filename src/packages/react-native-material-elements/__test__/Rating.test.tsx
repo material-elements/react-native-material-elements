@@ -1,11 +1,45 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { I18nManager, Text, View } from 'react-native';
 import { Rating } from '../src';
 import { act, fireEvent, render, within } from './test-utils';
 
 const flat = (style: any) => (Array.isArray(style) ? Object.assign({}, ...style.flat(5).filter(Boolean)) : style) as any;
 const pressStar = (el: any, locationX?: number) => fireEvent.press(el, { nativeEvent: { locationX } });
 const fillWidth = (getByTestId: any, n: number, size = 32) => flat(getByTestId(`rating-star-${n}-fill`).props.style).width / size;
+
+const setRTL = (isRTL: boolean) => {
+  Object.defineProperty(I18nManager, 'isRTL', { configurable: true, get: () => isRTL });
+};
+
+describe('Rating accessibility and RTL', () => {
+  afterEach(() => setRTL(false));
+
+  it('should let consumer accessibility props win', () => {
+    const { getByTestId } = render(<Rating accessibilityRole="progressbar" accessibilityState={{ busy: true }} />);
+
+    expect(getByTestId('rating').props.accessibilityRole).toBe('progressbar');
+    expect(getByTestId('rating').props.accessibilityState).toEqual(expect.objectContaining({ busy: true, disabled: false }));
+  });
+
+  it('should grow the stars to a 44 point touch target vertically', () => {
+    const { getByTestId } = render(<Rating />);
+
+    expect(getByTestId('rating-star-1').props.hitSlop).toEqual(expect.objectContaining({ top: 6, bottom: 6 }));
+  });
+
+  it.each([
+    [false, 1],
+    [true, 0.5],
+  ])('should resolve half stars from the reading direction (isRTL: %s)', (isRTL, expected) => {
+    setRTL(isRTL);
+    const onChange = jest.fn();
+    const { getByTestId } = render(<Rating precision={0.5} onChange={onChange} />);
+
+    pressStar(getByTestId('rating-star-1'), 24);
+
+    expect(onChange).toHaveBeenCalledWith(expected);
+  });
+});
 
 describe('Rating Component', () => {
   beforeEach(() => {

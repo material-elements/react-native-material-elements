@@ -1,8 +1,49 @@
-import { Animated, StyleSheet } from 'react-native';
+import { Animated, I18nManager, StyleSheet } from 'react-native';
 import { SegmentedControl } from '../src';
 import { SegmentedControlContainer } from '../src/components/SegmentedControl/SegmentedControlContainer';
 import { SegmentedControlItem } from '../src/components/SegmentedControl/SegmentedControlItem';
-import { fireEvent, render } from './test-utils';
+import { act, fireEvent, render } from './test-utils';
+
+const setRTL = (isRTL: boolean) => {
+  Object.defineProperty(I18nManager, 'isRTL', { configurable: true, get: () => isRTL });
+};
+
+describe('SegmentedControl accessibility', () => {
+  beforeEach(() => jest.useFakeTimers());
+
+  afterEach(() => {
+    act(() => jest.runOnlyPendingTimers());
+    jest.useRealTimers();
+  });
+
+  afterEach(() => {
+    setRTL(false);
+    jest.restoreAllMocks();
+  });
+
+  it('should expose the tablist and tab roles with the selected state', () => {
+    const { getByRole, getAllByRole, UNSAFE_getByProps } = render(<SegmentedControl data={['One', 'Two']} selectedIndex={1} />);
+
+    expect(UNSAFE_getByProps({ accessibilityRole: 'tablist' })).toBeTruthy();
+    const [first, second] = getAllByRole('tab');
+    expect(first.props.accessibilityState).toEqual(expect.objectContaining({ selected: false }));
+    expect(second.props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
+    expect(getByRole('tab', { name: 'Two' })).toBeTruthy();
+  });
+
+  it.each([
+    [false, 100],
+    [true, -100],
+  ])('should move the thumb in the reading direction (isRTL: %s)', (isRTL, toValue) => {
+    setRTL(isRTL);
+    const spring = jest.spyOn(Animated, 'spring');
+    const { getByTestId } = render(<SegmentedControl data={['One', 'Two']} selectedIndex={1} />);
+
+    fireEvent(getByTestId('segmented-item-0'), 'layout', { nativeEvent: { layout: { width: 100, height: 30, x: 0, y: 0 } } });
+
+    expect(spring).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ toValue, useNativeDriver: true }));
+  });
+});
 
 describe('SegmentedControl component', () => {
   const mockSegmentedControllerTestId = 'mock-segmented-item-test-id';

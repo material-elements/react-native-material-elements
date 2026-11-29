@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { GestureResponderEvent, Linking, Text as RnText } from 'react-native';
 import { getIOSVariantColor } from '../Button/Button.styles';
 import { IOS_PRESSED_OPACITY, useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
@@ -38,17 +38,36 @@ export const Link = React.forwardRef<RnText, LinkProps>(
 
     const linkColor = color ?? (isIOS ? getIOSVariantColor(variant, iosColors) : getVariant({ variant, colors }));
 
-    const handlePress = async (event: GestureResponderEvent) => {
-      if (onPress) {
-        onPress(event);
-        return;
-      }
-      try {
-        await Linking.openURL(href as string);
-      } catch (error) {
-        onOpenError?.(error);
-      }
-    };
+    const handlePress = useCallback(
+      async (event: GestureResponderEvent) => {
+        if (onPress) {
+          onPress(event);
+          return;
+        }
+        try {
+          await Linking.openURL(href as string);
+        } catch (error) {
+          onOpenError?.(error);
+        }
+      },
+      [onPress, href, onOpenError],
+    );
+
+    const handlePressIn = useCallback(
+      (event: GestureResponderEvent) => {
+        setPressed(true);
+        onPressIn?.(event);
+      },
+      [onPressIn],
+    );
+
+    const handlePressOut = useCallback(
+      (event: GestureResponderEvent) => {
+        setPressed(false);
+        onPressOut?.(event);
+      },
+      [onPressOut],
+    );
 
     return (
       <Text
@@ -61,14 +80,8 @@ export const Link = React.forwardRef<RnText, LinkProps>(
         accessibilityState={{ disabled }}
         suppressHighlighting
         onPress={pressable ? handlePress : undefined}
-        onPressIn={event => {
-          setPressed(true);
-          onPressIn?.(event);
-        }}
-        onPressOut={event => {
-          setPressed(false);
-          onPressOut?.(event);
-        }}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
         style={[
           (underline ?? !isIOS) && [styles.underline, { textDecorationColor: linkColor }],
           pressable && pressed && { opacity: isIOS ? IOS_PRESSED_OPACITY : MATERIAL_PRESSED_OPACITY },

@@ -32,6 +32,8 @@ export const Chip = React.forwardRef<View, ChipProps>(
       syncBorderAndLabelColor = false,
       labelStyles: chipLabelStyles,
       design,
+      accessibilityLabel,
+      accessibilityState,
       ...props
     },
     ref,
@@ -140,6 +142,11 @@ export const Chip = React.forwardRef<View, ChipProps>(
       iosColors,
     ]);
 
+    const chipAccessibilityProps = {
+      accessibilityLabel: accessibilityLabel ?? label,
+      accessibilityState: { selected: isActive, disabled: !!disabled, ...accessibilityState },
+    };
+
     const getChipBorderRadius = () => {
       if (isIOS) {
         return chipSquareHandler() ? iosRadius.sm : iosRadius.pill;
@@ -168,6 +175,7 @@ export const Chip = React.forwardRef<View, ChipProps>(
           componentWrapperProps={{
             pointerEvents: 'auto',
           }}
+          {...chipAccessibilityProps}
           {...props}>
           <Box style={StyleSheet.flatten([styles.chipWrapper, generateChipWrapperContainerStyles()])}>
             {startThemedIcon && (
@@ -194,6 +202,7 @@ export const Chip = React.forwardRef<View, ChipProps>(
         scaleAnimationValue={0.98}
         style={getChipBaseButtonStyles()}
         ref={ref}
+        {...chipAccessibilityProps}
         {...props}>
         <Box style={StyleSheet.flatten([styles.chipWrapper, generateChipWrapperContainerStyles()])}>
           {children ?? renderLabel()}

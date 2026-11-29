@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { I18nManager, View } from 'react-native';
 import { styles } from './SearchBar.styles';
 
 type IconProps = {
@@ -8,7 +8,11 @@ type IconProps = {
 };
 
 export const SearchIcon = ({ color, testID }: IconProps) => (
-  <View testID={testID} style={styles.searchIcon} importantForAccessibility="no" accessibilityElementsHidden>
+  <View
+    testID={testID}
+    style={[styles.searchIcon, I18nManager.isRTL && styles.searchIconRTL]}
+    importantForAccessibility="no"
+    accessibilityElementsHidden>
     <View style={[styles.searchIconCircle, { borderColor: color }]} />
     <View style={[styles.searchIconHandle, { backgroundColor: color }]} />
   </View>

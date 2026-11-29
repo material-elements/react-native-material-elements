@@ -148,8 +148,8 @@ export const StepProgress = React.forwardRef<View, StepProgressProps>(
           : {
               top: markerSize / 2 - thickness / 2,
               height: thickness,
-              marginLeft: markerSize / 2 + CONNECTOR_GAP,
-              marginRight: markerSize / 2 + CONNECTOR_GAP,
+              marginStart: markerSize / 2 + CONNECTOR_GAP,
+              marginEnd: markerSize / 2 + CONNECTOR_GAP,
             }),
       };
       const connector = !isLast && (

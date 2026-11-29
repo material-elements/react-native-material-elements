@@ -1,5 +1,5 @@
 import React from 'react';
-import { DeviceEventEmitter, PanResponder, StyleSheet, Text as RNText } from 'react-native';
+import { AccessibilityInfo, DeviceEventEmitter, PanResponder, StyleSheet, Text as RNText } from 'react-native';
 import { HIDE_TOAST_MESSAGE, SHOW_TOAST_MESSAGE, Toast, toast, ToastOptions } from '../src';
 import { act, render } from './test-utils';
 
@@ -371,5 +371,44 @@ describe('Toast', () => {
       expect(flatten(element.props.style)).toMatchObject({ marginTop: 3, padding: 4 });
       expect(element.props.accessibilityLabel).toBe('Notice');
     });
+  });
+});
+
+describe('Toast accessibility', () => {
+  let handlers: Record<string, Array<(...args: any[]) => void>>;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    handlers = {};
+    // `DeviceEventEmitter.emit` is mocked by the jest setup, route it to the registered listeners
+    jest.spyOn(DeviceEventEmitter, 'addListener').mockImplementation(((event: string, listener: (...args: any[]) => void) => {
+      handlers[event] = [...(handlers[event] ?? []), listener];
+      return { remove: () => (handlers[event] = handlers[event].filter(item => item !== listener)) };
+    }) as any);
+    (DeviceEventEmitter.emit as jest.Mock).mockImplementation((event: string, ...args: any[]) =>
+      (handlers[event] ?? []).forEach(listener => listener(...args)),
+    );
+    (AccessibilityInfo.announceForAccessibility as jest.Mock).mockClear();
+  });
+
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  it('should be an alert with a polite live region and announce the toast', () => {
+    const { getByTestId } = render(<Toast />);
+
+    act(() => toast.show({ title: 'Saved', message: 'Profile updated' }));
+
+    expect(getByTestId('toast').props).toMatchObject({ accessibilityRole: 'alert', accessibilityLiveRegion: 'polite' });
+    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith('Saved. Profile updated');
+  });
+
+  it('should not announce anything while no toast is shown', () => {
+    render(<Toast />);
+
+    expect(AccessibilityInfo.announceForAccessibility).not.toHaveBeenCalled();
   });
 });

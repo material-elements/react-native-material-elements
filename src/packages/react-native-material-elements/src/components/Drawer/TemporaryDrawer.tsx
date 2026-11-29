@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import {
   Animated,
+  I18nManager,
   Modal,
   PanResponder,
   Pressable,
@@ -11,6 +12,7 @@ import {
   ViewProps,
   ViewStyle,
 } from 'react-native';
+import { useReducedMotion } from '../../hooks';
 import { DrawerAnchor } from './Drawer.types';
 import { styles } from './Drawer.styles';
 import { clamp } from './utils';
@@ -49,13 +51,16 @@ export const TemporaryDrawer: React.FC<DrawerBodyProps> = ({
   swipeToClose = true,
 }) => {
   const { mounted, progress } = useDrawerPresence(open, true);
+  const reduceMotion = useReducedMotion();
+  // `left`/`right` are laid out as start/end by flexbox, the translateX math has to mirror in RTL as well
+  const direction = I18nManager.isRTL ? -1 : 1;
   const startProgress = useRef(1);
-  const latest = useRef({ anchor, panelWidth, swipeToClose, onClose });
-  latest.current = { anchor, panelWidth, swipeToClose, onClose };
+  const latest = useRef({ anchor, panelWidth, swipeToClose, onClose, direction, reduceMotion });
+  latest.current = { anchor, panelWidth, swipeToClose, onClose, direction, reduceMotion };
 
   const progressAt = (dx: number) => {
-    const { anchor: side, panelWidth: width } = latest.current;
-    return clamp(startProgress.current + ((side === 'left' ? 1 : -1) * dx) / width, 0, 1);
+    const { anchor: side, panelWidth: width, direction: dir } = latest.current;
+    return clamp(startProgress.current + ((side === 'left' ? 1 : -1) * dir * dx) / width, 0, 1);
   };
 
   const settle = (dx: number, vx: number) => {
@@ -63,7 +68,7 @@ export const TemporaryDrawer: React.FC<DrawerBodyProps> = ({
       latest.current.onClose?.();
     }
     // Springs back when the parent keeps the drawer open, a close request overrides this animation
-    Animated.timing(progress, { toValue: 1, duration: 200, useNativeDriver: true }).start();
+    Animated.timing(progress, { toValue: 1, duration: latest.current.reduceMotion ? 0 : 200, useNativeDriver: true }).start();
   };
 
   const panResponder = useRef(
@@ -72,7 +77,7 @@ export const TemporaryDrawer: React.FC<DrawerBodyProps> = ({
         latest.current.swipeToClose &&
         Math.abs(dx) > DRAG_THRESHOLD &&
         Math.abs(dx) > Math.abs(dy) &&
-        (latest.current.anchor === 'left' ? dx < 0 : dx > 0),
+        (latest.current.anchor === 'left' ? 1 : -1) * latest.current.direction * dx < 0,
       onPanResponderGrant: () =>
         progress.stopAnimation(value => {
           startProgress.current = value;
@@ -84,7 +89,7 @@ export const TemporaryDrawer: React.FC<DrawerBodyProps> = ({
   ).current;
 
   const close = () => onClose?.();
-  const hiddenX = anchor === 'left' ? -panelWidth : panelWidth;
+  const hiddenX = (anchor === 'left' ? -panelWidth : panelWidth) * direction;
   const translateX = progress.interpolate({ inputRange: [0, 1], outputRange: [hiddenX, 0] });
 
   return (
@@ -108,7 +113,7 @@ export const TemporaryDrawer: React.FC<DrawerBodyProps> = ({
           testID={`${testID}-wrapper`}
           style={[styles.temporaryWrapper, { width: panelWidth, transform: [{ translateX }] }]}
           {...panResponder.panHandlers}>
-          <View ref={panelRef} testID={testID} style={[styles.panel, panelStyle]} {...viewProps}>
+          <View ref={panelRef} testID={testID} role="dialog" style={[styles.panel, panelStyle]} {...viewProps}>
             <SafeAreaView style={styles.content}>{children}</SafeAreaView>
           </View>
         </Animated.View>

@@ -77,12 +77,13 @@ exports[`AccordionDetails Component should render child component 1`] = `
 exports[`AccordionSummary Component should render correctly 1`] = `
 <View>
   <View
+    accessibilityRole="button"
     accessibilityState={
       {
         "busy": undefined,
         "checked": undefined,
-        "disabled": undefined,
-        "expanded": undefined,
+        "disabled": false,
+        "expanded": false,
         "selected": undefined,
       }
     }
@@ -159,7 +160,9 @@ exports[`AccordionSummary Component should render correctly 1`] = `
     />
   </View>
   <View
+    accessibilityElementsHidden={true}
     collapsable={false}
+    importantForAccessibility="no-hide-descendants"
     style={
       {
         "height": 0,

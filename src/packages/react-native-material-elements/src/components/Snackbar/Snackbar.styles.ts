@@ -6,8 +6,8 @@ import { SnackbarContainerStylesInterface, SnackBarLabelStyles, SnackbarRootCont
 
 export const styles = StyleSheet.create({
   snackbarRootContainer: {
-    paddingLeft: 16,
-    paddingRight: 16,
+    paddingStart: 16,
+    paddingEnd: 16,
     paddingTop: 10,
     paddingBottom: 10,
     position: 'absolute',
@@ -21,8 +21,8 @@ export const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    right: 0,
-    left: 0,
+    end: 0,
+    start: 0,
     elevation: 5,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
@@ -35,11 +35,11 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     height: '100%',
-    paddingRight: 5,
+    paddingEnd: 5,
     paddingVertical: 5,
   },
   adornment: {
-    paddingLeft: 14,
+    paddingStart: 14,
   },
   snackbarLabelContainer: {
     flex: 1,
@@ -83,8 +83,8 @@ export const snackbarRootContainerStyle = ({
     width,
     opacity: opacityValue,
     transform: [{ translateY }],
-    ...(isLeftPosition && { left: 0 }),
-    ...(!isLeftPosition && { right: 0 }),
+    ...(isLeftPosition && { start: 0 }),
+    ...(!isLeftPosition && { end: 0 }),
   };
 };
 

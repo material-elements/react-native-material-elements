@@ -17,8 +17,10 @@ exports[`Backdrop should render correctly 1`] = `
         "selected": undefined,
       }
     }
-    accessible={true}
+    accessibilityViewIsModal={true}
+    accessible={false}
     focusable={true}
+    onAccessibilityAction={[Function]}
     onClick={[Function]}
     onResponderGrant={[Function]}
     onResponderMove={[Function]}
@@ -60,6 +62,8 @@ exports[`Backdrop should render correctly 1`] = `
     >
       <View>
         <ActivityIndicator
+          accessibilityLabel="Loading"
+          accessibilityRole="progressbar"
           color="#FAFAFA"
           size="large"
         />

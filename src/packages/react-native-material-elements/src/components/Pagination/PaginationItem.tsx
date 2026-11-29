@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated } from 'react-native';
+import { useReducedMotion } from '../../hooks';
 import { useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { BaseButton } from '../Button/BaseButton';
 import { Text } from '../Typography';
@@ -20,27 +21,22 @@ export const PaginationItem: React.FC<PaginationItemProps> = ({
   variant = 'text',
   rippleBackgroundColor = '#fefefe2f',
   design,
+  accessibilityLabel,
+  accessibilityState,
   ...props
 }) => {
   const isActive = useRef(new Animated.Value(0)).current;
   const themeColors = useThemeColorsSelector();
   const isIOS = useDesign(design) === 'ios';
   const iosColors = useIOSColors();
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    if (active) {
-      Animated.timing(isActive, {
-        toValue: 1,
-        duration: ANIMATION_DURATION,
-        useNativeDriver: true,
-      }).start();
-    } else {
-      Animated.timing(isActive, {
-        toValue: 0,
-        duration: ANIMATION_DURATION,
-        useNativeDriver: true,
-      }).start();
-    }
+    Animated.timing(isActive, {
+      toValue: active ? 1 : 0,
+      duration: reduceMotion ? 0 : ANIMATION_DURATION,
+      useNativeDriver: true,
+    }).start();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
@@ -59,6 +55,8 @@ export const PaginationItem: React.FC<PaginationItemProps> = ({
       disabled={disabled}
       design={design}
       testID={`${testID}-${page}`}
+      accessibilityLabel={accessibilityLabel ?? `Page ${page}`}
+      accessibilityState={{ selected: !!active, disabled: !!disabled, ...accessibilityState }}
       {...props}>
       <Text style={isIOS ? iosPaginationItemLabelStyles({ color, iosColors, active }) : undefined}>{page}</Text>
     </BaseButton>

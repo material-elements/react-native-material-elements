@@ -1,5 +1,5 @@
 import React, { createRef } from 'react';
-import { StyleSheet, Text as RnText, View } from 'react-native';
+import { StyleSheet, Text as RnText, View, AccessibilityInfo } from 'react-native';
 import { Banner } from '../src';
 import { act, fireEvent, render } from './test-utils';
 
@@ -270,5 +270,39 @@ describe('Banner', () => {
         });
       });
     });
+  });
+});
+
+describe('Banner accessibility', () => {
+  beforeEach(() => {
+    (AccessibilityInfo.announceForAccessibility as jest.Mock).mockClear();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('should announce the title and the message when shown', () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    render(<Banner title="Heads up" message="Your plan expires soon" />);
+
+    expect(announce).toHaveBeenCalledWith('Heads up. Your plan expires soon');
+  });
+
+  it('should grow the small close button to a 44pt touch target', () => {
+    const { getByTestId } = render(<Banner message="Hello" dismissible />);
+    const close = getByTestId('banner-test-id-close');
+    const { width, height } = style(close);
+    const { top, bottom, left, right } = close.props.hitSlop;
+
+    expect(width + left + right).toBeGreaterThanOrEqual(44);
+    expect(height + top + bottom).toBeGreaterThanOrEqual(44);
+  });
+
+  it('should keep the dismiss spacing logical for RTL', () => {
+    const { getByTestId } = render(<Banner message="Hello" dismissible />);
+
+    expect(style(getByTestId('banner-test-id-close'))).toMatchObject({ marginStart: 8 });
+    expect(style(getByTestId('banner-test-id-close'))).not.toHaveProperty('marginLeft');
   });
 });

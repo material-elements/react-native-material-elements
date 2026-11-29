@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { AccessibilityInfo, Text, View } from 'react-native';
 import { Collapse } from '../src';
 import { act, configure, fireEvent, render } from './test-utils';
 
@@ -277,5 +277,27 @@ describe('Collapse Component', () => {
       );
       expect(getByText('Dark')).toBeTruthy();
     });
+  });
+});
+
+describe('Collapse motion', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  it('should skip the animation when reduce motion is enabled', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    const { getByTestId, rerender } = render(<Collapse open={false} />);
+    await act(async () => {});
+    layoutContent(getByTestId('collapse-content'), 100);
+
+    rerender(<Collapse open />);
+
+    expect(getHeight(getByTestId('collapse'))).toBe(100);
   });
 });

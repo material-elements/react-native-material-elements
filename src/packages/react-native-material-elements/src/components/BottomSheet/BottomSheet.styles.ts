@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
   wrapper: { width: '100%', maxWidth: 640, alignSelf: 'center' },
   sheet: { flex: 1, overflow: 'hidden' },
   content: { flex: 1 },
-  materialSheet: { borderTopLeftRadius: 28, borderTopRightRadius: 28, elevation: 2 },
+  materialSheet: { borderTopStartRadius: 28, borderTopEndRadius: 28, elevation: 2 },
   materialHandle: { width: 32, height: 4, borderRadius: 2, alignSelf: 'center', marginTop: 16, marginBottom: 8 },
   materialTitle: { paddingHorizontal: 24, paddingTop: 8, paddingBottom: 12 },
   iosHandle: { width: 36, height: 5, borderRadius: 2.5, alignSelf: 'center', marginTop: 5, marginBottom: 8 },
@@ -24,8 +24,8 @@ export const materialTitleStyle = (colors: Theme): TextStyle => ({ color: colors
 
 export const iosSheetStyle = (colors: IOSColors): ViewStyle => ({
   backgroundColor: colors.elevatedBackground,
-  borderTopLeftRadius: iosRadius.xl,
-  borderTopRightRadius: iosRadius.xl,
+  borderTopStartRadius: iosRadius.xl,
+  borderTopEndRadius: iosRadius.xl,
   ...getIOSShadow('none'),
 });
 

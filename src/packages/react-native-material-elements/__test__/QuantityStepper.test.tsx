@@ -3,6 +3,36 @@ import { StyleSheet } from 'react-native';
 import { QuantityStepper } from '../src';
 import { fireEvent, render, waitFor } from './test-utils';
 
+describe('QuantityStepper accessibility', () => {
+  it('should label the buttons and expose their disabled state', () => {
+    const { getByRole } = render(<QuantityStepper value={10} />);
+
+    expect(getByRole('button', { name: 'Decrement' }).props.accessibilityState).toEqual({ disabled: false });
+    expect(getByRole('button', { name: 'Increment' }).props.accessibilityState).toEqual({ disabled: true });
+  });
+
+  it('should allow custom button labels', () => {
+    const { getByRole } = render(
+      <QuantityStepper value={1} incrementAccessibilityLabel="Add" decrementAccessibilityLabel="Remove" />,
+    );
+
+    expect(getByRole('button', { name: 'Add' })).toBeTruthy();
+    expect(getByRole('button', { name: 'Remove' })).toBeTruthy();
+  });
+
+  it('should expose the value as a spinbutton', () => {
+    const { getByRole } = render(<QuantityStepper value={3} minDecrement={1} maxIncrement={8} />);
+
+    expect(getByRole('spinbutton').props.accessibilityValue).toEqual({ min: 1, max: 8, now: 3 });
+  });
+
+  it('should grow the buttons to a 44x44 touch target', () => {
+    const { getByRole } = render(<QuantityStepper value={3} />);
+
+    expect(getByRole('button', { name: 'Increment' }).props.hitSlop).toEqual({ top: 5, bottom: 5, left: 5, right: 5 });
+  });
+});
+
 describe('QuantityStepper Component', () => {
   const mockOnIncrementTestId = 'on-increment-test-id';
   const mockOnDecrementTestId = 'on-decrement-test-id';

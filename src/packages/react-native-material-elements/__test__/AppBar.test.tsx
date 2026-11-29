@@ -55,3 +55,11 @@ describe('AppBar ios design', () => {
     expect(flat(getByTestId('bar').props.style).borderBottomWidth).toBeUndefined();
   });
 });
+
+describe('AppBar accessibility', () => {
+  it('should expose the string title as a header', () => {
+    const { getByText } = render(<AppBar title="Inbox" />);
+
+    expect(getByText('Inbox').props.accessibilityRole).toBe('header');
+  });
+});

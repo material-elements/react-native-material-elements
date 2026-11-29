@@ -93,17 +93,20 @@ export const getBubbleStyles = ({ variant, isIOS, isDark, colors, iosColors }: B
   };
 };
 
-export const getArrowStyle = (placement: TooltipPlacement, offset: number, backgroundColor: string): ViewStyle => {
+export const getArrowStyle = (placement: TooltipPlacement, offset: number, backgroundColor: string, isRTL = false): ViewStyle => {
   const half = ARROW_SIZE / 2;
+  // Offsets are physical, `left`/`right` are flipped in RTL so the logical edges are used there
+  const leftEdge = isRTL ? 'end' : 'left';
+  const rightEdge = isRTL ? 'start' : 'right';
 
   switch (placement) {
     case 'top':
-      return { backgroundColor, bottom: -half, left: offset - half };
+      return { backgroundColor, bottom: -half, [leftEdge]: offset - half };
     case 'bottom':
-      return { backgroundColor, top: -half, left: offset - half };
+      return { backgroundColor, top: -half, [leftEdge]: offset - half };
     case 'left':
-      return { backgroundColor, right: -half, top: offset - half };
+      return { backgroundColor, [rightEdge]: -half, top: offset - half };
     default:
-      return { backgroundColor, left: -half, top: offset - half };
+      return { backgroundColor, [leftEdge]: -half, top: offset - half };
   }
 };

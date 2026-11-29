@@ -65,9 +65,9 @@ const initialLightTheme = {
   frenchMagenta,
 };
 
-const createDarkColorTheme = (key: keyof typeof initialLightTheme) => {
+const createDarkColorTheme = (key: keyof typeof initialLightTheme): ColorShades => {
   const colors = initialLightTheme[key];
-  const darkColors: any = {};
+  const darkColors = {} as Record<string, string>;
   const shades = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900'];
   const reverseShades = [...shades].reverse();
 
@@ -76,7 +76,7 @@ const createDarkColorTheme = (key: keyof typeof initialLightTheme) => {
     darkColors[shade] = colors[shadeIndex];
   });
 
-  return darkColors;
+  return darkColors as unknown as ColorShades;
 };
 
 const initialDarkTheme: Theme = {

@@ -34,7 +34,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   label: {
-    marginLeft: 8,
+    marginStart: 8,
   },
 });
 
@@ -43,11 +43,11 @@ export const getMetrics = (isIOS: boolean, size: FabSize) => (isIOS ? IOS_METRIC
 export const getPositionStyles = (position: FabPosition, offset: number): ViewStyle => {
   switch (position) {
     case 'bottomRight':
-      return { position: 'absolute', bottom: offset, right: offset };
+      return { position: 'absolute', bottom: offset, end: offset };
     case 'bottomLeft':
-      return { position: 'absolute', bottom: offset, left: offset };
+      return { position: 'absolute', bottom: offset, start: offset };
     case 'bottomCenter':
-      return { position: 'absolute', bottom: offset, left: 0, right: 0, alignItems: 'center' };
+      return { position: 'absolute', bottom: offset, start: 0, end: 0, alignItems: 'center' };
     default:
       return { alignSelf: 'flex-start' };
   }

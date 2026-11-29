@@ -52,12 +52,17 @@ export const List = React.forwardRef<View, ListProps>(
             style,
           ]}
           ref={ref}
+          accessibilityRole="list"
           {...props}>
           {subheader && (
             <Box
               style={[iosListStyles.subheaderContainer, listThemeConfig?.subheaderContainerStyles, subheaderContainerStyles]}
               testID={subHeaderContainerTestId}>
-              <Text variation="h4" {...subheaderProps} style={[iosListSubheaderTextStyles(iosColors), subheaderProps?.style]}>
+              <Text
+                variation="h4"
+                accessibilityRole="header"
+                {...subheaderProps}
+                style={[iosListSubheaderTextStyles(iosColors), subheaderProps?.style]}>
                 {subheader}
               </Text>
             </Box>
@@ -75,12 +80,17 @@ export const List = React.forwardRef<View, ListProps>(
     }
 
     return (
-      <Box sx={sx} style={[listContainerStyles, listThemeConfig?.style, getStyleFromProps(), style]} ref={ref} {...props}>
+      <Box
+        sx={sx}
+        style={[listContainerStyles, listThemeConfig?.style, getStyleFromProps(), style]}
+        ref={ref}
+        accessibilityRole="list"
+        {...props}>
         {subheader && (
           <Box
             style={[styles.headerContainer, listThemeConfig?.subheaderContainerStyles, subheaderContainerStyles]}
             testID={subHeaderContainerTestId}>
-            <Text variation="h4" {...subheaderProps}>
+            <Text variation="h4" accessibilityRole="header" {...subheaderProps}>
               {subheader}
             </Text>
           </Box>

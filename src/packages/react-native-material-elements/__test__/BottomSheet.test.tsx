@@ -314,7 +314,7 @@ describe('BottomSheet', () => {
       const sheet = flatten(view.getByTestId('bottom-sheet').props.style);
 
       expect(handleSize(view)).toEqual([32, 4]);
-      expect(sheet).toMatchObject({ borderTopLeftRadius: 28, elevation: 2 });
+      expect(sheet).toMatchObject({ borderTopStartRadius: 28, elevation: 2 });
     });
 
     it('should render the iOS sheet with the design prop', () => {
@@ -322,7 +322,7 @@ describe('BottomSheet', () => {
       const sheet = flatten(view.getByTestId('bottom-sheet').props.style);
 
       expect(handleSize(view)).toEqual([36, 5]);
-      expect(sheet).toMatchObject({ borderTopLeftRadius: 20, borderTopRightRadius: 20, elevation: 0 });
+      expect(sheet).toMatchObject({ borderTopStartRadius: 20, borderTopEndRadius: 20, elevation: 0 });
       expect(flatten(view.getByText('Title').props.style)).toMatchObject({ fontWeight: '600', textAlign: 'center' });
     });
 
@@ -362,5 +362,31 @@ describe('BottomSheet', () => {
       expect(sheet.props.accessibilityLabel).toBe('Filters sheet');
       expect(ref.current).toBeTruthy();
     });
+  });
+});
+
+describe('BottomSheet accessibility', () => {
+  beforeEach(() => jest.useFakeTimers());
+
+  afterEach(() => {
+    act(() => jest.runOnlyPendingTimers());
+    jest.useRealTimers();
+  });
+
+  it('should be a dialog with a handle that has a 44pt touch target', () => {
+    const { getByTestId } = render(<BottomSheet visible snapPoints={SNAP_POINTS} />);
+    const handle = getByTestId('bottom-sheet-handle');
+    const { width, height } = flatten(handle.props.style);
+    const { top, bottom, left, right } = handle.props.hitSlop;
+
+    expect(getByTestId('bottom-sheet').props.role).toBe('dialog');
+    expect(width + left + right).toBeGreaterThanOrEqual(44);
+    expect(height + top + bottom).toBeGreaterThanOrEqual(44);
+  });
+
+  it('should round the top corners with logical properties', () => {
+    const { getByTestId } = render(<BottomSheet visible snapPoints={SNAP_POINTS} />);
+
+    expect(flatten(getByTestId('bottom-sheet').props.style)).toMatchObject({ borderTopStartRadius: 28, borderTopEndRadius: 28 });
   });
 });

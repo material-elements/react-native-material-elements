@@ -5,6 +5,24 @@ import { fireEvent, render } from './test-utils';
 import { View, StyleSheet } from 'react-native';
 import { render as testRenderer, waitFor } from '@testing-library/react-native';
 
+describe('Chip accessibility', () => {
+  it('should expose the button role, label and selected state', () => {
+    const { getByRole } = render(<Chip label="Tag" isActive />);
+
+    const chip = getByRole('button', { name: 'Tag' });
+    expect(chip.props.accessibilityState).toEqual(expect.objectContaining({ selected: true, disabled: false }));
+  });
+
+  it('should let consumer accessibility props win', () => {
+    const { getByRole } = render(
+      <Chip label="Tag" disabled accessibilityLabel="Filter" accessibilityState={{ selected: true }} />,
+    );
+
+    const chip = getByRole('button', { name: 'Filter' });
+    expect(chip.props.accessibilityState).toEqual(expect.objectContaining({ selected: true, disabled: true }));
+  });
+});
+
 describe('Chip Component', () => {
   const chipMockTestId = 'chip-test-id';
   const chipMockLabel = 'label';

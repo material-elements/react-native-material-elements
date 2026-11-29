@@ -15,8 +15,8 @@ export const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 640,
     alignSelf: 'center',
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopStartRadius: 28,
+    borderTopEndRadius: 28,
     overflow: 'hidden',
     elevation: 2,
   },
@@ -29,8 +29,8 @@ export const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   materialRow: { minHeight: 56, paddingHorizontal: 24 },
   iosRow: { minHeight: IOS_ROW_HEIGHT, justifyContent: 'center', paddingHorizontal: 16 },
-  materialIcon: { marginRight: 16 },
-  iosIcon: { marginRight: 8 },
+  materialIcon: { marginEnd: 16 },
+  iosIcon: { marginEnd: 8 },
   centered: { textAlign: 'center' },
 });
 

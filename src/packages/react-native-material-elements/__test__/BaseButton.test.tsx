@@ -4,6 +4,23 @@ import { BaseButton } from '../src';
 import { Ripple } from '../src/components/Ripple';
 import { fireEvent, render, waitFor } from './test-utils';
 
+describe('Base button accessibility', () => {
+  it('should default to the button role with the disabled state', () => {
+    const { getByRole } = render(<BaseButton disabled />);
+
+    expect(getByRole('button').props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
+  });
+
+  it('should keep a consumer provided hitSlop', () => {
+    const hitSlop = { top: 1, bottom: 1, left: 1, right: 1 };
+    const { getByRole } = render(<BaseButton hitSlop={hitSlop} />);
+
+    fireEvent(getByRole('button'), 'layout', { nativeEvent: { layout: { width: 20, height: 20, x: 0, y: 0 } } });
+
+    expect(getByRole('button').props.hitSlop).toEqual(hitSlop);
+  });
+});
+
 describe('Base button component', () => {
   const mockTestId = 'base_button_mock_test_id';
 

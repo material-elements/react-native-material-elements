@@ -48,12 +48,15 @@ export const styles = StyleSheet.create({
   },
   cancelButton: {
     flexShrink: 0,
-    paddingLeft: 12,
+    paddingStart: 12,
     paddingVertical: 8,
   },
   searchIcon: {
     width: 16,
     height: 16,
+  },
+  searchIconRTL: {
+    transform: [{ scaleX: -1 }],
   },
   searchIconCircle: {
     width: 11,

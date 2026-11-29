@@ -139,6 +139,7 @@ export const IconInput: React.FC<IconInputProps> = React.forwardRef<View, IconIn
             design={resolvedDesign}
             placeholderTextColor={isIOS ? iosColors.placeholder : themeColors.gray[600]}
             testID={testID}
+            accessibilityLabel={label ?? props.placeholder}
             {...props}
           />
           {endThemedAdornment && (
@@ -174,10 +175,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   startAdornmentContainer: {
-    marginRight: 8,
+    marginEnd: 8,
   },
   endAdornmentContainer: {
-    marginLeft: 8,
+    marginStart: 8,
   },
   baseButtonStyles: {
     flex: 1,

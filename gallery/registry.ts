@@ -4,6 +4,7 @@ import ActivityIndicator from './screens/ActivityIndicator';
 import Alert from './screens/Alert';
 import AppAlert from './screens/AppAlert';
 import AppBar from './screens/AppBar';
+import Autocomplete from './screens/Autocomplete';
 import Avatar from './screens/Avatar';
 import Backdrop from './screens/Backdrop';
 import BackgroundFill from './screens/BackgroundFill';
@@ -17,17 +18,20 @@ import Card from './screens/Card';
 import CheckBox from './screens/CheckBox';
 import Chip from './screens/Chip';
 import Collapse from './screens/Collapse';
+import DataTable from './screens/DataTable';
 import DateTimePicker from './screens/DateTimePicker';
 import Dialog from './screens/Dialog';
 import Divider from './screens/Divider';
 import Drawer from './screens/Drawer';
 import DropDown from './screens/DropDown';
+import EmptyState from './screens/EmptyState';
 import Fab from './screens/Fab';
 import Grid from './screens/Grid';
 import Image from './screens/Image';
 import Link from './screens/Link';
 import List from './screens/List';
 import Menu from './screens/Menu';
+import NavigationBar from './screens/NavigationBar';
 import Pagination from './screens/Pagination';
 import Portal from './screens/Portal';
 import ProgressBar from './screens/ProgressBar';
@@ -46,6 +50,7 @@ import Tabs from './screens/Tabs';
 import Text from './screens/Text';
 import TextField from './screens/TextField';
 import Toast from './screens/Toast';
+import ToggleButtonGroup from './screens/ToggleButtonGroup';
 import Tooltip from './screens/Tooltip';
 import { GalleryEntry } from './types';
 
@@ -60,8 +65,10 @@ export const registry: GalleryEntry[] = [
   { id: 'segmented-control', title: 'SegmentedControl', group: 'Actions', Screen: SegmentedControl },
   { id: 'quantity-stepper', title: 'QuantityStepper', group: 'Actions', Screen: QuantityStepper },
   { id: 'pagination', title: 'Pagination', group: 'Actions', Screen: Pagination },
+  { id: 'toggle-button-group', title: 'ToggleButtonGroup', group: 'Actions', Screen: ToggleButtonGroup },
   { id: 'text-field', title: 'TextField', group: 'Inputs', Screen: TextField },
   { id: 'search-bar', title: 'SearchBar', group: 'Inputs', Screen: SearchBar },
+  { id: 'autocomplete', title: 'Autocomplete', group: 'Inputs', Screen: Autocomplete },
   { id: 'switch', title: 'Switch', group: 'Inputs', Screen: Switch },
   { id: 'check-box', title: 'CheckBox', group: 'Inputs', Screen: CheckBox },
   { id: 'radio', title: 'Radio', group: 'Inputs', Screen: Radio },
@@ -73,6 +80,7 @@ export const registry: GalleryEntry[] = [
   { id: 'drawer', title: 'Drawer', group: 'Navigation', Screen: Drawer },
   { id: 'step-progress', title: 'StepProgress', group: 'Navigation', Screen: StepProgress },
   { id: 'app-bar', title: 'AppBar', group: 'Navigation', Screen: AppBar },
+  { id: 'navigation-bar', title: 'NavigationBar', group: 'Navigation', Screen: NavigationBar },
   { id: 'alert', title: 'Alert', group: 'Feedback', Screen: Alert },
   { id: 'app-alert', title: 'AppAlert', group: 'Feedback', Screen: AppAlert },
   { id: 'banner', title: 'Banner', group: 'Feedback', Screen: Banner },
@@ -82,6 +90,7 @@ export const registry: GalleryEntry[] = [
   { id: 'activity-indicator', title: 'ActivityIndicator', group: 'Feedback', Screen: ActivityIndicator },
   { id: 'progress-bar', title: 'ProgressBar', group: 'Feedback', Screen: ProgressBar },
   { id: 'skeleton', title: 'Skeleton', group: 'Feedback', Screen: Skeleton },
+  { id: 'empty-state', title: 'EmptyState', group: 'Feedback', Screen: EmptyState },
   { id: 'badge', title: 'Badge', group: 'Feedback', Screen: Badge },
   { id: 'action-sheet', title: 'ActionSheet', group: 'Overlays', Screen: ActionSheet },
   { id: 'bottom-sheet', title: 'BottomSheet', group: 'Overlays', Screen: BottomSheet },
@@ -95,6 +104,7 @@ export const registry: GalleryEntry[] = [
   { id: 'avatar', title: 'Avatar', group: 'Surfaces', Screen: Avatar },
   { id: 'divider', title: 'Divider', group: 'Surfaces', Screen: Divider },
   { id: 'image', title: 'Image', group: 'Surfaces', Screen: Image },
+  { id: 'data-table', title: 'DataTable', group: 'Surfaces', Screen: DataTable },
   { id: 'text', title: 'Text', group: 'Typography', Screen: Text },
   { id: 'box', title: 'Box / Container', group: 'Layout', Screen: Box },
   { id: 'stack', title: 'Stack', group: 'Layout', Screen: Stack },

@@ -51,7 +51,7 @@ describe('Divider Component', () => {
 
     const divider = getByTestId(dividerMockTestId);
     const flattenedStyle = StyleSheet.flatten(divider.props.style);
-    expect(flattenedStyle.paddingLeft).toEqual(spacing.lg);
+    expect(flattenedStyle.paddingStart).toEqual(spacing.lg);
   });
 
   it('should add the end spacing when passed the variant (endSpacing)', () => {
@@ -59,7 +59,7 @@ describe('Divider Component', () => {
 
     const divider = getByTestId(dividerMockTestId);
     const flattenedStyle = StyleSheet.flatten(divider.props.style);
-    expect(flattenedStyle.paddingRight).toEqual(spacing.lg);
+    expect(flattenedStyle.paddingEnd).toEqual(spacing.lg);
   });
 
   it('should add the start and end spacing when passed the variant (middle)', () => {
@@ -75,8 +75,8 @@ describe('Divider Component', () => {
 
     const divider = getByTestId(dividerMockTestId);
     expect(divider.props.style).not.toHaveProperty('paddingHorizontal');
-    expect(divider.props.style).not.toHaveProperty('paddingRight');
-    expect(divider.props.style).not.toHaveProperty('paddingLeft');
+    expect(divider.props.style).not.toHaveProperty('paddingEnd');
+    expect(divider.props.style).not.toHaveProperty('paddingStart');
   });
 
   it('should change the border of the divider component when passed the borderColor prop', () => {
@@ -98,7 +98,7 @@ describe('Divider Component', () => {
 
     const divider = getByTestId(dividerMockTestId);
     const flattenedStyle = StyleSheet.flatten(divider.props.style);
-    expect(flattenedStyle.paddingLeft).toEqual(20);
+    expect(flattenedStyle.paddingStart).toEqual(20);
   });
 
   it('should apply the dynamic style into the start line element', () => {
@@ -214,7 +214,7 @@ describe('Divider Component', () => {
 
     const divider = getByTestId(dividerMockTestId);
     const flattenedStyle = StyleSheet.flatten(divider.props.style);
-    expect(flattenedStyle.paddingLeft).toEqual(10);
+    expect(flattenedStyle.paddingStart).toEqual(10);
   });
 
   it('should override the root variant spacing of the divider component correctly', () => {
@@ -226,7 +226,7 @@ describe('Divider Component', () => {
 
     const divider = getByTestId(dividerMockTestId);
     const flattenedStyle = StyleSheet.flatten(divider.props.style);
-    expect(flattenedStyle.paddingLeft).toEqual(20);
+    expect(flattenedStyle.paddingStart).toEqual(20);
   });
 
   it('should apply the root style of divider component correctly', () => {

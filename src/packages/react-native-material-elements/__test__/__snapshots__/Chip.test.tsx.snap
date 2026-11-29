@@ -25,13 +25,14 @@ exports[`Chip Component should match the snapshot with default props 1`] = `
     }
   >
     <View
+      accessibilityRole="button"
       accessibilityState={
         {
           "busy": undefined,
           "checked": undefined,
-          "disabled": undefined,
+          "disabled": false,
           "expanded": undefined,
-          "selected": undefined,
+          "selected": false,
         }
       }
       accessible={true}
@@ -52,8 +53,8 @@ exports[`Chip Component should match the snapshot with default props 1`] = `
           "backgroundColor": "#F44336",
           "borderRadius": 6,
           "paddingBottom": 3,
-          "paddingLeft": 7,
-          "paddingRight": 7,
+          "paddingEnd": 7,
+          "paddingStart": 7,
           "paddingTop": 3,
           "transform": [
             {
@@ -121,13 +122,14 @@ exports[`Chip Component should render correctly with end icon 1`] = `
     }
   >
     <View
+      accessibilityRole="button"
       accessibilityState={
         {
           "busy": undefined,
           "checked": undefined,
-          "disabled": undefined,
+          "disabled": false,
           "expanded": undefined,
-          "selected": undefined,
+          "selected": false,
         }
       }
       accessible={true}
@@ -148,8 +150,8 @@ exports[`Chip Component should render correctly with end icon 1`] = `
           "backgroundColor": "#F44336",
           "borderRadius": 6,
           "paddingBottom": 3,
-          "paddingLeft": 7,
-          "paddingRight": 7,
+          "paddingEnd": 7,
+          "paddingStart": 7,
           "paddingTop": 3,
           "transform": [
             {
@@ -223,6 +225,7 @@ exports[`Chip Component should render correctly with end icon 1`] = `
               }
             >
               <Image
+                accessibilityRole="image"
                 collapsable={false}
                 source={
                   {
@@ -273,13 +276,14 @@ exports[`Chip Component should render correctly with start icon 1`] = `
     }
   >
     <View
+      accessibilityRole="button"
       accessibilityState={
         {
           "busy": undefined,
           "checked": undefined,
-          "disabled": undefined,
+          "disabled": false,
           "expanded": undefined,
-          "selected": undefined,
+          "selected": false,
         }
       }
       accessible={true}
@@ -300,8 +304,8 @@ exports[`Chip Component should render correctly with start icon 1`] = `
           "backgroundColor": "#F44336",
           "borderRadius": 6,
           "paddingBottom": 3,
-          "paddingLeft": 7,
-          "paddingRight": 7,
+          "paddingEnd": 7,
+          "paddingStart": 7,
           "paddingTop": 3,
           "transform": [
             {
@@ -375,6 +379,7 @@ exports[`Chip Component should render correctly with start icon 1`] = `
               }
             >
               <Image
+                accessibilityRole="image"
                 collapsable={false}
                 source={
                   {

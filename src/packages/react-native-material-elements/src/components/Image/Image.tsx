@@ -22,6 +22,8 @@ export const Image = React.forwardRef<RnImage, ImageProps>(
           getStyleFromProps(),
           style,
         ]}
+        accessibilityRole="image"
+        accessible={Boolean(props.accessibilityLabel ?? props.alt) || undefined}
         {...props}
       />
     );

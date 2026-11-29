@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { Animated, useColorScheme } from 'react-native';
+import { useReducedMotion } from '../../hooks';
 import { Design, gray, iosRadius, useDesign, useIOSColors } from '../../libraries';
 import { Box } from '../Box';
 import { BoxProps } from '../types';
@@ -13,6 +14,16 @@ type SkeletonProps = BoxProps & {
   design?: Design;
 };
 
+// Announced once as a busy "Loading" element, lists of skeletons can hide the extra ones with `accessibilityElementsHidden`
+// and `importantForAccessibility="no-hide-descendants"`
+const a11yProps = {
+  accessible: true,
+  accessibilityRole: 'progressbar',
+  accessibilityLabel: 'Loading',
+  accessibilityState: { busy: true },
+  importantForAccessibility: 'yes',
+} as const;
+
 export const Skeleton: React.FC<SkeletonProps> = ({
   backgroundColor,
   animationDuration = 1000,
@@ -25,6 +36,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
   const isDarkMode = colorScheme === 'dark';
   const design = useDesign(designProp);
   const iosColors = useIOSColors();
+  const reduceMotion = useReducedMotion();
 
   const getBackgroundColor = useCallback(() => {
     if (backgroundColor) {
@@ -34,7 +46,12 @@ export const Skeleton: React.FC<SkeletonProps> = ({
   }, [backgroundColor, isDarkMode]);
 
   useEffect(() => {
-    Animated.loop(
+    if (reduceMotion) {
+      shimmerAnim.setValue(1);
+      return;
+    }
+
+    const animation = Animated.loop(
       Animated.sequence([
         Animated.timing(shimmerAnim, {
           toValue: 1,
@@ -47,8 +64,11 @@ export const Skeleton: React.FC<SkeletonProps> = ({
           useNativeDriver: true,
         }),
       ]),
-    ).start();
-  }, [animationDuration, shimmerAnim]);
+    );
+    animation.start();
+
+    return () => animation.stop();
+  }, [animationDuration, shimmerAnim, reduceMotion]);
 
   const opacity = shimmerAnim.interpolate({
     inputRange: [0, 1],
@@ -59,12 +79,13 @@ export const Skeleton: React.FC<SkeletonProps> = ({
     return (
       <Box
         animatedView
+        {...a11yProps}
         {...props}
         style={[{ opacity, backgroundColor: backgroundColor ?? iosColors.gray5, borderRadius: iosRadius.sm }, props.style]}
       />
     );
   }
 
-  return <Box animatedView style={{ opacity, backgroundColor: getBackgroundColor() }} {...props} />;
+  return <Box animatedView style={{ opacity, backgroundColor: getBackgroundColor() }} {...a11yProps} {...props} />;
 };
 Skeleton.displayName = 'Skeleton';

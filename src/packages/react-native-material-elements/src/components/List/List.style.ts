@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
   },
   listItemInnerContainer: { flex: 1 },
   headerContainer: {
-    paddingLeft: 10,
+    paddingStart: 10,
     paddingTop: 5,
     paddingBottom: 5,
   },
@@ -114,8 +114,8 @@ export const listItemTextStyles = ({ disablePadding, alignItems, disableLeftPadd
   if (!disablePadding) {
     return {
       ...baseStyles,
-      ...(!disableLeftPadding && { paddingLeft: 15 }),
-      paddingRight: 15,
+      ...(!disableLeftPadding && { paddingStart: 15 }),
+      paddingEnd: 15,
       paddingTop: 5,
       paddingBottom: 5,
     };
@@ -139,12 +139,12 @@ export const iosListStyles = StyleSheet.create({
   },
   separator: {
     height: StyleSheet.hairlineWidth,
-    marginLeft: IOS_ROW_INSET,
+    marginStart: IOS_ROW_INSET,
   },
   row: {
     minHeight: IOS_ROW_HEIGHT,
     alignItems: 'center',
-    paddingLeft: IOS_ROW_INSET,
+    paddingStart: IOS_ROW_INSET,
   },
   rowButton: {
     paddingVertical: 11,
@@ -159,22 +159,22 @@ export const iosListStyles = StyleSheet.create({
   startAdornment: {
     minWidth: 0,
     paddingHorizontal: 0,
-    paddingRight: 12,
+    paddingEnd: 12,
   },
   endAdornment: {
     minWidth: 0,
     paddingHorizontal: 0,
-    paddingLeft: 8,
+    paddingStart: 8,
   },
   itemText: {
-    paddingLeft: 0,
-    paddingRight: 8,
+    paddingStart: 0,
+    paddingEnd: 8,
     paddingVertical: 0,
   },
   itemIcon: {
     paddingVertical: 0,
     paddingHorizontal: 0,
-    paddingRight: 12,
+    paddingEnd: 12,
   },
 });
 

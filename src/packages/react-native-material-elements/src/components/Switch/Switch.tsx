@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, LayoutChangeEvent, StyleSheet, TouchableWithoutFeedback, View, ViewStyle } from 'react-native';
+import { Animated, I18nManager, LayoutChangeEvent, StyleSheet, TouchableWithoutFeedback, View, ViewStyle } from 'react-native';
 import {
   Design,
   getIOSShadow,
@@ -12,7 +12,8 @@ import {
 import { BaseStyles } from '../../libraries/style/styleTypes';
 import { DefaultVariationOptions, generateElementStyles, getVariant, VariantTypes, VariationThemeConfig } from '../../utils';
 import { getIOSSwitchSizes, getSwitchSizes } from './utils';
-import { ThemedIconProp, useThemedProps } from '../../hooks';
+import { ThemedIconProp, useReducedMotion, useThemedProps } from '../../hooks';
+import { getMinTouchTargetHitSlop } from '../Button/touchTarget';
 
 export type SwitchThemeConfig = {
   colors?: VariationThemeConfig<DefaultVariationOptions>;
@@ -146,6 +147,8 @@ export const Switch = React.forwardRef<View, SwitchProps>(
       isActive = false,
       thumbIcon,
       design,
+      accessibilityState,
+      hitSlop,
       ...props
     },
     ref,
@@ -162,7 +165,9 @@ export const Switch = React.forwardRef<View, SwitchProps>(
     const switchWrapperBgAnimatedValue = useRef(new Animated.Value(0)).current;
     const switchScaleXAnimatedValue = useRef(new Animated.Value(0)).current;
 
+    const reduceMotion = useReducedMotion();
     const [containerWidth, setContainerWidth] = useState(0);
+    const [containerHeight, setContainerHeight] = useState(0);
     const [thumbWidth, setThumbWidth] = useState(0);
 
     const themeColors = useThemeColorsSelector();
@@ -191,23 +196,23 @@ export const Switch = React.forwardRef<View, SwitchProps>(
       Animated.parallel([
         Animated.timing(animatedValue, {
           toValue: isActive ? 1 : 0,
-          duration: switchToggleDuration(),
+          duration: reduceMotion ? 0 : switchToggleDuration(),
           useNativeDriver: true,
         }),
         Animated.timing(switchWrapperBgAnimatedValue, {
           toValue: isActive ? 1 : 0,
-          duration: switchToggleBgDuration(),
+          duration: reduceMotion ? 0 : switchToggleBgDuration(),
           useNativeDriver: true,
         }),
         Animated.sequence([
           Animated.timing(switchScaleXAnimatedValue, {
             toValue: 1,
-            duration: 150,
+            duration: reduceMotion ? 0 : 150,
             useNativeDriver: true,
           }),
           Animated.timing(switchScaleXAnimatedValue, {
             toValue: 0,
-            duration: 150,
+            duration: reduceMotion ? 0 : 150,
             useNativeDriver: true,
           }),
         ]),
@@ -217,15 +222,18 @@ export const Switch = React.forwardRef<View, SwitchProps>(
 
     const handleContainerLayout = (event: LayoutChangeEvent) => {
       setContainerWidth(event.nativeEvent.layout.width);
+      setContainerHeight(event.nativeEvent.layout.height);
     };
 
     const handleThumbLayout = (event: LayoutChangeEvent) => {
       setThumbWidth(event.nativeEvent.layout.width);
     };
 
+    // The thumb rests on the start edge, so the translation is mirrored in RTL.
+    const direction = I18nManager.isRTL ? -1 : 1;
     const outputRangeSwitchThumb: [number, number] = [
-      isAndroidSwitch ? -4 : 0,
-      isAndroidSwitch ? containerWidth - thumbWidth : containerWidth - thumbWidth - 4,
+      (isAndroidSwitch ? -4 : 0) * direction || 0,
+      (isAndroidSwitch ? containerWidth - thumbWidth : containerWidth - thumbWidth - 4) * direction,
     ];
 
     const switchThumbAnimationStyles: ViewStyle = {
@@ -258,7 +266,12 @@ export const Switch = React.forwardRef<View, SwitchProps>(
 
     return (
       <View ref={ref}>
-        <TouchableWithoutFeedback onPress={onToggle} {...props}>
+        <TouchableWithoutFeedback
+          onPress={onToggle}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: isActive, disabled: !!props.disabled, ...accessibilityState }}
+          hitSlop={hitSlop ?? getMinTouchTargetHitSlop(containerWidth, containerHeight)}
+          {...props}>
           <Animated.View
             style={StyleSheet.flatten([
               styles.switchContainer,

@@ -42,11 +42,12 @@ exports[`CardAction should render correctly with default props 1`] = `
     }
   >
     <View
+      accessibilityRole="button"
       accessibilityState={
         {
           "busy": undefined,
           "checked": undefined,
-          "disabled": undefined,
+          "disabled": false,
           "expanded": undefined,
           "selected": undefined,
         }
@@ -119,11 +120,12 @@ exports[`CardAction should render the child component correctly 1`] = `
     }
   >
     <View
+      accessibilityRole="button"
       accessibilityState={
         {
           "busy": undefined,
           "checked": undefined,
-          "disabled": undefined,
+          "disabled": false,
           "expanded": undefined,
           "selected": undefined,
         }
@@ -193,10 +195,13 @@ exports[`CardContent Component should render correctly 1`] = `
 
 exports[`CardHeader Component should render correctly 1`] = `
 <View
+  accessibilityRole="header"
   style={
     [
       {},
-      {},
+      {
+        "accessibilityRole": "header",
+      },
       [
         undefined,
         {},
@@ -209,6 +214,7 @@ exports[`CardHeader Component should render correctly 1`] = `
 
 exports[`CardMedia should render correctly with default props 1`] = `
 <Image
+  accessibilityRole="image"
   collapsable={false}
   style={
     {
@@ -221,6 +227,7 @@ exports[`CardMedia should render correctly with default props 1`] = `
 
 exports[`CardMedia should render the image 1`] = `
 <Image
+  accessibilityRole="image"
   collapsable={false}
   source={
     {

@@ -135,8 +135,8 @@ export const inputOutlineVariationStyles = (variation: TextFiledVariation, color
         borderWidth: 0,
         borderColor: 'transparent',
         backgroundColor: colors.gray[500],
-        borderBottomRightRadius: 0,
-        borderBottomLeftRadius: 0,
+        borderBottomEndRadius: 0,
+        borderBottomStartRadius: 0,
         borderBottomWidth: INPUT_DEFAULT_BORDER_WIDTH,
       };
   }
@@ -170,7 +170,7 @@ export const labelTransformStyle = ({
     position: 'absolute',
     zIndex: 10,
     backgroundColor: isOutlinedVariant ? colors.white[50] : 'transparent',
-    left: placeholderLeftPosition ?? 0,
+    start: placeholderLeftPosition ?? 0,
     paddingHorizontal: 8,
     top: '50%',
     transform,

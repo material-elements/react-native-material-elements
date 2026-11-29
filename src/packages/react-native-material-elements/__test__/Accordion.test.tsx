@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View, ViewStyle } from 'react-native';
+import { I18nManager, StyleSheet, View, ViewStyle } from 'react-native';
 import {
   Accordion,
   AccordionDetails,
@@ -342,5 +342,50 @@ describe('Accordion iOS design', () => {
       paddingHorizontal: 16,
       paddingBottom: 16,
     });
+  });
+});
+
+describe('AccordionSummary accessibility and RTL', () => {
+  // isRTL is a plain value in the RN mock, expose it as a getter so it can be spied on
+  beforeAll(() => {
+    Object.defineProperty(I18nManager, 'isRTL', { get: () => false, configurable: true });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('should expose the header as a button with the expanded state', () => {
+    const { getByTestId } = render(
+      <AccordionSummary headerTestId="header" accordionDetails={<Text>details</Text>}>
+        Title
+      </AccordionSummary>,
+    );
+
+    const header = getByTestId('header');
+    expect(header.props.accessibilityRole).toBe('button');
+    expect(header.props.accessibilityLabel).toBe('Title');
+    expect(header.props.accessibilityState).toMatchObject({ expanded: false, disabled: false });
+
+    fireEvent.press(header);
+    expect(getByTestId('header').props.accessibilityState).toMatchObject({ expanded: true });
+  });
+
+  it('should reflect the disabled state and let the consumer override the label', () => {
+    const { getByTestId } = render(
+      <AccordionSummary headerTestId="header" disabled accessibilityLabel="Custom">
+        Title
+      </AccordionSummary>,
+    );
+
+    expect(getByTestId('header').props.accessibilityState).toMatchObject({ disabled: true });
+    expect(getByTestId('header').props.accessibilityLabel).toBe('Custom');
+  });
+
+  it('should rotate the default iOS chevron towards the start edge in RTL', () => {
+    jest.spyOn(I18nManager, 'isRTL', 'get').mockReturnValue(true);
+    const { toJSON } = render(<AccordionSummary design="ios">Title</AccordionSummary>);
+
+    expect(JSON.stringify(toJSON())).toContain('-135deg');
   });
 });

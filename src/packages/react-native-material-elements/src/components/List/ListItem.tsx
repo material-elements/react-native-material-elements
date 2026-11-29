@@ -47,6 +47,7 @@ export const ListItem = React.forwardRef<View, ListItemProps>(
     const buttonProps = isIOS
       ? {
           ...props,
+          accessibilityState: { selected: !!selected, ...props.accessibilityState },
           // The row draws its own gray highlight, so the BaseButton opacity feedback is opted out
           design: 'material' as const,
           disableRipple: true,
@@ -61,7 +62,7 @@ export const ListItem = React.forwardRef<View, ListItemProps>(
             props.onPressOut?.(event);
           },
         }
-      : { disableRipple, ...props };
+      : { disableRipple, ...props, accessibilityState: { selected: !!selected, ...props.accessibilityState } };
 
     const { startAdornment: startThemedAdornment, endAdornment: endThemedAdornment } = useThemedProps({
       startAdornment,
@@ -155,7 +156,7 @@ export const ListItem = React.forwardRef<View, ListItemProps>(
       const iosAdornmentStyles: StyleProp<ViewStyle> = isIOS
         ? [
             isStartAdornment ? iosListStyles.startAdornment : iosListStyles.endAdornment,
-            !isStartAdornment && actionType === 'list' && { paddingRight: 16 },
+            !isStartAdornment && actionType === 'list' && { paddingEnd: 16 },
           ]
         : undefined;
 

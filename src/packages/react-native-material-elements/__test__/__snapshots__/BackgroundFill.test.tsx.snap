@@ -71,11 +71,11 @@ exports[`BackgroundFill should render image 1`] = `
       [
         {
           "bottom": 0,
+          "end": 0,
           "height": "100%",
-          "left": 0,
           "pointerEvents": "none",
           "position": "absolute",
-          "right": 0,
+          "start": 0,
           "top": 0,
           "width": "100%",
           "zIndex": 1,
@@ -106,10 +106,10 @@ exports[`BackgroundFill should render the overlay 1`] = `
         {
           "backgroundColor": "rgba(0, 0, 0, .2)",
           "bottom": 0,
-          "left": 0,
+          "end": 0,
           "pointerEvents": "none",
           "position": "absolute",
-          "right": 0,
+          "start": 0,
           "top": 0,
           "zIndex": 2,
         },

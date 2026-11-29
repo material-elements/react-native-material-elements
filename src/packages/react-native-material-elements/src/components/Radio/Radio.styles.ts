@@ -16,8 +16,8 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingTop: 4,
     paddingBottom: 4,
-    paddingLeft: 6,
-    paddingRight: 6,
+    paddingStart: 6,
+    paddingEnd: 6,
   },
   baseButton: {
     padding: 8,
@@ -51,7 +51,7 @@ export const styles = StyleSheet.create({
   iosCheckContainer: {
     width: 24,
     height: 24,
-    marginLeft: 12,
+    marginStart: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -65,7 +65,7 @@ export const styles = StyleSheet.create({
   },
   iosSeparator: {
     height: StyleSheet.hairlineWidth,
-    marginLeft: 16,
+    marginStart: 16,
   },
   radioItemContainer: {
     minWidth: RADIO_ITEM_CONTAINER_DEFAULT_SIZE,

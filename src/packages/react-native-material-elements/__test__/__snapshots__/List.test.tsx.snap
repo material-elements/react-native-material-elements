@@ -2,10 +2,13 @@
 
 exports[`List Component should render correctly 1`] = `
 <View
+  accessibilityRole="list"
   style={
     [
       {},
-      {},
+      {
+        "accessibilityRole": "list",
+      },
       [
         {
           "display": "flex",
@@ -23,10 +26,13 @@ exports[`List Component should render correctly 1`] = `
 
 exports[`List Component should render the child component 1`] = `
 <View
+  accessibilityRole="list"
   style={
     [
       {},
-      {},
+      {
+        "accessibilityRole": "list",
+      },
       [
         {
           "display": "flex",
@@ -120,13 +126,14 @@ exports[`ListItem Component should render correctly 1`] = `
           }
         >
           <View
+            accessibilityRole="button"
             accessibilityState={
               {
                 "busy": undefined,
                 "checked": undefined,
-                "disabled": undefined,
+                "disabled": false,
                 "expanded": undefined,
-                "selected": undefined,
+                "selected": false,
               }
             }
             accessible={true}
@@ -247,13 +254,14 @@ exports[`ListItem Component should render the actionType ( root ) component corr
         }
       >
         <View
+          accessibilityRole="button"
           accessibilityState={
             {
               "busy": undefined,
               "checked": undefined,
-              "disabled": undefined,
+              "disabled": false,
               "expanded": undefined,
-              "selected": undefined,
+              "selected": false,
             }
           }
           accessible={true}
@@ -386,13 +394,14 @@ exports[`ListItem Component should render the child component 1`] = `
           }
         >
           <View
+            accessibilityRole="button"
             accessibilityState={
               {
                 "busy": undefined,
                 "checked": undefined,
-                "disabled": undefined,
+                "disabled": false,
                 "expanded": undefined,
-                "selected": undefined,
+                "selected": false,
               }
             }
             accessible={true}
@@ -477,8 +486,8 @@ exports[`ListItemText Component should render correctly 1`] = `
         {
           "alignItems": "flex-start",
           "paddingBottom": 5,
-          "paddingLeft": 15,
-          "paddingRight": 15,
+          "paddingEnd": 15,
+          "paddingStart": 15,
           "paddingTop": 5,
         },
         {},

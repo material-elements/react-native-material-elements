@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, LayoutChangeEvent, Pressable, ScrollView, View } from 'react-native';
+import { useReducedMotion } from '../../hooks';
 import { IOS_PRESSED_OPACITY, useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { Box } from '../Box';
 import { Text } from '../Typography';
@@ -42,6 +43,7 @@ export const Tabs = React.forwardRef<View, TabsProps>(
     const colors = useThemeColorsSelector();
     const iosColors = useIOSColors();
     const isIOS = useDesign(design) === 'ios';
+    const reducedMotion = useReducedMotion();
     const [internalIndex, setInternalIndex] = useState(defaultIndex);
     const [layouts, setLayouts] = useState<Record<number, TabLayout>>({});
     const [containerWidth, setContainerWidth] = useState(0);
@@ -67,11 +69,14 @@ export const Tabs = React.forwardRef<View, TabsProps>(
         indicatorWidth.setValue(activeLayout.width);
         return;
       }
+      const duration = reducedMotion ? 0 : INDICATOR_DURATION;
+      // the indicator is positioned with `left` and `width`, which are layout properties and need the JS driver.
+      // `x` is the physical offset reported by onLayout, so it is already correct in RTL layouts.
       Animated.parallel([
-        Animated.timing(indicatorX, { toValue: activeLayout.x, duration: INDICATOR_DURATION, useNativeDriver: false }),
-        Animated.timing(indicatorWidth, { toValue: activeLayout.width, duration: INDICATOR_DURATION, useNativeDriver: false }),
+        Animated.timing(indicatorX, { toValue: activeLayout.x, duration, useNativeDriver: false }),
+        Animated.timing(indicatorWidth, { toValue: activeLayout.width, duration, useNativeDriver: false }),
       ]).start();
-    }, [activeLayout, indicatorX, indicatorWidth]);
+    }, [activeLayout, indicatorX, indicatorWidth, reducedMotion]);
 
     useEffect(() => {
       if (scrollable && activeLayout) {

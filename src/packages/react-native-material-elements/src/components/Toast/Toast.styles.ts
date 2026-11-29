@@ -6,8 +6,8 @@ import { ToastPosition, ToastType } from './Toast.types';
 export const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    left: 0,
-    right: 0,
+    start: 0,
+    end: 0,
     alignItems: 'center',
     paddingHorizontal: 16,
     zIndex: 9999,
@@ -22,7 +22,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   textWrapper: { flexShrink: 1 },
-  icon: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  icon: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginEnd: 12 },
   glyph: { fontSize: 13, fontWeight: '700', lineHeight: 16, textAlign: 'center' },
   materialToast: { borderRadius: 8, elevation: 6, minWidth: 220 },
   iosToast: { borderRadius: 22, borderWidth: StyleSheet.hairlineWidth },

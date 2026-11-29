@@ -17,8 +17,8 @@ export const styles = StyleSheet.create({
   },
   horizontalConnector: {
     position: 'absolute',
-    left: '50%',
-    right: '-50%',
+    start: '50%',
+    end: '-50%',
   },
   verticalStep: {
     flexDirection: 'row',
@@ -33,7 +33,7 @@ export const styles = StyleSheet.create({
   },
   verticalContent: {
     flex: 1,
-    marginLeft: 12,
+    marginStart: 12,
   },
   verticalContentSpaced: {
     paddingBottom: 12,

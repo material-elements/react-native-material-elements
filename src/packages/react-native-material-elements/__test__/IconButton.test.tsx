@@ -1,8 +1,20 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { IconButton } from '../src';
 import { Ripple } from '../src/components/Ripple';
 import { fireEvent, render } from './test-utils';
+
+describe('IconButton accessibility', () => {
+  it('should pass the accessibility label through', () => {
+    const { getByRole } = render(
+      <IconButton accessibilityLabel="Close">
+        <Text>x</Text>
+      </IconButton>,
+    );
+
+    expect(getByRole('button', { name: 'Close' })).toBeTruthy();
+  });
+});
 
 describe('IconButton', () => {
   const mockOnPress = jest.fn();

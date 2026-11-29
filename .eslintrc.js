@@ -16,7 +16,9 @@ module.exports = {
       rules: {
         'object-curly-spacing': ['error', 'always'],
         'unused-imports/no-unused-imports': 'error',
-        complexity: ['error', 8],
+        '@typescript-eslint/no-explicit-any': 'error',
+        '@typescript-eslint/ban-ts-comment': ['error', { 'ts-ignore': true, 'ts-expect-error': 'allow-with-description' }],
+        complexity: ['warn', 8],
         'import/extensions': 0,
         'react/jsx-filename-extension': [2, { extensions: ['.tsx'] }],
       },

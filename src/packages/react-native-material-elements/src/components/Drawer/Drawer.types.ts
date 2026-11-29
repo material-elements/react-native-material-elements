@@ -14,7 +14,7 @@ export interface DrawerProps extends Omit<ViewProps, 'style'> {
    * It must set `open` to `false`, otherwise the drawer snaps back.
    */
   onClose?: () => void;
-  /** Edge of the screen the drawer is attached to. */
+  /** Edge of the screen the drawer is attached to, `left` is the start edge and `right` the end edge so both mirror in RTL. */
   anchor?: DrawerAnchor;
   /** Width of the drawer in pixels or as a percentage of the window width (`'80%'`). It never exceeds the window width. */
   width?: number | `${number}%`;

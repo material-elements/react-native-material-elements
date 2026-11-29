@@ -1,15 +1,16 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   Animated,
   ColorValue,
   DimensionValue,
+  I18nManager,
   LayoutChangeEvent,
   LayoutRectangle,
   View,
   ViewProps,
   ViewStyle,
 } from 'react-native';
-import { useRestyle } from '../../hooks';
+import { useReducedMotion, useRestyle } from '../../hooks';
 import { useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { StyledProps } from '../../libraries/style/styleTypes';
 import { Design } from '../../libraries/themes/design';
@@ -74,6 +75,8 @@ export type MenuContainerStyle = Pick<MenuProps, 'borderColor' | 'width' | 'heig
 const SCREEN_SIDE_SPACER = 30;
 const SCREEN_BOTTOM_SPACER = 100;
 const MENU_Y_POS_SPACER = 10;
+// horizontal padding of the portal modal container on each side
+const MODAL_SIDE_PADDING = 10;
 
 export const Menu = React.forwardRef<View, MenuProps>(
   (
@@ -101,6 +104,8 @@ export const Menu = React.forwardRef<View, MenuProps>(
     const themeColors = useThemeColorsSelector();
     const isIOS = useDesign(design) === 'ios';
     const iosColors = useIOSColors();
+    const reducedMotion = useReducedMotion();
+    const isRTL = I18nManager.isRTL;
     const { getStyleFromProps } = useRestyle(props);
 
     const { modalContainerProps, ...rest } = portalProps || {};
@@ -128,18 +133,27 @@ export const Menu = React.forwardRef<View, MenuProps>(
       return 0;
     }, [anchorEl, menuRect, menuYPosSpacer]);
 
-    const animatedStyles: ViewStyle = {
-      transform: [{ translateX: fullWidth ? 0 : calculateXPosition }, { translateY: calculateYPosition + elemSpace }],
-    };
+    // In RTL the menu is laid out from the right edge, so the physical x position is made relative to that edge
+    const rtlOffset = isRTL && menuRect ? screenWidth - menuRect.width - MODAL_SIDE_PADDING * 2 : 0;
 
-    const menuViewOnLayout = function (event: LayoutChangeEvent) {
+    const animatedStyles: ViewStyle = useMemo(
+      () => ({
+        transform: [
+          { translateX: fullWidth ? 0 : calculateXPosition - rtlOffset },
+          { translateY: calculateYPosition + elemSpace },
+        ],
+      }),
+      [fullWidth, calculateXPosition, rtlOffset, calculateYPosition, elemSpace],
+    );
+
+    const menuViewOnLayout = useCallback((event: LayoutChangeEvent) => {
       const { layout } = event.nativeEvent;
       setMenuRect(layout);
-    };
+    }, []);
 
     return (
       <Portal
-        animationType="fade"
+        animationType={reducedMotion ? 'none' : 'fade'}
         visible={open}
         onClose={onClose}
         modalContainerProps={{ ...modalContainerProps, style: [styles.dropDownModal, modalContainerProps?.style] }}
@@ -163,6 +177,9 @@ export const Menu = React.forwardRef<View, MenuProps>(
           ]}
           ref={ref}
           onLayout={menuViewOnLayout}
+          accessibilityRole="menu"
+          accessibilityViewIsModal
+          importantForAccessibility="yes"
           {...props}>
           {children}
         </Animated.View>

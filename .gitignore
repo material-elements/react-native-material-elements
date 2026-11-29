@@ -80,3 +80,5 @@ yarn-error.log
 
 # Detox e2e artifacts (screenshots, logs, videos)
 e2e/artifacts/
+# build output
+src/packages/react-native-material-elements/lib/

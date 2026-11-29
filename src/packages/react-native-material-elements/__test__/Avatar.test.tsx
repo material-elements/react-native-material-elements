@@ -113,3 +113,18 @@ describe('Avatar iOS design', () => {
     expect(StyleSheet.flatten(getByTestId(testID).props.style).borderRadius).toEqual(iosRadius.pill);
   });
 });
+
+describe('Avatar accessibility', () => {
+  it('should expose the avatar as an image and use the alt text as the accessible label', () => {
+    const { getByTestId } = render(<Avatar testID="avatar" source={{ uri: 'avatar.jpg' }} alt="Jane Doe" />);
+
+    expect(getByTestId('avatar').props.accessibilityRole).toBe('image');
+    expect(getByTestId('avatar').props.accessible).toBe(true);
+  });
+
+  it('should not be an accessibility element without a label', () => {
+    const { getByTestId } = render(<Avatar testID="avatar" source={{ uri: 'avatar.jpg' }} />);
+
+    expect(getByTestId('avatar').props.accessible).toBeUndefined();
+  });
+});

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, ColorValue, Easing, StyleSheet, View, ViewProps } from 'react-native';
+import { useReducedMotion } from '../../hooks';
 
 export interface IOSActivityIndicatorProps extends ViewProps {
   size?: 'small' | 'large' | number;
@@ -28,18 +29,19 @@ export const IOSActivityIndicator = React.forwardRef<View, IOSActivityIndicatorP
   ({ size, color, animating = true, hidesWhenStopped = true, style, ...props }, ref) => {
     const progress = useRef(new Animated.Value(0)).current;
     const dimension = getSize(size);
+    const reduceMotion = useReducedMotion();
 
     useEffect(() => {
-      if (!animating) {
+      progress.setValue(0);
+      if (!animating || reduceMotion) {
         return;
       }
-      progress.setValue(0);
       const animation = Animated.loop(
         Animated.timing(progress, { toValue: 1, duration: ROTATION_DURATION, easing: Easing.linear, useNativeDriver: true }),
       );
       animation.start();
       return () => animation.stop();
-    }, [animating, progress]);
+    }, [animating, progress, reduceMotion]);
 
     const spokes = useMemo(() => {
       const width = Math.max(dimension * 0.1, 1);
@@ -70,7 +72,12 @@ export const IOSActivityIndicator = React.forwardRef<View, IOSActivityIndicatorP
     }
 
     return (
-      <View ref={ref} accessibilityRole="progressbar" style={[{ width: dimension, height: dimension }, style]} {...props}>
+      <View
+        ref={ref}
+        accessibilityRole="progressbar"
+        accessibilityLabel="Loading"
+        style={[{ width: dimension, height: dimension }, style]}
+        {...props}>
         {spokes}
       </View>
     );

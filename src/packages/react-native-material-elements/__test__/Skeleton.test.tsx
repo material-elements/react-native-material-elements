@@ -1,7 +1,7 @@
 import React from 'react';
-import { Animated, StyleSheet } from 'react-native';
+import { Animated, StyleSheet, AccessibilityInfo } from 'react-native';
 import { gray, Skeleton } from '../src';
-import { render } from './test-utils';
+import { act, render } from './test-utils';
 
 describe('Skeleton component', () => {
   let colorSchemeSpy: jest.SpyInstance;
@@ -64,5 +64,38 @@ describe('Skeleton component', () => {
     const { getByTestId } = render(<Skeleton testID="skeleton" design="material" />, { themeProps: { design: 'ios' } });
 
     expect(StyleSheet.flatten(getByTestId('skeleton').props.style).borderRadius).toBeUndefined();
+  });
+});
+
+describe('Skeleton accessibility', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('should be announced once as a busy loading element', () => {
+    const { getByTestId } = render(<Skeleton testID="skeleton" />);
+
+    expect(getByTestId('skeleton').props).toMatchObject({
+      accessible: true,
+      accessibilityRole: 'progressbar',
+      accessibilityLabel: 'Loading',
+      accessibilityState: { busy: true },
+    });
+  });
+
+  it('should stop the shimmer and render static when reduce motion is enabled', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    const stop = jest.fn();
+    const loop = jest.spyOn(Animated, 'loop').mockReturnValue({ start: jest.fn(), stop, reset: jest.fn() });
+    render(<Skeleton testID="skeleton" />);
+
+    await act(async () => {});
+
+    expect(loop).toHaveBeenCalledTimes(1);
+    expect(stop).toHaveBeenCalledTimes(1);
   });
 });

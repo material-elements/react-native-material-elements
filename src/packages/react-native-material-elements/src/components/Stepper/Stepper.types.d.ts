@@ -46,6 +46,18 @@ export interface QuantityStepperProps extends React.ComponentPropsWithRef<typeof
   onDecrementTestId?: string;
 
   /**
+   * Accessibility label of the increment button
+   * @default 'Increment'
+   */
+  incrementAccessibilityLabel?: string;
+
+  /**
+   * Accessibility label of the decrement button
+   * @default 'Decrement'
+   */
+  decrementAccessibilityLabel?: string;
+
+  /**
    * Style to be applied to the increment button view.
    * This can be used to customize the appearance of the increment button.
    */

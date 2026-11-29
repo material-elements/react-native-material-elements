@@ -1,0 +1,16 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "lib/typescript",
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "allowImportingTsExtensions": false,
+    "moduleResolution": "node",
+    "customConditions": null,
+    "skipLibCheck": true
+  },
+  "include": ["src"],
+  "exclude": ["**/__test__/**", "**/*.test.ts", "**/*.test.tsx", "node_modules", "lib"]
+}

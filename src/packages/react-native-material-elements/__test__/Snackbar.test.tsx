@@ -1,4 +1,4 @@
-import { DeviceEventEmitter, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, DeviceEventEmitter, StyleSheet, View } from 'react-native';
 import { HIDE_SNACK_BAR_MESSAGE, SHOW_SNACK_BAR_MESSAGE, Snackbar, snackbar, SnackbarProperties } from '../src';
 import { act, render } from './test-utils';
 
@@ -82,5 +82,42 @@ describe('snackbar ios design', () => {
     const material = render(<Snackbar design="material" />, { themeProps: { design: 'ios' } });
     act(() => show(config));
     expect(material.UNSAFE_getAllByType(View).some(view => flatten(view.props.style)?.borderRadius === 14)).toBe(false);
+  });
+});
+
+describe('Snackbar accessibility', () => {
+  let show: (config: SnackbarProperties) => void;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.spyOn(DeviceEventEmitter, 'addListener').mockImplementation(((event: string, callback: typeof show) => {
+      if (event === SHOW_SNACK_BAR_MESSAGE) {
+        show = callback;
+      }
+      return { remove: jest.fn() };
+    }) as any);
+    (AccessibilityInfo.announceForAccessibility as jest.Mock).mockClear();
+  });
+
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.restoreAllMocks();
+  });
+
+  it('should render an assertive alert and announce the message', () => {
+    const { getByRole } = render(<Snackbar />);
+
+    act(() => show({ message: 'Upload failed', type: 'error' }));
+
+    expect(getByRole('alert').props.accessibilityLiveRegion).toBe('assertive');
+    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith('Upload failed');
+  });
+
+  it('should not group the alert when it contains an action button', () => {
+    const { UNSAFE_getAllByProps } = render(<Snackbar />);
+
+    act(() => show({ message: 'Deleted', type: 'info', showActionButton: true, actionButtonLabel: 'Undo' }));
+
+    expect(UNSAFE_getAllByProps({ accessibilityRole: 'alert' })[0].props.accessible).toBe(false);
   });
 });

@@ -1,5 +1,6 @@
-import React, { useRef, useState } from 'react';
-import { AccessibilityActionEvent, Animated, GestureResponderEvent, Pressable, Text, View } from 'react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import { AccessibilityActionEvent, Animated, GestureResponderEvent, I18nManager, Pressable, Text, View } from 'react-native';
+import { useReducedMotion } from '../../hooks';
 import {
   IOS_DISABLED_OPACITY,
   IOS_PRESSED_OPACITY,
@@ -9,6 +10,7 @@ import {
   useThemeSpacingSelector,
 } from '../../libraries';
 import { generateElementStyles } from '../../utils';
+import { getMinTouchTargetHitSlop } from '../Button/touchTarget';
 import { GLYPH, RATING_SIZE, styles } from './Rating.styles';
 import { RatingIconRenderer, RatingProps } from './Rating.types';
 import { getFill, normalizeRating, resolveMax, resolvePrecision } from './Rating.utils';
@@ -27,6 +29,7 @@ interface RatingItemProps {
   isIOS: boolean;
   isInteractive: boolean;
   isHalfAllowed: boolean;
+  gap: number;
   testID: string;
   onSelect: (value: number) => void;
 }
@@ -42,10 +45,22 @@ const RatingItem = ({
   isIOS,
   isInteractive,
   isHalfAllowed,
+  gap,
   testID,
   onSelect,
 }: RatingItemProps) => {
   const scale = useRef(new Animated.Value(1)).current;
+  const reduceMotion = useReducedMotion();
+
+  const hitSlop = useMemo(() => {
+    const slop = getMinTouchTargetHitSlop(size, size);
+    if (!slop) {
+      return undefined;
+    }
+    // Horizontal expansion is capped at half the gap so neighbouring stars never overlap.
+    const horizontal = Math.min(slop.left ?? 0, Math.max(gap, 0) / 2);
+    return { ...slop, left: horizontal, right: horizontal };
+  }, [size, gap]);
 
   const renderGlyph = (glyphColor: typeof color) => (
     <Text
@@ -56,13 +71,16 @@ const RatingItem = ({
   );
 
   const animateScale = (toValue: number) => {
-    if (!isIOS) {
+    if (!isIOS && !reduceMotion) {
       Animated.spring(scale, { toValue, useNativeDriver: true, speed: 40, bounciness: 8 }).start();
     }
   };
 
   const handlePress = (event: GestureResponderEvent) => {
-    const isFirstHalf = isHalfAllowed && (event.nativeEvent?.locationX ?? size) < size / 2;
+    const locationX = event.nativeEvent?.locationX;
+    // Stars are laid out from the right in RTL, so the first half of a star is its right half.
+    const isFirstHalf =
+      isHalfAllowed && locationX !== undefined && (I18nManager.isRTL ? locationX >= size / 2 : locationX < size / 2);
     onSelect(index + (isFirstHalf ? 0.5 : 1));
   };
 
@@ -86,6 +104,7 @@ const RatingItem = ({
   return (
     <Pressable
       testID={testID}
+      hitSlop={hitSlop}
       onPress={handlePress}
       onPressIn={() => animateScale(MATERIAL_PRESSED_SCALE)}
       onPressOut={() => animateScale(1)}
@@ -117,6 +136,9 @@ export const Rating = React.forwardRef<View, RatingProps>(
       design,
       testID = 'rating',
       accessibilityLabel = 'Rating',
+      accessibilityRole,
+      accessibilityValue,
+      accessibilityState,
       ...props
     },
     ref,
@@ -134,6 +156,8 @@ export const Rating = React.forwardRef<View, RatingProps>(
     const iconSize = size ?? (isIOS ? RATING_SIZE.ios : RATING_SIZE.material);
     const filledColor = color ?? (isIOS ? iosColors.yellow : themeColors.amber[500]);
     const unfilledColor = emptyColor ?? (isIOS ? iosColors.gray3 : themeColors.gray[300]);
+
+    const gapSize = gap ?? themeSpacing.sm;
 
     const select = (next: number) => {
       const resolved = allowClear && next === rating ? 0 : next;
@@ -161,15 +185,15 @@ export const Rating = React.forwardRef<View, RatingProps>(
         ref={ref}
         testID={testID}
         accessible
-        accessibilityRole={isInteractive ? 'adjustable' : 'image'}
+        accessibilityRole={accessibilityRole ?? (isInteractive ? 'adjustable' : 'image')}
         accessibilityLabel={accessibilityLabel}
-        accessibilityValue={{ min: 0, max: count, now: rating, text: `${rating} out of ${count}` }}
-        accessibilityState={{ disabled }}
+        accessibilityValue={accessibilityValue ?? { min: 0, max: count, now: rating, text: `${rating} out of ${count}` }}
+        accessibilityState={{ disabled, ...accessibilityState }}
         accessibilityActions={isInteractive ? [{ name: 'increment' }, { name: 'decrement' }] : undefined}
         onAccessibilityAction={isInteractive ? handleAccessibilityAction : undefined}
         style={[
           styles.container,
-          { gap: gap ?? themeSpacing.sm },
+          { gap: gapSize },
           disabled && { opacity: isIOS ? IOS_DISABLED_OPACITY : MATERIAL_DISABLED_OPACITY },
           style,
           sx && generateElementStyles(sx),
@@ -187,6 +211,7 @@ export const Rating = React.forwardRef<View, RatingProps>(
             isIOS={isIOS}
             isInteractive={isInteractive}
             isHalfAllowed={step === 0.5}
+            gap={gapSize}
             testID={`${testID}-star-${index + 1}`}
             onSelect={select}
           />

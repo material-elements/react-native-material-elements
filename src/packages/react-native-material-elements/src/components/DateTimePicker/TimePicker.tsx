@@ -190,6 +190,7 @@ export const TimePicker = React.forwardRef<View, TimePickerProps>(
           key={option}
           testID={`${testID}-${option.toLowerCase()}`}
           accessibilityRole="button"
+          accessibilityLabel={label}
           accessibilityState={{ selected: isSelected, disabled }}
           disabled={disabled}
           onPress={() => setPeriod(option)}

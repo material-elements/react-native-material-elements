@@ -16,7 +16,44 @@ import {
   VariantTypes,
   yellow,
 } from '../src';
-import { fireEvent, render } from './test-utils';
+import { act, fireEvent, render } from './test-utils';
+
+describe('CheckBox accessibility', () => {
+  beforeEach(() => jest.useFakeTimers());
+
+  afterEach(() => {
+    act(() => jest.runOnlyPendingTimers());
+    jest.useRealTimers();
+  });
+
+  it('should expose the checkbox role, label and checked state', () => {
+    const { getByRole } = render(<CheckBox label="Accept" isChecked />);
+
+    const checkbox = getByRole('checkbox', { name: 'Accept' });
+    expect(checkbox.props.accessibilityState).toEqual(expect.objectContaining({ checked: true, disabled: false }));
+  });
+
+  it('should expose the disabled state', () => {
+    const { getByRole } = render(<CheckBox label="Accept" disabled />);
+
+    expect(getByRole('checkbox').props.accessibilityState).toEqual(expect.objectContaining({ checked: false, disabled: true }));
+  });
+
+  it('should let consumer accessibility props win', () => {
+    const { getByRole } = render(
+      <CheckBox label="Accept" accessibilityLabel="Terms" accessibilityState={{ checked: 'mixed' }} />,
+    );
+
+    const checkbox = getByRole('checkbox', { name: 'Terms' });
+    expect(checkbox.props.accessibilityState).toEqual(expect.objectContaining({ checked: 'mixed' }));
+  });
+
+  it('should grow the touch target to 44x44', () => {
+    const { getByRole } = render(<CheckBox label="Accept" />);
+
+    expect(getByRole('checkbox').props.hitSlop).toEqual({ top: 7, bottom: 7, left: 7, right: 7 });
+  });
+});
 
 describe('CheckBox Component', () => {
   const mockCheckBoxTestId = 'checkbox-test-id';

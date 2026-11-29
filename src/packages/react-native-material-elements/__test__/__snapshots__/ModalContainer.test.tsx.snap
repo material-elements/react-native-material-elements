@@ -11,8 +11,10 @@ exports[`ModalContainer should render correctly with default props 1`] = `
       "selected": undefined,
     }
   }
-  accessible={true}
+  accessibilityViewIsModal={true}
+  accessible={false}
   focusable={true}
+  onAccessibilityAction={[Function]}
   onClick={[Function]}
   onResponderGrant={[Function]}
   onResponderMove={[Function]}

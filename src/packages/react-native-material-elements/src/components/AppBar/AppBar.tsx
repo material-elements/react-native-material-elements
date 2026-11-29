@@ -36,7 +36,7 @@ export const AppBar = React.forwardRef<View, AppBarProps>(({ style, title, child
           {title ? (
             <View style={styles.iosTitleContainer} pointerEvents="none">
               {typeof title === 'string' ? (
-                <Text numberOfLines={1} design={design} style={iosAppBarTitleStyles(iosColors)}>
+                <Text accessibilityRole="header" numberOfLines={1} design={design} style={iosAppBarTitleStyles(iosColors)}>
                   {title}
                 </Text>
               ) : (
@@ -52,7 +52,13 @@ export const AppBar = React.forwardRef<View, AppBarProps>(({ style, title, child
 
   return (
     <Box style={[styles.appBarContainer, style]} {...props} ref={ref}>
-      {typeof title === 'string' ? <Text style={styles.appBarTitle}>{title}</Text> : title}
+      {typeof title === 'string' ? (
+        <Text accessibilityRole="header" style={styles.appBarTitle}>
+          {title}
+        </Text>
+      ) : (
+        title
+      )}
       {children}
     </Box>
   );

@@ -1,0 +1,44 @@
+name: E2E iOS
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
+  pull_request:
+    types: [labeled]
+jobs:
+  e2e-ios:
+    if: github.event_name != 'pull_request' || github.event.label.name == 'run-e2e'
+    name: Detox iOS
+    runs-on: macos-14
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Install applesimutils
+        run: |
+          brew tap wix/brew
+          brew install applesimutils
+
+      - name: Install pods
+        run: cd ios && bundle exec pod install
+
+      - name: Build app
+        run: yarn e2e:build:ios
+
+      - name: Run Detox
+        run: yarn e2e:ios --cleanup
+        env:
+          CI: true
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: detox-artifacts
+          path: e2e/artifacts

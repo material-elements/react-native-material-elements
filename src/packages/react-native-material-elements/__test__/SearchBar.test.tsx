@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, TextInput } from 'react-native';
+import { I18nManager, StyleSheet, TextInput } from 'react-native';
 import { SearchBar, gray, primary } from '../src';
 import { act, configure, fireEvent, render } from './test-utils';
 
@@ -348,5 +348,36 @@ describe('SearchBar Component', () => {
       expect(flat(getByTestId('themed-field')).height).toBe(36);
       expect(flat(getByTestId('material-field')).height).toBe(48);
     });
+  });
+});
+
+describe('SearchBar accessibility and RTL', () => {
+  // isRTL is a plain value in the RN mock, expose it as a getter so it can be spied on
+  beforeAll(() => {
+    Object.defineProperty(I18nManager, 'isRTL', { get: () => false, configurable: true });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('should expose the disabled and busy state on the input', () => {
+    const { getByTestId } = render(<SearchBar disabled loading />);
+
+    expect(getByTestId('search-bar-input').props.accessibilityState).toMatchObject({ disabled: true, busy: true });
+    expect(getByTestId('search-bar-loading').props.accessibilityLabel).toBe('Loading');
+  });
+
+  it('should give the clear button a 44px touch target', () => {
+    const { getByTestId } = render(<SearchBar defaultValue="abc" />);
+
+    expect(getByTestId('search-bar-clear-button').props.hitSlop).toBe(14);
+  });
+
+  it('should mirror the search icon in RTL', () => {
+    jest.spyOn(I18nManager, 'isRTL', 'get').mockReturnValue(true);
+    const { getByTestId } = render(<SearchBar />);
+
+    expect(StyleSheet.flatten(getByTestId('search-bar-icon').props.style)).toMatchObject({ transform: [{ scaleX: -1 }] });
   });
 });

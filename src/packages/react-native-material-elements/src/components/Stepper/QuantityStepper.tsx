@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { StyleSheet, TouchableOpacity, TouchableWithoutFeedback, View, ViewStyle } from 'react-native';
+import { Insets, StyleSheet, TouchableOpacity, TouchableWithoutFeedback, View, ViewStyle } from 'react-native';
 import { useRestyle } from '../../hooks';
 import {
   IOS_DISABLED_OPACITY,
@@ -10,12 +10,23 @@ import {
   useIOSColors,
   useThemeColorsSelector,
 } from '../../libraries';
+import { getMinTouchTargetHitSlop } from '../Button/touchTarget';
 import { Text } from '../Typography';
 import { QuantityStepperProps } from './Stepper.types';
 import { iconStyle, styles } from './styles';
 
 export const DEFAULT_ROUND_RADIUS = 100;
 export const DEFAULT_SQUARE_RADIUS = 5;
+
+const MATERIAL_BUTTON_SIZE = 35;
+const IOS_BUTTON_SIZE = { width: 47, height: 32 };
+
+const getButtonAccessibilityProps = (accessibilityLabel: string, disabled: boolean, hitSlop: Insets | undefined) => ({
+  accessibilityRole: 'button' as const,
+  accessibilityLabel,
+  accessibilityState: { disabled },
+  hitSlop,
+});
 
 export const QuantityStepper = React.forwardRef<View, QuantityStepperProps>(
   (
@@ -40,6 +51,8 @@ export const QuantityStepper = React.forwardRef<View, QuantityStepperProps>(
       allowInfiniteIncrement = false,
       allowInfiniteDecrement = false,
       design,
+      incrementAccessibilityLabel = 'Increment',
+      decrementAccessibilityLabel = 'Decrement',
       ...props
     },
     ref,
@@ -72,7 +85,18 @@ export const QuantityStepper = React.forwardRef<View, QuantityStepperProps>(
       [themeColors.gray, shouldDisableIncrement, shouldDisableDecrement],
     );
 
+    const valueAccessibilityProps = {
+      accessible: true,
+      accessibilityRole: 'spinbutton' as const,
+      accessibilityValue: {
+        min: allowInfiniteDecrement ? undefined : minDecrement,
+        max: allowInfiniteIncrement ? undefined : maxIncrement,
+        now: value,
+      },
+    };
+
     if (isIOS) {
+      const iosHitSlop = getMinTouchTargetHitSlop(IOS_BUTTON_SIZE.width, IOS_BUTTON_SIZE.height);
       const glyphStyle = { backgroundColor: iosColors.blue };
       const buttonStyle = (disabled: boolean, custom?: ViewStyle) => [
         styles.iosStepperButton,
@@ -82,7 +106,7 @@ export const QuantityStepper = React.forwardRef<View, QuantityStepperProps>(
 
       return (
         <View style={[styles.stepperContainer, styles.iosStepperContainer, getStyleFromProps(), style]} ref={ref} {...props}>
-          <View style={styles.item} {...labelWrapperProps}>
+          <View style={styles.item} {...valueAccessibilityProps} {...labelWrapperProps}>
             <Text style={{ color: iosColors.label, fontSize: iosFont.body, fontFamily: iosFontFamily }} {...labelProps}>
               {value}
             </Text>
@@ -93,6 +117,7 @@ export const QuantityStepper = React.forwardRef<View, QuantityStepperProps>(
               onPress={onDecrement}
               disabled={shouldDisableDecrement}
               testID={onDecrementTestId}
+              {...getButtonAccessibilityProps(decrementAccessibilityLabel, shouldDisableDecrement, iosHitSlop)}
               style={buttonStyle(shouldDisableDecrement, decrementButtonStyle)}>
               {decrementIcon ?? <View style={[styles.iosHorizontalLine, glyphStyle]} />}
             </TouchableOpacity>
@@ -102,6 +127,7 @@ export const QuantityStepper = React.forwardRef<View, QuantityStepperProps>(
               onPress={onIncrement}
               disabled={shouldDisableIncrement}
               testID={onIncrementTestId}
+              {...getButtonAccessibilityProps(incrementAccessibilityLabel, shouldDisableIncrement, iosHitSlop)}
               style={buttonStyle(shouldDisableIncrement, incrementButtonStyle)}>
               {incrementIcon ?? (
                 <React.Fragment>
@@ -115,19 +141,29 @@ export const QuantityStepper = React.forwardRef<View, QuantityStepperProps>(
       );
     }
 
+    const hitSlop = getMinTouchTargetHitSlop(MATERIAL_BUTTON_SIZE, MATERIAL_BUTTON_SIZE);
+
     return (
       <View style={[styles.stepperContainer, getStyleFromProps(), style]} ref={ref} {...props}>
-        <TouchableWithoutFeedback onPress={onDecrement} disabled={shouldDisableDecrement} testID={onDecrementTestId}>
+        <TouchableWithoutFeedback
+          onPress={onDecrement}
+          disabled={shouldDisableDecrement}
+          testID={onDecrementTestId}
+          {...getButtonAccessibilityProps(decrementAccessibilityLabel, shouldDisableDecrement, hitSlop)}>
           <View style={[styles.item, styles.stepperOptions, stepperOptionsStyles('DEC', buttonType), decrementButtonStyle]}>
             {decrementIcon ?? <View style={[styles.horizontalLine, iconStyle(themeColors)]} />}
           </View>
         </TouchableWithoutFeedback>
-        <View style={[styles.item]} {...labelWrapperProps}>
+        <View style={[styles.item]} {...valueAccessibilityProps} {...labelWrapperProps}>
           <Text variation="h2" {...labelProps}>
             {value}
           </Text>
         </View>
-        <TouchableWithoutFeedback onPress={onIncrement} disabled={shouldDisableIncrement} testID={onIncrementTestId}>
+        <TouchableWithoutFeedback
+          onPress={onIncrement}
+          disabled={shouldDisableIncrement}
+          testID={onIncrementTestId}
+          {...getButtonAccessibilityProps(incrementAccessibilityLabel, shouldDisableIncrement, hitSlop)}>
           <View
             style={StyleSheet.flatten([
               styles.item,

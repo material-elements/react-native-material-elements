@@ -30,6 +30,17 @@ export const useThemeVersion = (): ThemeVersion => {
   return themeVersion ?? DEFAULT_THEME_VERSION;
 };
 
+/**
+ * Returns the resolved color mode (the `mode` prop of the ThemeProvider, otherwise the device color scheme).
+ *
+ * @example
+ * const { isDark, mode } = useThemeMode();
+ */
+export const useThemeMode = (): { mode: 'light' | 'dark'; isDark: boolean } => {
+  const isDark = useContextSelector(ThemeContext, values => !!values?.isDark);
+  return { mode: isDark ? 'dark' : 'light', isDark };
+};
+
 export const useThemeFontSelector = () => {
   const themeFonts = useContextSelector(ThemeContext, values => values?.theme?.font);
   if (!themeFonts) {

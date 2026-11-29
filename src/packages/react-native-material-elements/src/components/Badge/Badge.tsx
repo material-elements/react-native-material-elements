@@ -13,7 +13,7 @@ import {
 } from './Badge.styles';
 import { BadgeContainerProps, BadgeProps } from './Badge.types';
 import { BADGE_ANIMATION_DURATION, BADGE_MAX_DEFAULT_VALUE, BADGE_TOP_RIGHT_POSITION } from './constants';
-import { useRestyle } from '../../hooks';
+import { useReducedMotion, useRestyle } from '../../hooks';
 
 const BadgeContainer = React.forwardRef<View, BadgeContainerProps>(({ children, style, overlap, ...props }, ref) => {
   return (
@@ -53,6 +53,7 @@ export const Badge = React.forwardRef<View, BadgeProps>(
     const design = useDesign(designProp);
     const iosColors = useIOSColors();
     const isIOS = design === 'ios';
+    const reducedMotion = useReducedMotion();
     const variation = variationProp ?? 'secondary';
     const { getStyleFromProps } = useRestyle(props);
 
@@ -114,10 +115,20 @@ export const Badge = React.forwardRef<View, BadgeProps>(
       [badgeContent, max, themeBadgeConfig, overrideRootConfig, variant],
     );
 
+    const getTextBadgeContent = (content: string | number): string | number => {
+      const badgeNumber = Number(content);
+
+      if (Number.isNaN(badgeNumber)) {
+        return content;
+      }
+
+      const maxBadgeNumber = shouldOverrideRootMaxValue ? max : themeBadgeConfig?.max ?? max;
+
+      return getDisplayBadgeContent(badgeNumber, overrideRootConfig ? max : maxBadgeNumber);
+    };
+
     const renderTextBadgeContent = useCallback(
       (content: string | number) => {
-        const badgeNumber = Number(content);
-
         const textStyles = StyleSheet.flatten([
           styles.badgeContent,
           badgeContentDefaultStyles({ variation }),
@@ -125,19 +136,7 @@ export const Badge = React.forwardRef<View, BadgeProps>(
           badgeContentStyle,
         ]);
 
-        if (Number.isNaN(badgeNumber)) {
-          return <Text style={textStyles}>{content}</Text>;
-        }
-
-        let maxBadgeNumber: number;
-
-        if (shouldOverrideRootMaxValue) {
-          maxBadgeNumber = max;
-        } else {
-          maxBadgeNumber = themeBadgeConfig?.max ?? max;
-        }
-
-        return <Text style={textStyles}>{getDisplayBadgeContent(badgeNumber, overrideRootConfig ? max : maxBadgeNumber)}</Text>;
+        return <Text style={textStyles}>{getTextBadgeContent(content)}</Text>;
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [badgeContent, max, themeBadgeConfig, shouldOverrideRootMaxValue, overrideRootConfig, isIOS],
@@ -147,12 +146,18 @@ export const Badge = React.forwardRef<View, BadgeProps>(
       badgeVisibility.stopAnimation();
       Animated.timing(badgeVisibility, {
         toValue: badgeContent && !invisible ? 1 : 0,
-        duration: overrideRootConfig ? badgeAnimationDuration : animationDuration,
+        duration: reducedMotion ? 0 : overrideRootConfig ? badgeAnimationDuration : animationDuration,
         easing: Easing.out(Easing.ease),
         useNativeDriver: true,
       }).start();
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [invisible, badgeContent]);
+
+    const hasBadge = Boolean(badgeContent) && !invisible;
+    const badgeLabel =
+      variant !== 'dot' && (typeof badgeContent === 'string' || typeof badgeContent === 'number')
+        ? String(getTextBadgeContent(badgeContent))
+        : undefined;
 
     return (
       <View style={[styles.container, containerStyles]} ref={ref}>
@@ -161,6 +166,9 @@ export const Badge = React.forwardRef<View, BadgeProps>(
         </BadgeContainer>
         <Animated.View
           style={[styles.badge, badgeStyles, ...(isIOS ? [iosStyles] : []), themeBadgeConfig?.style, getStyleFromProps(), style]}
+          accessible={hasBadge}
+          accessibilityRole="text"
+          accessibilityLabel={badgeLabel}
           {...props}>
           {renderBadgeContent(badgeContent)}
         </Animated.View>
@@ -185,8 +193,8 @@ const styles = StyleSheet.create({
     alignSelf: 'auto',
   },
   badge: {
-    paddingLeft: 5,
-    paddingRight: 5,
+    paddingStart: 5,
+    paddingEnd: 5,
     paddingTop: 3,
     paddingBottom: 3,
     borderRadius: 100,

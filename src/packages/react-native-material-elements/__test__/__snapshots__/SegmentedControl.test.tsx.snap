@@ -2,6 +2,7 @@
 
 exports[`SegmentedControl component should render correctly with default props 1`] = `
 <View
+  accessibilityRole="tablist"
   style={
     [
       {
@@ -16,7 +17,9 @@ exports[`SegmentedControl component should render correctly with default props 1
       {
         "backgroundColor": "#E0E0E0",
       },
-      {},
+      {
+        "accessibilityRole": "tablist",
+      },
       undefined,
     ]
   }
@@ -82,13 +85,14 @@ exports[`SegmentedControl component should render correctly with default props 1
         }
       >
         <View
+          accessibilityRole="tab"
           accessibilityState={
             {
               "busy": undefined,
               "checked": undefined,
-              "disabled": undefined,
+              "disabled": false,
               "expanded": undefined,
-              "selected": undefined,
+              "selected": true,
             }
           }
           accessible={true}
@@ -181,13 +185,14 @@ exports[`SegmentedControlItem component should render correctly with default pro
     }
   >
     <View
+      accessibilityRole="tab"
       accessibilityState={
         {
           "busy": undefined,
           "checked": undefined,
-          "disabled": undefined,
+          "disabled": false,
           "expanded": undefined,
-          "selected": undefined,
+          "selected": false,
         }
       }
       accessible={true}

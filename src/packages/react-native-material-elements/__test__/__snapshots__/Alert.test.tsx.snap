@@ -2,10 +2,15 @@
 
 exports[`Alert should render correctly with zero props 1`] = `
 <View
+  accessibilityLiveRegion="polite"
+  accessibilityRole="alert"
   style={
     [
       {},
-      {},
+      {
+        "accessibilityLiveRegion": "polite",
+        "accessibilityRole": "alert",
+      },
       [
         {
           "alignItems": "center",
@@ -14,8 +19,8 @@ exports[`Alert should render correctly with zero props 1`] = `
           "flexDirection": "row",
           "minHeight": 30,
           "paddingBottom": 4,
-          "paddingLeft": 10,
-          "paddingRight": 10,
+          "paddingEnd": 10,
+          "paddingStart": 10,
           "paddingTop": 4,
         },
         {

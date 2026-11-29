@@ -205,3 +205,12 @@ describe('OTP ios design', () => {
     );
   });
 });
+
+describe('OTPInput accessibility', () => {
+  it('should label every box and flag the error state', () => {
+    const { getByTestId } = render(<OTPInput length={3} error testID="otp" />);
+
+    expect(getByTestId('otp-1').props.accessibilityLabel).toBe('Digit 2 of 3');
+    expect(getByTestId('otp-1').props.accessibilityHint).toBe('Invalid code');
+  });
+});
