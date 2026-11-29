@@ -8,6 +8,7 @@ on:
 jobs:
   code-quality-check:
     name: Checks code quality
+    if: false # Disabled until SONAR_TOKEN is fixed
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
