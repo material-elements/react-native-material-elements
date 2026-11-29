@@ -35,8 +35,8 @@ export const styles = StyleSheet.create({
   },
   dialogTitle: {
     paddingTop: 15,
-    paddingLeft: 15,
-    paddingRight: 15,
+    paddingStart: 15,
+    paddingEnd: 15,
     paddingBottom: 8,
   },
   iosDialogActionsContainer: {
@@ -129,8 +129,8 @@ export const iosDialogTitleStyles = (colors: IOSColors): TextStyle => ({
   fontWeight: '600',
   textAlign: 'center',
   paddingTop: 20,
-  paddingLeft: 16,
-  paddingRight: 16,
+  paddingStart: 16,
+  paddingEnd: 16,
   paddingBottom: 4,
 });
 
@@ -162,6 +162,6 @@ export const iosDialogActionStyles = (colors: IOSColors, stacked: boolean, index
   ...(!stacked && { flex: 1 }),
   ...(index > 0 && {
     borderColor: colors.separator,
-    ...(stacked ? { borderTopWidth: StyleSheet.hairlineWidth } : { borderLeftWidth: StyleSheet.hairlineWidth }),
+    ...(stacked ? { borderTopWidth: StyleSheet.hairlineWidth } : { borderStartWidth: StyleSheet.hairlineWidth }),
   }),
 });

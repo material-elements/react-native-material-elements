@@ -18,8 +18,10 @@ exports[`Menu component should render child components correctly 1`] = `
         "selected": undefined,
       }
     }
-    accessible={true}
+    accessibilityViewIsModal={true}
+    accessible={false}
     focusable={true}
+    onAccessibilityAction={[Function]}
     onClick={[Function]}
     onResponderGrant={[Function]}
     onResponderMove={[Function]}
@@ -61,7 +63,10 @@ exports[`Menu component should render child components correctly 1`] = `
       }
     >
       <View
+        accessibilityRole="menu"
+        accessibilityViewIsModal={true}
         collapsable={false}
+        importantForAccessibility="yes"
         onLayout={[Function]}
         style={
           {
@@ -112,8 +117,10 @@ exports[`Menu component should render correctly 1`] = `
         "selected": undefined,
       }
     }
-    accessible={true}
+    accessibilityViewIsModal={true}
+    accessible={false}
     focusable={true}
+    onAccessibilityAction={[Function]}
     onClick={[Function]}
     onResponderGrant={[Function]}
     onResponderMove={[Function]}
@@ -155,7 +162,10 @@ exports[`Menu component should render correctly 1`] = `
       }
     >
       <View
+        accessibilityRole="menu"
+        accessibilityViewIsModal={true}
         collapsable={false}
+        importantForAccessibility="yes"
         onLayout={[Function]}
         style={
           {

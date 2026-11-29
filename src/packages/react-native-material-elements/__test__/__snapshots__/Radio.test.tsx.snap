@@ -48,13 +48,14 @@ exports[`Radio Component should render correctly 1`] = `
         }
       >
         <View
+          accessibilityRole="radio"
           accessibilityState={
             {
               "busy": undefined,
-              "checked": undefined,
+              "checked": false,
               "disabled": false,
               "expanded": undefined,
-              "selected": undefined,
+              "selected": false,
             }
           }
           accessible={true}

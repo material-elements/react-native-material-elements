@@ -1,5 +1,5 @@
 import React, { createRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, I18nManager } from 'react-native';
 import {
   DatePicker,
   DatePickerModal,
@@ -28,6 +28,7 @@ import {
 import { addDays, differenceInDays, padZero, setTime, startOfDay, wrapValue } from '../src/components/DateTimePicker/utils';
 import { act, fireEvent, render } from './test-utils';
 
+const setRTL = (isRTL: boolean) => Object.defineProperty(I18nManager, 'isRTL', { get: () => isRTL, configurable: true });
 const style = (element: any) => StyleSheet.flatten(element.props.style);
 const d = (year: number, month: number, day: number, hour = 0, minute = 0, second = 0) =>
   new Date(year, month, day, hour, minute, second);
@@ -1433,5 +1434,86 @@ describe('TimePicker', () => {
       const ios = render(<TimePicker design="ios" style={{ marginTop: 9 }} testID="custom" />);
       expect(style(ios.getByTestId('custom')).marginTop).toBe(9);
     });
+  });
+});
+
+describe('DatePicker accessibility and RTL', () => {
+  const id = 'date-picker-test-id';
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(d(2024, 1, 15, 12));
+  });
+
+  afterEach(() => {
+    setRTL(false);
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  it('should expose every day as a button with the full date, the selected and the disabled state', () => {
+    const { getByTestId } = render(<DatePicker value={d(2024, 1, 15)} minimumDate={d(2024, 1, 10)} />);
+
+    expect(getByTestId(`${id}-day-2024-02-15`).props).toMatchObject({
+      accessibilityRole: 'button',
+      accessibilityLabel: 'Thursday, February 15, 2024',
+      accessibilityState: { selected: true, disabled: false },
+    });
+    expect(getByTestId(`${id}-day-2024-02-09`).props.accessibilityState).toEqual({ selected: false, disabled: true });
+  });
+
+  it('should label the month and year cells with the full names', () => {
+    const { getByTestId } = render(<DatePicker mode="month" value={d(2024, 1, 15)} />);
+
+    expect(getByTestId(`${id}-month-1`).props).toMatchObject({
+      accessibilityLabel: 'February 2024',
+      accessibilityState: { selected: true, disabled: false },
+    });
+    expect(getByTestId(`${id}-month-1`).props.hitSlop).toBeDefined();
+  });
+
+  it('should grow the navigation arrows to a 44pt touch target', () => {
+    const { getByTestId } = render(<DatePicker value={d(2024, 1, 15)} />);
+    const arrow = getByTestId(`${id}-next`);
+    const { width, height } = style(arrow);
+    const { top, bottom, left, right } = arrow.props.hitSlop;
+
+    expect(width + left + right).toBeGreaterThanOrEqual(44);
+    expect(height + top + bottom).toBeGreaterThanOrEqual(44);
+  });
+
+  it('should keep the chevrons pointing outwards in LTR and mirror them in RTL', () => {
+    const ltr = render(<DatePicker value={d(2024, 1, 15)} />);
+    expect(ltr.getByTestId(`${id}-prev`).findByProps({ children: '‹' })).toBeTruthy();
+    expect(ltr.getByTestId(`${id}-next`).findByProps({ children: '›' })).toBeTruthy();
+    ltr.unmount();
+
+    setRTL(true);
+    const rtl = render(<DatePicker value={d(2024, 1, 15)} />);
+    expect(rtl.getByTestId(`${id}-prev`).findByProps({ children: '›' })).toBeTruthy();
+    expect(rtl.getByTestId(`${id}-next`).findByProps({ children: '‹' })).toBeTruthy();
+  });
+
+  it('should only re-render the changed day cells when the selection moves', () => {
+    const formatSpy = jest.spyOn(require('../src/components/DateTimePicker/utils'), 'formatDate');
+    const { getByTestId } = render(<DatePicker defaultValue={d(2024, 1, 15)} />);
+    formatSpy.mockClear();
+
+    fireEvent.press(getByTestId(`${id}-day-2024-02-20`));
+
+    // 2 changed cells compute a test id and a label each, the other 27 stay memoized
+    const dayCalls = formatSpy.mock.calls.filter(([, pattern]) => pattern === 'YYYY-MM-DD');
+    expect(dayCalls.length).toBeLessThanOrEqual(4);
+  });
+
+  it('should label the modal actions and close on the escape gesture', () => {
+    const onClose = jest.fn();
+    const { getByTestId, UNSAFE_getAllByProps } = render(<DatePickerModal visible onClose={onClose} />);
+
+    expect(getByTestId('date-picker-modal-test-id-cancel').props.hitSlop).toBeDefined();
+    const modalRoot = UNSAFE_getAllByProps({ accessibilityViewIsModal: true })[0];
+    act(() => modalRoot.props.onAccessibilityEscape());
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

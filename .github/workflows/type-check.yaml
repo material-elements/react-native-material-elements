@@ -7,7 +7,6 @@ on:
     types: [opened, synchronize, reopened]
 jobs:
   code-quality-check:
-    if: false
     name: Type Check
     runs-on: ubuntu-latest
     steps:
@@ -20,5 +19,5 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run TypeScript type check
-        run: npx tsc --noEmit
+        run: yarn run typecheck
         continue-on-error: false

@@ -31,10 +31,11 @@ exports[`CheckBox Component should render checkbox correctly 1`] = `
     }
   >
     <Image
+      accessibilityRole="checkbox"
       accessibilityState={
         {
           "busy": undefined,
-          "checked": undefined,
+          "checked": false,
           "disabled": false,
           "expanded": undefined,
           "selected": undefined,
@@ -42,6 +43,14 @@ exports[`CheckBox Component should render checkbox correctly 1`] = `
       }
       accessible={true}
       focusable={false}
+      hitSlop={
+        {
+          "bottom": 7,
+          "left": 7,
+          "right": 7,
+          "top": 7,
+        }
+      }
       onClick={[Function]}
       onResponderGrant={[Function]}
       onResponderMove={[Function]}

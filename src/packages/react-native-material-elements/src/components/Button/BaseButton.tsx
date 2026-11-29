@@ -7,12 +7,14 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
+import { useReducedMotion } from '../../hooks';
 import { IOS_PRESSED_OPACITY, useDesign } from '../../libraries';
 import { Box } from '../Box';
 import { Ripple } from '../Ripple';
 import { RippleInterface } from '../Ripple/Ripple.types';
 import { baseButtonStyles } from './Button.styles';
 import { BaseButtonProps } from './Button.types';
+import { getMinTouchTargetHitSlop } from './touchTarget';
 
 export const BaseButton = React.forwardRef<View, BaseButtonProps>(
   (
@@ -36,6 +38,8 @@ export const BaseButton = React.forwardRef<View, BaseButtonProps>(
       design,
       onPressIn: onPressInHandler,
       onPressOut: onPressOutHandler,
+      accessibilityState,
+      hitSlop,
       ...props
     },
     ref,
@@ -45,6 +49,8 @@ export const BaseButton = React.forwardRef<View, BaseButtonProps>(
     const [buttonLayoutRectangle, setButtonLayoutRectangle] = useState<LayoutRectangle>();
     const [pressed, setPressed] = useState(false);
     const scaleValue = useRef(new Animated.Value(1)).current;
+    const reduceMotion = useReducedMotion();
+    const animationDuration = reduceMotion ? 0 : scaleAnimationDuration;
 
     const iosPressInHandler = (event: GestureResponderEvent) => {
       setPressed(true);
@@ -59,7 +65,7 @@ export const BaseButton = React.forwardRef<View, BaseButtonProps>(
     const handlePressIn = () => {
       Animated.timing(scaleValue, {
         toValue: scaleAnimationValue,
-        duration: scaleAnimationDuration,
+        duration: animationDuration,
         useNativeDriver: true,
       }).start(handlePressOut);
     };
@@ -67,7 +73,7 @@ export const BaseButton = React.forwardRef<View, BaseButtonProps>(
     const handlePressOut = () => {
       Animated.timing(scaleValue, {
         toValue: 1,
-        duration: scaleAnimationDuration,
+        duration: animationDuration,
         useNativeDriver: true,
       }).start();
     };
@@ -122,6 +128,9 @@ export const BaseButton = React.forwardRef<View, BaseButtonProps>(
             onLongPress={buttonLongPressHandler}
             onLayout={buttonLayoutHandler}
             disabled={disabled}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !!disabled, ...accessibilityState }}
+            hitSlop={hitSlop ?? getMinTouchTargetHitSlop(buttonLayoutRectangle?.width, buttonLayoutRectangle?.height)}
             onPressIn={isIOS ? iosPressInHandler : onPressInHandler}
             onPressOut={isIOS ? iosPressOutHandler : onPressOutHandler}
             {...props}>

@@ -9,8 +9,8 @@ export const styles = StyleSheet.create({
   overlay: {
     position: 'absolute',
     top: 0,
-    left: 0,
-    right: 0,
+    start: 0,
+    end: 0,
     bottom: 0,
     zIndex: 2,
     backgroundColor: 'rgba(0, 0, 0, .2)',
@@ -19,8 +19,8 @@ export const styles = StyleSheet.create({
   image: {
     position: 'absolute',
     top: 0,
-    left: 0,
-    right: 0,
+    start: 0,
+    end: 0,
     bottom: 0,
     width: '100%',
     height: '100%',

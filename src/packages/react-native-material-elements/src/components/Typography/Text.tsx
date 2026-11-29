@@ -82,6 +82,7 @@ export const Text = React.forwardRef<RnText, TextProps>(
           getStyleFromProps(),
           style,
         ]}
+        accessibilityRole={variation === 'h1' || variation === 'h2' ? 'header' : undefined}
         {...props}>
         {renderedChildren}
       </Animated.Text>

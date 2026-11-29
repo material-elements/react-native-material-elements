@@ -33,22 +33,24 @@ exports[`Badge should render correctly 1`] = `
     }
   />
   <View
+    accessibilityRole="text"
+    accessible={false}
     collapsable={false}
     style={
       {
         "alignItems": "center",
         "backgroundColor": "#1890ff",
         "borderRadius": 100,
+        "end": -4,
         "flexDirection": "row",
         "justifyContent": "center",
         "minHeight": 20,
         "minWidth": 20,
         "paddingBottom": 3,
-        "paddingLeft": 5,
-        "paddingRight": 5,
+        "paddingEnd": 5,
+        "paddingStart": 5,
         "paddingTop": 3,
         "position": "absolute",
-        "right": -4,
         "top": -4,
         "transform": [
           {
@@ -96,22 +98,24 @@ exports[`Badge should render correctly with inner component 1`] = `
     <View />
   </View>
   <View
+    accessibilityRole="text"
+    accessible={false}
     collapsable={false}
     style={
       {
         "alignItems": "center",
         "backgroundColor": "#1890ff",
         "borderRadius": 100,
+        "end": -4,
         "flexDirection": "row",
         "justifyContent": "center",
         "minHeight": 20,
         "minWidth": 20,
         "paddingBottom": 3,
-        "paddingLeft": 5,
-        "paddingRight": 5,
+        "paddingEnd": 5,
+        "paddingStart": 5,
         "paddingTop": 3,
         "position": "absolute",
-        "right": -4,
         "top": -4,
         "transform": [
           {

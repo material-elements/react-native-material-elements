@@ -273,3 +273,11 @@ describe('Card iOS design', () => {
     expect(StyleSheet.flatten(getByTestId('action').props.style).minHeight).toEqual(44);
   });
 });
+
+describe('Card accessibility', () => {
+  it('should expose the card header as a header', () => {
+    const { getByTestId } = render(<CardHeader testID="header" />);
+
+    expect(getByTestId('header').props.accessibilityRole).toBe('header');
+  });
+});

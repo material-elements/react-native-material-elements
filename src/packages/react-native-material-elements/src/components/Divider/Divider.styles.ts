@@ -92,10 +92,10 @@ export const dividerRootContainerStyles = ({
       isVertical ? (baseStyles.paddingVertical = elementSpacing) : (baseStyles.paddingHorizontal = elementSpacing);
       break;
     case 'startSpacing':
-      isVertical ? (baseStyles.paddingTop = elementSpacing) : (baseStyles.paddingLeft = elementSpacing);
+      isVertical ? (baseStyles.paddingTop = elementSpacing) : (baseStyles.paddingStart = elementSpacing);
       break;
     case 'endSpacing':
-      isVertical ? (baseStyles.paddingBottom = elementSpacing) : (baseStyles.paddingRight = elementSpacing);
+      isVertical ? (baseStyles.paddingBottom = elementSpacing) : (baseStyles.paddingEnd = elementSpacing);
       break;
   }
 

@@ -57,3 +57,28 @@ describe('ModalContainer', () => {
     expect(flatBackground('themed-modal', themed)).toBe('rgba(0,0,0,0.4)');
   });
 });
+
+describe('ModalContainer accessibility', () => {
+  it('should be modal and keep the backdrop out of the focus order', () => {
+    const { getByTestId } = render(<ModalContainer rootWrapperTestID="root" />);
+
+    expect(getByTestId('root').props).toMatchObject({ accessible: false, accessibilityViewIsModal: true });
+  });
+
+  it('should expose a labelled dismiss action that closes the modal', () => {
+    const onClose = jest.fn();
+    const { getByTestId } = render(<ModalContainer rootWrapperTestID="root" onClose={onClose} />);
+
+    expect(getByTestId('root').props.accessibilityActions).toEqual([{ name: 'escape', label: 'Dismiss' }]);
+
+    fireEvent(getByTestId('root'), 'accessibilityAction', { nativeEvent: { actionName: 'escape' } });
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not expose a dismiss action without onClose', () => {
+    const { getByTestId } = render(<ModalContainer rootWrapperTestID="root" />);
+
+    expect(getByTestId('root').props.accessibilityActions).toBeUndefined();
+  });
+});

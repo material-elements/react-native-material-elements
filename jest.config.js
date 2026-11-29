@@ -27,16 +27,20 @@ module.exports = {
   coverageReporters: ['html', 'text', 'lcov', 'text-summary'],
 
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node', 'mjs', 'svg', 'png'],
+  moduleNameMapper: {
+    // The package `main` points at the (git-ignored) build output, so tests resolve the sources instead.
+    '^(\\.\\./)+src/packages/react-native-material-elements$': '<rootDir>/src/packages/react-native-material-elements/src',
+  },
   testEnvironment: 'node',
 
   setupFiles: ['./jest.setup.ts'],
 
   coverageThreshold: {
     global: {
-      statements: 85,
-      branches: 80,
-      functions: 85,
-      lines: 85,
+      statements: 95,
+      branches: 90,
+      functions: 94,
+      lines: 95,
     },
   },
 };

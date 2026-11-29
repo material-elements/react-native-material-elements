@@ -1,5 +1,6 @@
-import React, { useImperativeHandle, useMemo, useState } from 'react';
-import { Animated, Easing, LayoutRectangle, StyleSheet, useColorScheme, View, ViewStyle } from 'react-native';
+import React, { useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, I18nManager, LayoutRectangle, StyleSheet, useColorScheme, View, ViewStyle } from 'react-native';
+import { useReducedMotion } from '../../hooks';
 import { RIPPLE_DURATION, RIPPLE_RADIUS, RIPPLE_SIZE } from './constants';
 import { RippleInterface, RippleObject, RipplePosition, RippleProps, onRippleAnimationType } from './Ripple.types';
 
@@ -25,6 +26,10 @@ export const Ripple = React.forwardRef<RippleInterface, RippleProps>(
     const [ripples, setRipples] = useState<Array<RippleObject>>([]);
     const colorScheme = useColorScheme();
     const isDarkMode = colorScheme === 'dark';
+    const reduceMotion = useReducedMotion();
+    // `startRipple` is captured once by the imperative handle
+    const reduceMotionRef = useRef(reduceMotion);
+    reduceMotionRef.current = reduceMotion;
 
     const onRippleAnimationHandler: onRippleAnimationType = (animation, callBack) => {
       animation.start(callBack);
@@ -63,7 +68,7 @@ export const Ripple = React.forwardRef<RippleInterface, RippleProps>(
       let animation = Animated.timing(ripple.progress, {
         toValue: 1,
         easing: Easing.out(Easing.ease),
-        duration: RIPPLE_DURATION,
+        duration: reduceMotionRef.current ? 0 : RIPPLE_DURATION,
         useNativeDriver: true,
       });
 
@@ -84,7 +89,8 @@ export const Ripple = React.forwardRef<RippleInterface, RippleProps>(
     const renderRipple = function (item: RippleObject) {
       let rippleAnimationDefaultStyles: ViewStyle = {
         top: item.positionY,
-        left: item.positionX,
+        // Touch coordinates are physical: `left` is flipped in RTL, `end` is measured from the physical left edge
+        [I18nManager.isRTL ? 'end' : 'left']: item.positionX,
         transform: [{ scale: item.progress.interpolate({ inputRange: [0, 1], outputRange: [0.5, RIPPLE_SIZE * 2] }) }],
         opacity: item.progress.interpolate({
           inputRange: [0, 1],

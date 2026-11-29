@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text as RnText, View } from 'react-native';
+import { I18nManager, ScrollView, StyleSheet, Text as RnText, View } from 'react-native';
 import { Tabs, TabsItem, primary, gray, red } from '../src';
 import { act, fireEvent, render } from './test-utils';
 
@@ -361,5 +361,31 @@ describe('Tabs Component', () => {
     const { getByTestId } = render(<Tabs items={[{ label: 'A', badge: 1 }]} />);
 
     expect(flat(getByTestId('tabs-badge-0')).backgroundColor).toBe(red[600]);
+  });
+});
+
+describe('Tabs accessibility and RTL', () => {
+  // isRTL is a plain value in the RN mock, expose it as a getter so it can be spied on
+  beforeAll(() => {
+    Object.defineProperty(I18nManager, 'isRTL', { get: () => false, configurable: true });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('should expose the selected and disabled states of every tab', () => {
+    const { getByTestId } = render(<Tabs items={[{ label: 'One' }, { label: 'Two', disabled: true }]} defaultIndex={0} />);
+
+    expect(getByTestId('tabs-tab-0').props.accessibilityState).toMatchObject({ selected: true, disabled: false });
+    expect(getByTestId('tabs-tab-1').props.accessibilityState).toMatchObject({ selected: false, disabled: true });
+  });
+
+  it('should place the floating badge on the end side in RTL', () => {
+    jest.spyOn(I18nManager, 'isRTL', 'get').mockReturnValue(true);
+    const { getByTestId } = render(<Tabs items={[{ label: 'One', icon: <RnText>i</RnText>, badge: 3 }]} />);
+
+    expect(flat(getByTestId('tabs-badge-0'))).toMatchObject({ start: '60%' });
+    expect(flat(getByTestId('tabs-badge-0'))).not.toHaveProperty('left');
   });
 });

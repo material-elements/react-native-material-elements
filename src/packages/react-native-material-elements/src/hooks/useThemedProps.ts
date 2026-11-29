@@ -1,10 +1,10 @@
-import _ from 'lodash';
+import isEmpty from 'lodash/isEmpty';
 import React, { isValidElement, useMemo } from 'react';
 import { useThemeColorsSelector } from '../libraries';
 import { Theme } from '../libraries/types';
 
 export type ThemedIconProp = ((theme: Theme) => React.ReactNode) | React.ReactNode;
-type ThemedProp<T = any> = T | ((themeColors: ReturnType<typeof useThemeColorsSelector>) => T);
+type ThemedProp<T = unknown> = T | ((themeColors: ReturnType<typeof useThemeColorsSelector>) => T);
 
 export const useThemedProps = <T extends Record<string, ThemedProp>>(props: T) => {
   const themeColors = useThemeColorsSelector();
@@ -14,7 +14,7 @@ export const useThemedProps = <T extends Record<string, ThemedProp>>(props: T) =
       [K in keyof T]: React.ReactNode;
     };
 
-    if (!_.isEmpty(props)) {
+    if (!isEmpty(props)) {
       for (const key in props) {
         const value = props[key];
 

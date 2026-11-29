@@ -142,7 +142,7 @@ describe('Badge', () => {
     const { getByTestId } = render(<Badge testID={mockBadgeTestId} />);
     const badge = getByTestId(mockBadgeTestId);
     expect(badge.props.style).toEqual(
-      expect.objectContaining({ top: defaultBadgePositionSpace, right: defaultBadgePositionSpace }),
+      expect.objectContaining({ top: defaultBadgePositionSpace, end: defaultBadgePositionSpace }),
     );
   });
 
@@ -150,7 +150,7 @@ describe('Badge', () => {
     const { getByTestId } = render(<Badge testID={mockBadgeTestId} anchorOrigin={BADGE_TOP_LEFT_POSITION} />);
     const badge = getByTestId(mockBadgeTestId);
     expect(badge.props.style).toEqual(
-      expect.objectContaining({ top: defaultBadgePositionSpace, left: defaultBadgePositionSpace }),
+      expect.objectContaining({ top: defaultBadgePositionSpace, start: defaultBadgePositionSpace }),
     );
   });
 
@@ -158,7 +158,7 @@ describe('Badge', () => {
     const { getByTestId } = render(<Badge testID={mockBadgeTestId} anchorOrigin={BADGE_BOTTOM_LEFT_POSITION} />);
     const badge = getByTestId(mockBadgeTestId);
     expect(badge.props.style).toEqual(
-      expect.objectContaining({ bottom: defaultBadgePositionSpace, left: defaultBadgePositionSpace }),
+      expect.objectContaining({ bottom: defaultBadgePositionSpace, start: defaultBadgePositionSpace }),
     );
   });
 
@@ -166,7 +166,7 @@ describe('Badge', () => {
     const { getByTestId } = render(<Badge testID={mockBadgeTestId} anchorOrigin={BADGE_BOTTOM_RIGHT_POSITION} />);
     const badge = getByTestId(mockBadgeTestId);
     expect(badge.props.style).toEqual(
-      expect.objectContaining({ bottom: defaultBadgePositionSpace, right: defaultBadgePositionSpace }),
+      expect.objectContaining({ bottom: defaultBadgePositionSpace, end: defaultBadgePositionSpace }),
     );
   });
 
@@ -200,7 +200,7 @@ describe('Badge', () => {
     );
     const badge = getByTestId(mockBadgeTestId);
     expect(badge.props.style).toEqual(
-      expect.objectContaining({ top: defaultBadgePositionSpace, left: defaultBadgePositionSpace }),
+      expect.objectContaining({ top: defaultBadgePositionSpace, start: defaultBadgePositionSpace }),
     );
   });
 
@@ -212,7 +212,7 @@ describe('Badge', () => {
     );
     const badge = getByTestId(mockBadgeTestId);
     expect(badge.props.style).toEqual(
-      expect.objectContaining({ bottom: defaultBadgePositionSpace, left: defaultBadgePositionSpace }),
+      expect.objectContaining({ bottom: defaultBadgePositionSpace, start: defaultBadgePositionSpace }),
     );
   });
 
@@ -295,5 +295,20 @@ describe('Badge', () => {
       const material = render(<Badge design="material" badgeContent={5} testID="badge" />, { themeProps: { design: 'ios' } });
       expect(flat(material.getByTestId('badge').props.style).backgroundColor).not.toMatch(systemRed);
     });
+  });
+});
+
+describe('Badge accessibility', () => {
+  it('should use the displayed content as the accessibility label', () => {
+    const { getByTestId } = render(<Badge testID="badge" badgeContent={150} max={100} />);
+
+    expect(getByTestId('badge').props.accessibilityLabel).toBe('99+');
+    expect(getByTestId('badge').props.accessible).toBe(true);
+  });
+
+  it('should not be focusable when there is nothing to show', () => {
+    const { getByTestId } = render(<Badge testID="badge" invisible badgeContent={3} />);
+
+    expect(getByTestId('badge').props.accessible).toBe(false);
   });
 });

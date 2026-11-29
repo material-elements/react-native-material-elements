@@ -28,11 +28,12 @@ exports[`Button should render correctly 1`] = `
     }
   >
     <View
+      accessibilityRole="button"
       accessibilityState={
         {
-          "busy": undefined,
+          "busy": false,
           "checked": undefined,
-          "disabled": undefined,
+          "disabled": false,
           "expanded": undefined,
           "selected": undefined,
         }
@@ -84,8 +85,8 @@ exports[`Button should render correctly 1`] = `
             {
               "color": "#FAFAFA",
               "fontSize": 14,
-              "paddingLeft": 10,
-              "paddingRight": 10,
+              "paddingEnd": 10,
+              "paddingStart": 10,
             }
           }
         />
@@ -139,11 +140,12 @@ exports[`Button should render correctly with inner component 1`] = `
     }
   >
     <View
+      accessibilityRole="button"
       accessibilityState={
         {
-          "busy": undefined,
+          "busy": false,
           "checked": undefined,
-          "disabled": undefined,
+          "disabled": false,
           "expanded": undefined,
           "selected": undefined,
         }

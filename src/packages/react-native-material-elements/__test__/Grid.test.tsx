@@ -141,36 +141,36 @@ describe('Grid component', () => {
 
     const gridItem1 = getByTestId(`${mockGridTestId}-item-1`);
     const flattenedStyleGridItem1 = StyleSheet.flatten(gridItem1.props.style);
-    expect(flattenedStyleGridItem1).not.toHaveProperty('paddingLeft');
-    expect(flattenedStyleGridItem1.paddingRight).toEqual(halfSpacing);
+    expect(flattenedStyleGridItem1).not.toHaveProperty('paddingStart');
+    expect(flattenedStyleGridItem1.paddingEnd).toEqual(halfSpacing);
 
     const gridItem2 = getByTestId(`${mockGridTestId}-item-2`);
     const flattenedStyleGridItem2 = StyleSheet.flatten(gridItem2.props.style);
-    expect(flattenedStyleGridItem2.paddingLeft).toEqual(halfSpacing);
-    expect(flattenedStyleGridItem2.paddingRight).toEqual(halfSpacing);
+    expect(flattenedStyleGridItem2.paddingStart).toEqual(halfSpacing);
+    expect(flattenedStyleGridItem2.paddingEnd).toEqual(halfSpacing);
 
     const gridItem3 = getByTestId(`${mockGridTestId}-item-3`);
     const flattenedStyleGridItem3 = StyleSheet.flatten(gridItem3.props.style);
-    expect(flattenedStyleGridItem3.paddingLeft).toEqual(halfSpacing);
-    expect(flattenedStyleGridItem3).not.toHaveProperty('paddingRight');
+    expect(flattenedStyleGridItem3.paddingStart).toEqual(halfSpacing);
+    expect(flattenedStyleGridItem3).not.toHaveProperty('paddingEnd');
 
     const gridItem4 = getByTestId(`${mockGridTestId}-item-4`);
-    expect(gridItem4.props.style).not.toHaveProperty('paddingLeft');
+    expect(gridItem4.props.style).not.toHaveProperty('paddingStart');
     const flattenedStyleGridItem4 = StyleSheet.flatten(gridItem4.props.style);
-    expect(flattenedStyleGridItem4.paddingRight).toEqual(halfSpacing);
+    expect(flattenedStyleGridItem4.paddingEnd).toEqual(halfSpacing);
     expect(flattenedStyleGridItem4.marginTop).toEqual(spacing);
 
     const gridItem5 = getByTestId(`${mockGridTestId}-item-5`);
     const flattenedStyleGridItem5 = StyleSheet.flatten(gridItem5.props.style);
-    expect(flattenedStyleGridItem5.paddingRight).toEqual(halfSpacing);
-    expect(flattenedStyleGridItem5.paddingLeft).toEqual(halfSpacing);
+    expect(flattenedStyleGridItem5.paddingEnd).toEqual(halfSpacing);
+    expect(flattenedStyleGridItem5.paddingStart).toEqual(halfSpacing);
     expect(flattenedStyleGridItem5.marginTop).toEqual(spacing);
 
     const gridItem6 = getByTestId(`${mockGridTestId}-item-6`);
     const flattenedStyleGridItem6 = StyleSheet.flatten(gridItem6.props.style);
-    expect(flattenedStyleGridItem6.paddingLeft).toEqual(halfSpacing);
+    expect(flattenedStyleGridItem6.paddingStart).toEqual(halfSpacing);
     expect(flattenedStyleGridItem6.marginTop).toEqual(spacing);
-    expect(flattenedStyleGridItem6).not.toHaveProperty('paddingRight');
+    expect(flattenedStyleGridItem6).not.toHaveProperty('paddingEnd');
   });
 
   it('should apply the horizontal spacing between grid item when columnSpacing prop passed (first item will not add the left spacing and last item will not add the right spacing)', () => {
@@ -190,34 +190,34 @@ describe('Grid component', () => {
     );
 
     const gridItem1 = getByTestId(`${mockGridTestId}-item-1`);
-    expect(gridItem1.props.style).not.toHaveProperty('paddingLeft');
+    expect(gridItem1.props.style).not.toHaveProperty('paddingStart');
     const flattenedStyleGridItem1 = StyleSheet.flatten(gridItem1.props.style);
-    expect(flattenedStyleGridItem1.paddingRight).toEqual(halfSpacing);
+    expect(flattenedStyleGridItem1.paddingEnd).toEqual(halfSpacing);
 
     const gridItem2 = getByTestId(`${mockGridTestId}-item-2`);
     const flattenedStyleGridItem2 = StyleSheet.flatten(gridItem2.props.style);
-    expect(flattenedStyleGridItem2.paddingLeft).toEqual(halfSpacing);
-    expect(flattenedStyleGridItem2.paddingRight).toEqual(halfSpacing);
+    expect(flattenedStyleGridItem2.paddingStart).toEqual(halfSpacing);
+    expect(flattenedStyleGridItem2.paddingEnd).toEqual(halfSpacing);
 
     const gridItem3 = getByTestId(`${mockGridTestId}-item-3`);
     const flattenedStyleGridItem3 = StyleSheet.flatten(gridItem3.props.style);
-    expect(flattenedStyleGridItem3.paddingLeft).toEqual(halfSpacing);
-    expect(flattenedStyleGridItem3).not.toHaveProperty('paddingRight');
+    expect(flattenedStyleGridItem3.paddingStart).toEqual(halfSpacing);
+    expect(flattenedStyleGridItem3).not.toHaveProperty('paddingEnd');
 
     const gridItem4 = getByTestId(`${mockGridTestId}-item-4`);
     const flattenedStyleGridItem4 = StyleSheet.flatten(gridItem4.props.style);
-    expect(flattenedStyleGridItem4).not.toHaveProperty('paddingLeft');
-    expect(flattenedStyleGridItem4.paddingRight).toEqual(halfSpacing);
+    expect(flattenedStyleGridItem4).not.toHaveProperty('paddingStart');
+    expect(flattenedStyleGridItem4.paddingEnd).toEqual(halfSpacing);
 
     const gridItem5 = getByTestId(`${mockGridTestId}-item-5`);
     const flattenedStyleGridItem5 = StyleSheet.flatten(gridItem5.props.style);
-    expect(flattenedStyleGridItem5.paddingLeft).toEqual(halfSpacing);
-    expect(flattenedStyleGridItem5.paddingLeft).toEqual(halfSpacing);
+    expect(flattenedStyleGridItem5.paddingStart).toEqual(halfSpacing);
+    expect(flattenedStyleGridItem5.paddingStart).toEqual(halfSpacing);
 
     const gridItem6 = getByTestId(`${mockGridTestId}-item-6`);
     const flattenedStyleGridItem6 = StyleSheet.flatten(gridItem6.props.style);
-    expect(flattenedStyleGridItem6.paddingLeft).toEqual(halfSpacing);
-    expect(flattenedStyleGridItem6).not.toHaveProperty('paddingRight');
+    expect(flattenedStyleGridItem6.paddingStart).toEqual(halfSpacing);
+    expect(flattenedStyleGridItem6).not.toHaveProperty('paddingEnd');
   });
 
   it('should apply the vertical spacing between grid item when rowSpacing prop passed (first item will not add the left spacing and last item will not add the right spacing)', () => {
@@ -236,28 +236,28 @@ describe('Grid component', () => {
     );
 
     const gridItem1 = getByTestId(`${mockGridTestId}-item-1`);
-    expect(gridItem1.props.style).not.toHaveProperty('paddingRight');
+    expect(gridItem1.props.style).not.toHaveProperty('paddingEnd');
 
     const gridItem2 = getByTestId(`${mockGridTestId}-item-2`);
-    expect(gridItem2.props.style).not.toHaveProperty('paddingLeft');
-    expect(gridItem2.props.style).not.toHaveProperty('paddingRight');
+    expect(gridItem2.props.style).not.toHaveProperty('paddingStart');
+    expect(gridItem2.props.style).not.toHaveProperty('paddingEnd');
 
     const gridItem3 = getByTestId(`${mockGridTestId}-item-3`);
-    expect(gridItem3.props.style).not.toHaveProperty('paddingRight');
+    expect(gridItem3.props.style).not.toHaveProperty('paddingEnd');
 
     const gridItem4 = getByTestId(`${mockGridTestId}-item-4`);
-    expect(gridItem4.props.style).not.toHaveProperty('paddingLeft');
+    expect(gridItem4.props.style).not.toHaveProperty('paddingStart');
     const flattenedStyleGridItem4 = StyleSheet.flatten(gridItem4.props.style);
     expect(flattenedStyleGridItem4.marginTop).toEqual(spacing);
 
     const gridItem5 = getByTestId(`${mockGridTestId}-item-5`);
-    expect(gridItem4.props.style).not.toHaveProperty('paddingLeft');
-    expect(gridItem4.props.style).not.toHaveProperty('paddingRight');
+    expect(gridItem4.props.style).not.toHaveProperty('paddingStart');
+    expect(gridItem4.props.style).not.toHaveProperty('paddingEnd');
     const flattenedStyleGridItem5 = StyleSheet.flatten(gridItem5.props.style);
     expect(flattenedStyleGridItem5.marginTop).toEqual(spacing);
 
     const gridItem6 = getByTestId(`${mockGridTestId}-item-6`);
-    expect(gridItem6.props.style).not.toHaveProperty('paddingLeft');
+    expect(gridItem6.props.style).not.toHaveProperty('paddingStart');
     const flattenedStyleGridItem6 = StyleSheet.flatten(gridItem5.props.style);
     expect(flattenedStyleGridItem6.marginTop).toEqual(spacing);
   });

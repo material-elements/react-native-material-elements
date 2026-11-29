@@ -15,6 +15,7 @@ exports[`Avatar Component should match the snapshot with  props 1`] = `
     }
   >
     <Image
+      accessibilityRole="image"
       collapsable={false}
       source={
         {

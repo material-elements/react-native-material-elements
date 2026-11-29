@@ -6,16 +6,14 @@ A sophisticated UI library crafted to enhance your React Native development work
 
 ## Installation
 
-Install the required dependencies using `yarn` or `npm`:
+Install the package with `yarn` or `npm` (`react` and `react-native` are peer dependencies and must already be in your app):
 
 ```bash
-yarn add react-native-material-elements lodash use-context-selector
-yarn add @types/lodash -D
+yarn add react-native-material-elements
 
 OR
 
-npm install react-native-material-elements lodash use-context-selector
-yarn install @types/lodash -save-dev
+npm install react-native-material-elements
 ```
 
 ## New components
@@ -40,6 +38,11 @@ All of them support `design="material"` and `design="ios"` and follow the theme 
 | `Banner`                                      | Inline dismissible notice                                                |
 | `Breadcrumbs`                                 | Navigation trail with collapsing                                         |
 | `DatePicker`, `DatePickerModal`, `TimePicker` | Pure JS date and time pickers (calendar, wheels), no native dependencies |
+| `NavigationBar`                               | Material 3 bottom navigation bar with a pill indicator, iOS tab bar      |
+| `EmptyState`                                  | Icon, title, description and actions for empty screens and lists         |
+| `ToggleButtonGroup`                           | Exclusive or multiple selection group of toggle buttons                  |
+| `Autocomplete`                                | Text input with filtered suggestions, free solo and async options        |
+| `DataTable`                                   | Sortable table with row selection, pagination and horizontal scroll      |
 
 Each component has its own page in the docs site (`docs/docs/pages/components`).
 

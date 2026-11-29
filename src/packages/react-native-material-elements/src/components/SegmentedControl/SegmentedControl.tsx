@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   ColorValue,
+  I18nManager,
   LayoutChangeEvent,
   LayoutRectangle,
   TextStyle,
@@ -9,6 +10,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { useReducedMotion } from '../../hooks';
 import { gray, getIOSColors, iosFont, iosFontFamily, useDesign, useIOSColors } from '../../libraries';
 import { styles } from './SegmentedControl.styles';
 import { SegmentedControlContainer, SegmentedControlContainerProps } from './SegmentedControlContainer';
@@ -67,21 +69,24 @@ export const SegmentedControl = ({
   design,
   ...props
 }: SegmentedControlProps) => {
-  const animatedSegmentWidth = useRef(new Animated.Value(0));
   const animatedTranslateX = useRef(new Animated.Value(0));
   const themeAnimation = useRef(new Animated.Value(0));
 
   const colorScheme = useColorScheme();
   const isIOS = useDesign(design) === 'ios';
   const iosColors = useIOSColors();
+  const reduceMotion = useReducedMotion();
 
   const [segmentRect, setSegmentRect] = useState<LayoutRectangle | null>(null);
 
-  const segmentedItemHandler = function (value: Partial<SegmentedControlDataInterface>, index: number) {
-    if (onChange) {
-      onChange(value, index);
-    }
-  };
+  const segmentedItemHandler = useCallback(
+    (value: Partial<SegmentedControlDataInterface>, index: number) => {
+      if (onChange) {
+        onChange(value, index);
+      }
+    },
+    [onChange],
+  );
 
   const onLayout = function (event: LayoutChangeEvent) {
     const { layout } = event.nativeEvent;
@@ -123,32 +128,33 @@ export const SegmentedControl = ({
 
   const animatedViewStyles: ViewStyle = {
     backgroundColor: isIOS ? iosThumbColor : backgroundColor,
-    width: animatedSegmentWidth.current,
+    width: segmentRect?.width ?? 0,
     transform: [{ translateX: animatedTranslateX.current }],
   };
 
   useEffect(() => {
     Animated.timing(themeAnimation.current, {
-      useNativeDriver: false,
+      useNativeDriver: true,
       toValue: colorScheme === 'dark' ? 1 : 0,
-      duration: 50,
+      duration: reduceMotion ? 0 : 50,
     }).start();
-  }, [colorScheme]);
+  }, [colorScheme, reduceMotion]);
 
   useEffect(() => {
     if (segmentRect && data.length) {
-      const width = segmentRect.width;
-      animatedSegmentWidth.current.setValue(width);
+      // The thumb rests on the start edge, so it travels towards the left in RTL.
+      const toValue = segmentRect.width * selectedIndex * (I18nManager.isRTL ? -1 : 1) || 0;
 
-      Animated.spring(animatedTranslateX.current, {
-        useNativeDriver: false,
-        toValue: width * selectedIndex,
-      }).start();
+      if (reduceMotion) {
+        Animated.timing(animatedTranslateX.current, { useNativeDriver: true, toValue, duration: 0 }).start();
+      } else {
+        Animated.spring(animatedTranslateX.current, { useNativeDriver: true, toValue }).start();
+      }
     }
-  }, [segmentRect, selectedIndex, data]);
+  }, [segmentRect, selectedIndex, data, reduceMotion]);
 
   return (
-    <SegmentedControlContainer design={design} {...props}>
+    <SegmentedControlContainer design={design} accessibilityRole="tablist" {...props}>
       <View style={styles.segmentContainer}>
         <Animated.View
           style={[styles.animatedSegmentContainer, animatedViewStyles, isIOS && styles.iosThumb, animatedSegmentStyle]}
@@ -159,6 +165,7 @@ export const SegmentedControl = ({
             design={design}
             onPress={segmentedItemHandler}
             data={value}
+            selected={index === selectedIndex}
             index={index}
             key={index}
             headingStyles={getSegmentItemHeadingStyle(index)}

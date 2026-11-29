@@ -16,6 +16,7 @@ export const CardHeader = React.forwardRef<View, CardHeaderProps>(({ children, s
       ref={ref}
       style={[...(isIOS ? [cardHeaderIOSStyles] : []), cardHeaderThemeConfig?.style, getStyleFromProps(), style]}
       sx={sx}
+      accessibilityRole="header"
       {...props}>
       {children}
     </Box>

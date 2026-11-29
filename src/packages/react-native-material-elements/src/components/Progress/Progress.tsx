@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, ColorValue, DimensionValue, I18nManager, LayoutChangeEvent, StyleSheet, View } from 'react-native';
-import { useRestyle } from '../../hooks';
+import { useReducedMotion, useRestyle } from '../../hooks';
 import { Design, useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { StyledProps } from '../../libraries/style/styleTypes';
 import { Theme } from '../../libraries/types';
@@ -79,7 +79,8 @@ export interface ProgressBarIndicatorStylesParams
 const INDETERMINATE_DURATION = 2000;
 const INDETERMINATE_MAX_WIDTH = 0.6;
 const IOS_PROGRESS_HEIGHT = 4;
-const { isRTL } = I18nManager;
+const PROGRESS_MIN = 0;
+const PROGRESS_MAX = 100;
 
 export const ProgressBar = React.forwardRef<View, ProgressBarProps>(
   (
@@ -103,6 +104,8 @@ export const ProgressBar = React.forwardRef<View, ProgressBarProps>(
     const themeColors = useThemeColorsSelector();
     const design = useDesign(designProp);
     const iosColors = useIOSColors();
+    const reduceMotion = useReducedMotion();
+    const isRTL = I18nManager.isRTL;
     const isIOS = design === 'ios';
     const variant = variantProp ?? 'secondary';
     const height = heightProp ?? (isIOS ? IOS_PROGRESS_HEIGHT : 9);
@@ -142,7 +145,15 @@ export const ProgressBar = React.forwardRef<View, ProgressBarProps>(
     }, [isIOS, iosColors.blue, themeColors, variant, variantProp, backgroundColor]);
 
     const startAnimation = useCallback(() => {
-      if (indeterminate) {
+      if (reduceMotion) {
+        // Without motion the indeterminate bar is a static partial fill
+        Animated.timing(animatedWidth, {
+          toValue: indeterminate ? 0.5 : progress || 0,
+          duration: 0,
+          useNativeDriver: true,
+          isInteraction: false,
+        }).start();
+      } else if (indeterminate) {
         indeterminateAnimation.current ??= Animated.timing(animatedWidth, {
           duration: INDETERMINATE_DURATION,
           toValue: 1,
@@ -160,7 +171,7 @@ export const ProgressBar = React.forwardRef<View, ProgressBarProps>(
           isInteraction: false,
         }).start();
       }
-    }, [animatedWidth, indeterminate, progress]);
+    }, [animatedWidth, indeterminate, progress, reduceMotion]);
 
     useEffect(() => {
       startAnimation();
@@ -171,6 +182,15 @@ export const ProgressBar = React.forwardRef<View, ProgressBarProps>(
         startAnimation();
       }
     }, [prevWidth, startAnimation]);
+
+    const accessibilityValue = useMemo(
+      () => ({
+        min: PROGRESS_MIN,
+        max: PROGRESS_MAX,
+        ...(!indeterminate && { now: Math.round(Math.min(Math.max(progress || 0, 0), 1) * PROGRESS_MAX) }),
+      }),
+      [indeterminate, progress],
+    );
 
     const onLayout = (event: LayoutChangeEvent) => {
       setPrevWidth(width);
@@ -211,10 +231,17 @@ export const ProgressBar = React.forwardRef<View, ProgressBarProps>(
       };
 
       return [{ translateX: getTranslateX() }, { scaleX: getScaleX() }];
-    }, [animatedWidth, indeterminate, width]);
+    }, [animatedWidth, indeterminate, width, isRTL]);
 
     return (
-      <View onLayout={onLayout} accessible testID={testID} ref={ref} {...rest}>
+      <View
+        onLayout={onLayout}
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityValue={accessibilityValue}
+        testID={testID}
+        ref={ref}
+        {...rest}>
         <AnimatedView style={[styles.container, progressBarContainerStyles, getStyleFromProps(), style]}>
           {width ? (
             <AnimatedView

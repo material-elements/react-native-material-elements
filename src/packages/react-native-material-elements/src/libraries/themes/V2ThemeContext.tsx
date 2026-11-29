@@ -1,4 +1,4 @@
-import _ from 'lodash';
+import merge from 'lodash/merge';
 import React, { useMemo } from 'react';
 import { ColorSchemeName, useColorScheme } from 'react-native';
 import { createContext, useContext } from 'use-context-selector';
@@ -77,7 +77,7 @@ export const createColorShades = <T extends string>({
 export const createThemeDimensions = (
   dimensions: CreateThemeDimensions,
   themeVersion?: ThemeVersion,
-): CreateThemeDimensionsReturnValues => _.merge({}, getThemeVersion(themeVersion).dimensions, dimensions);
+): CreateThemeDimensionsReturnValues => merge({}, getThemeVersion(themeVersion).dimensions, dimensions);
 
 /**
  * Function to create a theme based on the specified mode (light or dark) and additional theme configurations.
@@ -104,7 +104,7 @@ export const createThemeDimensions = (
 export const createTheme = function <T>(mode: ColorSchemeName, theme: CreateThemeType & T, themeVersion?: ThemeVersion) {
   const { light, dark } = getThemeVersion(themeVersion);
   const isLightTheme = mode === 'light';
-  return _.merge({}, isLightTheme ? light : dark, theme);
+  return merge({}, isLightTheme ? light : dark, theme);
 };
 
 /**

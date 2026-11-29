@@ -472,3 +472,27 @@ describe('Text component ios design', () => {
     expect(getByText('material').props.style).not.toEqual(expect.objectContaining({ fontWeight: '400' }));
   });
 });
+
+describe('Text accessibility', () => {
+  it('should expose the h1 and h2 variations as headers and let the consumer override the role', () => {
+    const { getByText } = render(
+      <>
+        <Text variation="h1">Title</Text>
+        <Text variation="h2" accessibilityRole="text">
+          Sub
+        </Text>
+        <Text variation="body1">Body</Text>
+      </>,
+    );
+
+    expect(getByText('Title').props.accessibilityRole).toBe('header');
+    expect(getByText('Sub').props.accessibilityRole).toBe('text');
+    expect(getByText('Body').props.accessibilityRole).toBeUndefined();
+  });
+
+  it('should announce the error helper text through a live region', () => {
+    const { getByText } = render(<FormHelperText error>Required</FormHelperText>);
+
+    expect(getByText('Required').props.accessibilityLiveRegion).toBe('assertive');
+  });
+});

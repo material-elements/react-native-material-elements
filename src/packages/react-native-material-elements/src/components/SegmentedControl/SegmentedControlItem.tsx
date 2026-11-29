@@ -4,7 +4,7 @@ import { BaseButton } from '../Button';
 import { BaseButtonProps } from '../types';
 import { Text } from '../Typography';
 import { styles } from './SegmentedControl.styles';
-import _ from 'lodash';
+import omit from 'lodash/omit';
 
 export type SegmentedControlDataInterface =
   | string
@@ -34,6 +34,8 @@ export interface SegmentedControlItemProps extends Omit<BaseButtonProps, 'ref' |
   headingStyles?: TextStyle;
   /** Segment wrapper container styles */
   segmentItemContainerStyles?: StyleProp<ViewStyle>;
+  /** Whether this segment is the selected one */
+  selected?: boolean;
 }
 
 export const SegmentedControlItem = ({
@@ -43,6 +45,8 @@ export const SegmentedControlItem = ({
   style: segmentItemStyle,
   onPress: onPressHandler,
   segmentItemContainerStyles,
+  selected = false,
+  accessibilityState,
   ...props
 }: SegmentedControlItemProps) => {
   const onPress = () => {
@@ -50,7 +54,7 @@ export const SegmentedControlItem = ({
       if (typeof data === 'string' || typeof data === 'number') {
         onPressHandler(data, index);
       } else {
-        onPressHandler(_.omit(data, ['endIcon', 'startIcon', 'startIconContainerStyles', 'endIconContainerStyles']), index);
+        onPressHandler(omit(data, ['endIcon', 'startIcon', 'startIconContainerStyles', 'endIconContainerStyles']), index);
       }
     }
   };
@@ -70,6 +74,8 @@ export const SegmentedControlItem = ({
     return null;
   }, [data, headingStyles, segmentItemContainerStyles]);
 
+  const accessibilityLabel = (typeof data === 'object' ? data.title : String(data)) || undefined;
+
   return (
     <BaseButton
       buttonContainerStyle={styles.item}
@@ -77,6 +83,9 @@ export const SegmentedControlItem = ({
       disableScaleAnimation
       onPress={onPress}
       disableRipple
+      accessibilityRole="tab"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ selected, ...accessibilityState }}
       {...props}>
       {renderValue()}
     </BaseButton>

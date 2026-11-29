@@ -1,5 +1,5 @@
 import React, { createRef } from 'react';
-import { ScrollView, StyleSheet, Text as RnText } from 'react-native';
+import { I18nManager, ScrollView, StyleSheet, Text as RnText } from 'react-native';
 import { Breadcrumbs, BreadcrumbItem } from '../src';
 import { getBreadcrumbEntries } from '../src/components/Breadcrumbs/utils';
 import { fireEvent, render } from './test-utils';
@@ -261,5 +261,38 @@ describe('Breadcrumbs', () => {
         });
       });
     });
+  });
+});
+
+describe('Breadcrumbs accessibility and RTL', () => {
+  // isRTL is a plain value in the RN mock, expose it as a getter so it can be spied on
+  beforeAll(() => {
+    Object.defineProperty(I18nManager, 'isRTL', { get: () => false, configurable: true });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  const items: BreadcrumbItem[] = [
+    { label: 'Home', onPress: jest.fn() },
+    { label: 'Library', accessibilityLabel: 'Library page' },
+  ];
+
+  it('should label the links and the current page and enlarge the touch target', () => {
+    const { getByTestId } = render(<Breadcrumbs items={items} />);
+
+    const link = getByTestId('breadcrumbs-test-id-item-0');
+    expect(link.props.accessibilityRole).toBe('link');
+    expect(link.props.accessibilityLabel).toBe('Home');
+    expect(link.props.hitSlop).toBeTruthy();
+    expect(getByTestId('breadcrumbs-test-id-item-1').props.accessibilityLabel).toBe('Library page');
+  });
+
+  it('should mirror the default iOS separator in RTL', () => {
+    jest.spyOn(I18nManager, 'isRTL', 'get').mockReturnValue(true);
+    const { getByText } = render(<Breadcrumbs items={items} design="ios" />);
+
+    expect(getByText('‹')).toBeTruthy();
   });
 });

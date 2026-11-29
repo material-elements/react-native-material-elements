@@ -1,0 +1,48 @@
+name: E2E Android
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 * * 1'
+  pull_request:
+    types: [labeled]
+jobs:
+  e2e-android:
+    if: github.event_name != 'pull_request' || github.event.label.name == 'run-e2e'
+    name: Detox Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build app
+        run: yarn e2e:build:android
+
+      - name: Run Detox on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          avd-name: Detox_API_34
+          script: yarn e2e:android --headless --cleanup
+        env:
+          CI: true
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: detox-artifacts-android
+          path: e2e/artifacts

@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import {
   AccessibilityActionEvent,
   GestureResponderEvent,
+  I18nManager,
   LayoutChangeEvent,
   PanResponder,
   PanResponderGestureState,
@@ -21,6 +22,7 @@ import {
   useThemeFontSelector,
 } from '../../libraries';
 import { generateElementStyles } from '../../utils';
+import { getMinTouchTargetHitSlop } from '../Button/touchTarget';
 import { LABEL_WIDTH, MARK_SIZE, SLIDER_METRICS, styles } from './Slider.styles';
 import { SliderProps, SliderValue } from './Slider.types';
 import {
@@ -61,6 +63,10 @@ export const Slider = React.forwardRef<View, SliderProps>(
       testID = 'slider',
       onLayout,
       accessibilityLabel,
+      accessibilityRole,
+      accessibilityState,
+      accessibilityValue,
+      hitSlop,
       ...props
     },
     ref,
@@ -98,6 +104,9 @@ export const Slider = React.forwardRef<View, SliderProps>(
     const latest = useRef(snapshot);
     latest.current = snapshot;
     const drag = useRef({ active: false, thumb: 0, startPosition: 0, values: [] as number[] });
+
+    // Positions are measured from the start edge, so touches are mirrored in RTL.
+    const toStartPosition = (x: number) => (I18nManager.isRTL ? latest.current.width - x : x);
 
     const positionToValue = (position: number) => {
       const { width: layoutWidth, thumb, min: lower, max: upper, step: stepSize } = latest.current;
@@ -155,7 +164,7 @@ export const Slider = React.forwardRef<View, SliderProps>(
         onMoveShouldSetPanResponder: () => !latest.current.disabled,
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: (event: GestureResponderEvent) => {
-          const position = event.nativeEvent.locationX;
+          const position = toStartPosition(event.nativeEvent.locationX);
           const thumb = pickThumb(position);
           const base = latest.current.values;
           drag.current = { active: true, thumb, startPosition: position, values: base };
@@ -165,7 +174,8 @@ export const Slider = React.forwardRef<View, SliderProps>(
         onPanResponderMove: (_event: GestureResponderEvent, gesture: PanResponderGestureState) => {
           const { active, thumb, startPosition, values: base } = drag.current;
           if (active) {
-            drag.current.values = commit(base, thumb, positionToValue(startPosition + gesture.dx)) ?? base;
+            drag.current.values =
+              commit(base, thumb, positionToValue(startPosition + (I18nManager.isRTL ? -gesture.dx : gesture.dx))) ?? base;
           }
         },
         onPanResponderRelease: finishDrag,
@@ -204,7 +214,7 @@ export const Slider = React.forwardRef<View, SliderProps>(
     const renderThumb = (item: number, index: number) => {
       const isLabelVisible = showValue || (!isIOS && activeThumb === index);
       const thumbStyle: ViewStyle = {
-        left: centers[index] - metrics.thumb / 2,
+        start: centers[index] - metrics.thumb / 2,
         top: (metrics.height - metrics.thumb) / 2,
         width: metrics.thumb,
         height: metrics.thumb,
@@ -229,7 +239,7 @@ export const Slider = React.forwardRef<View, SliderProps>(
           {isLabelVisible && (
             <View
               testID={`${testID}-label-${index}`}
-              style={[styles.labelWrapper, { bottom: metrics.thumb + 4, left: (metrics.thumb - LABEL_WIDTH) / 2 }]}>
+              style={[styles.labelWrapper, { bottom: metrics.thumb + 4, start: (metrics.thumb - LABEL_WIDTH) / 2 }]}>
               <View style={isIOS ? undefined : [styles.bubble, { backgroundColor: activeColor }]}>
                 <Text
                   allowFontScaling={false}
@@ -260,10 +270,14 @@ export const Slider = React.forwardRef<View, SliderProps>(
           sx && generateElementStyles(sx),
         ]}
         accessible={!isRange}
-        accessibilityRole={isRange ? undefined : 'adjustable'}
+        accessibilityRole={accessibilityRole ?? (isRange ? undefined : 'adjustable')}
         accessibilityLabel={accessibilityLabel}
-        accessibilityState={{ disabled }}
-        accessibilityValue={isRange ? undefined : { min: bounds.min, max: bounds.max, now: values[0], text: format(values[0]) }}
+        accessibilityState={{ disabled, ...accessibilityState }}
+        accessibilityValue={
+          accessibilityValue ??
+          (isRange ? undefined : { min: bounds.min, max: bounds.max, now: values[0], text: format(values[0]) })
+        }
+        hitSlop={hitSlop ?? getMinTouchTargetHitSlop(width, metrics.height)}
         accessibilityActions={isRange ? undefined : [{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={isRange ? undefined : handleAccessibilityAction(0)}
         onLayout={handleLayout}
@@ -282,7 +296,7 @@ export const Slider = React.forwardRef<View, SliderProps>(
               styles.fill,
               {
                 top: trackTop,
-                left: fillStart,
+                start: fillStart,
                 width: Math.max(fillEnd - fillStart, 0),
                 height: metrics.track,
                 borderRadius: metrics.track / 2,
@@ -301,7 +315,7 @@ export const Slider = React.forwardRef<View, SliderProps>(
                 style={[
                   styles.mark,
                   {
-                    left: position - MARK_SIZE / 2,
+                    start: position - MARK_SIZE / 2,
                     top: (metrics.height - MARK_SIZE) / 2,
                     backgroundColor: markColor,
                   },

@@ -11,6 +11,7 @@ import {
   TextInputSubmitEditingEventData,
   View,
 } from 'react-native';
+import { useReducedMotion } from '../../hooks';
 import { IOS_PRESSED_OPACITY, useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { Box } from '../Box';
 import { Text } from '../Typography';
@@ -19,6 +20,9 @@ import { SearchBarProps } from './SearchBar.types';
 import { ClearIcon, SearchIcon } from './SearchBarIcons';
 
 const CANCEL_ANIMATION_DURATION = 200;
+// the clear icon is 16-18px, 14px on each side reaches the 44x44 minimum touch target
+const CLEAR_BUTTON_HIT_SLOP = 14;
+const CANCEL_BUTTON_HIT_SLOP = { top: 4, bottom: 4 };
 
 export const SearchBar = React.forwardRef<TextInput, SearchBarProps>(
   (
@@ -50,6 +54,7 @@ export const SearchBar = React.forwardRef<TextInput, SearchBarProps>(
     const colors = useThemeColorsSelector();
     const iosColors = useIOSColors();
     const isIOS = useDesign(design) === 'ios';
+    const reducedMotion = useReducedMotion();
     const inputRef = useRef<TextInput>(null);
     const [internalText, setInternalText] = useState(defaultValue);
     const [cancelActive, setCancelActive] = useState(false);
@@ -68,11 +73,12 @@ export const SearchBar = React.forwardRef<TextInput, SearchBarProps>(
     useEffect(() => {
       Animated.timing(progress, {
         toValue: cancelActive ? 1 : 0,
-        duration: CANCEL_ANIMATION_DURATION,
+        duration: reducedMotion ? 0 : CANCEL_ANIMATION_DURATION,
         easing: Easing.out(Easing.ease),
+        // animates the width of the cancel button, a layout property
         useNativeDriver: false,
       }).start();
-    }, [cancelActive, progress]);
+    }, [cancelActive, progress, reducedMotion]);
 
     const updateText = (next: string) => {
       if (value === undefined) {
@@ -134,6 +140,7 @@ export const SearchBar = React.forwardRef<TextInput, SearchBarProps>(
             selectionColor={searchColors.tint}
             cursorColor={searchColors.tint}
             accessibilityLabel={placeholder}
+            accessibilityState={{ disabled, busy: loading }}
             returnKeyType="search"
             autoCapitalize="none"
             autoCorrect={false}
@@ -154,6 +161,7 @@ export const SearchBar = React.forwardRef<TextInput, SearchBarProps>(
                   size="small"
                   color={searchColors.icon}
                   accessibilityRole="progressbar"
+                  accessibilityLabel="Loading"
                 />
               )}
               {hasText && !disabled && (
@@ -161,7 +169,7 @@ export const SearchBar = React.forwardRef<TextInput, SearchBarProps>(
                   testID={`${testID}-clear-button`}
                   accessibilityRole="button"
                   accessibilityLabel="Clear text"
-                  hitSlop={8}
+                  hitSlop={CLEAR_BUTTON_HIT_SLOP}
                   onPress={handleClear}
                   style={({ pressed }) => isIOS && pressed && { opacity: IOS_PRESSED_OPACITY }}>
                   <ClearIcon
@@ -185,6 +193,8 @@ export const SearchBar = React.forwardRef<TextInput, SearchBarProps>(
               testID={`${testID}-cancel-button`}
               accessibilityRole="button"
               accessibilityLabel={cancelText}
+              accessibilityState={{ disabled: !cancelActive }}
+              hitSlop={CANCEL_BUTTON_HIT_SLOP}
               disabled={!cancelActive}
               onPress={handleCancel}
               onLayout={(event: LayoutChangeEvent) => cancelWidth.setValue(event.nativeEvent.layout.width)}

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, LayoutChangeEvent, StyleSheet, View } from 'react-native';
+import { useReducedMotion } from '../../hooks';
 import { useDesign } from '../../libraries';
 import { generateElementStyles } from '../../utils';
 import { CollapseProps } from './Collapse.types';
@@ -33,6 +34,7 @@ export const Collapse = React.forwardRef<View, CollapseProps>(
     ref,
   ) => {
     const isIOS = useDesign(design) === 'ios';
+    const reducedMotion = useReducedMotion();
     const expanded = open ?? isOpen ?? false;
     const minHeight = isValidNumber(collapsedHeight) ? collapsedHeight : 0;
     const animationDuration = isValidNumber(duration) ? duration : isIOS ? IOS_COLLAPSE_DURATION : MATERIAL_COLLAPSE_DURATION;
@@ -61,8 +63,9 @@ export const Collapse = React.forwardRef<View, CollapseProps>(
 
       const animation = Animated.timing(progress, {
         toValue: expanded ? 1 : 0,
-        duration: animationDuration,
+        duration: reducedMotion ? 0 : animationDuration,
         easing,
+        // height is a layout property and cannot run on the native driver
         useNativeDriver: false,
       });
       animation.start(({ finished }) => {
@@ -91,12 +94,12 @@ export const Collapse = React.forwardRef<View, CollapseProps>(
 
     return (
       <Animated.View
-        {...props}
-        ref={ref as React.Ref<any>}
+        ref={ref as React.Ref<View>}
         testID={testID}
         accessibilityState={{ expanded }}
         accessibilityElementsHidden={isHidden}
         importantForAccessibility={isHidden ? 'no-hide-descendants' : 'auto'}
+        {...props}
         style={[styles.container, { height }, style, sx && generateElementStyles(sx)]}>
         <View testID={`${testID}-content`} onLayout={handleContentLayout} style={[styles.content, contentStyle]}>
           {(isMounted || !unmountOnExit) && children}
@@ -115,7 +118,7 @@ const styles = StyleSheet.create({
   content: {
     position: 'absolute',
     top: 0,
-    left: 0,
-    right: 0,
+    start: 0,
+    end: 0,
   },
 });

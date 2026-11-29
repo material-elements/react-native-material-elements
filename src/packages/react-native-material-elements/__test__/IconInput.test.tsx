@@ -93,3 +93,13 @@ describe('IconInput ios design', () => {
     expect(StyleSheet.flatten(getByTestId('material-wrapper').props.style).borderRadius).toBeUndefined();
   });
 });
+
+describe('IconInput accessibility', () => {
+  it('should fall back to the label then the placeholder for the accessibility label', () => {
+    const { getByTestId, rerender } = render(<IconInput testID="input" label="Email" placeholder="you@mail.com" />);
+    expect(getByTestId('input').props.accessibilityLabel).toBe('Email');
+
+    rerender(<IconInput testID="input" placeholder="you@mail.com" />);
+    expect(getByTestId('input').props.accessibilityLabel).toBe('you@mail.com');
+  });
+});

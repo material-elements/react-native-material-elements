@@ -2,6 +2,14 @@
 
 exports[`ProgressBar component should render correctly with default props 1`] = `
 <View
+  accessibilityRole="progressbar"
+  accessibilityValue={
+    {
+      "max": 100,
+      "min": 0,
+      "now": 20,
+    }
+  }
   accessible={true}
   onLayout={[Function]}
 >

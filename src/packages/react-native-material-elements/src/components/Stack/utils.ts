@@ -22,6 +22,6 @@ export const getStackInnerContainerStyles = ({
 
   return {
     ...(applyToSpacing && { marginTop: spacing }),
-    ...(applyLeftSpacing && { marginLeft: spacing }),
+    ...(applyLeftSpacing && { marginStart: spacing }),
   };
 };

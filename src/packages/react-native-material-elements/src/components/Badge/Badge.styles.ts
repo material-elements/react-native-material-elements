@@ -23,8 +23,8 @@ export const iosBadgeStyles = ({ colors, variant, backgroundColor }: IOSBadgeSty
     minWidth: size,
     minHeight: size,
     borderRadius: iosRadius.pill,
-    paddingLeft: isDotVariation ? 0 : 5,
-    paddingRight: isDotVariation ? 0 : 5,
+    paddingStart: isDotVariation ? 0 : 5,
+    paddingEnd: isDotVariation ? 0 : 5,
     paddingTop: 0,
     paddingBottom: 0,
   };
@@ -48,8 +48,8 @@ export const placeBadgeBasedPosition = ({ anchorOrigin, variant }: PlaceBadgeBas
   const placement = isDotVariation ? 0 : -4;
 
   const baseStyles: ViewStyle = {
-    ...(anchorOrigin?.horizontal === 'left' && { left: placement }),
-    ...(anchorOrigin?.horizontal === 'right' && { right: placement }),
+    ...(anchorOrigin?.horizontal === 'left' && { start: placement }),
+    ...(anchorOrigin?.horizontal === 'right' && { end: placement }),
     ...(anchorOrigin?.vertical === 'top' && { top: placement }),
     ...(anchorOrigin?.vertical === 'bottom' && { bottom: placement }),
   };

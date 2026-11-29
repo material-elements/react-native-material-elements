@@ -10,12 +10,14 @@ exports[`DropDown Component should render correctly 1`] = `
   }
 >
   <View
+    accessibilityLabel="Drop down"
+    accessibilityRole="combobox"
     accessibilityState={
       {
         "busy": undefined,
         "checked": undefined,
         "disabled": undefined,
-        "expanded": undefined,
+        "expanded": false,
         "selected": undefined,
       }
     }
@@ -24,7 +26,7 @@ exports[`DropDown Component should render correctly 1`] = `
         "max": undefined,
         "min": undefined,
         "now": undefined,
-        "text": undefined,
+        "text": "",
       }
     }
     accessible={true}
@@ -65,9 +67,9 @@ exports[`DropDown Component should render correctly 1`] = `
         style={
           {
             "backgroundColor": "#ffffff",
-            "left": 8,
             "paddingHorizontal": 8,
             "position": "absolute",
+            "start": 8,
             "top": "50%",
             "transform": [
               {
@@ -82,6 +84,7 @@ exports[`DropDown Component should render correctly 1`] = `
         }
       >
         <Text
+          accessible={false}
           collapsable={false}
           onLayout={[Function]}
           style={
@@ -96,6 +99,13 @@ exports[`DropDown Component should render correctly 1`] = `
         </Text>
       </View>
       <TextInput
+        accessibilityLabel="Drop down"
+        accessibilityState={
+          {
+            "busy": false,
+            "disabled": true,
+          }
+        }
         editable={false}
         onBlur={[Function]}
         onFocus={[Function]}
@@ -136,8 +146,10 @@ exports[`DropDownListContainer component should render properly with default pro
         "selected": undefined,
       }
     }
-    accessible={true}
+    accessibilityViewIsModal={true}
+    accessible={false}
     focusable={true}
+    onAccessibilityAction={[Function]}
     onClick={[Function]}
     onResponderGrant={[Function]}
     onResponderMove={[Function]}
@@ -179,7 +191,10 @@ exports[`DropDownListContainer component should render properly with default pro
       }
     >
       <View
+        accessibilityRole="menu"
+        accessibilityViewIsModal={true}
         collapsable={false}
+        importantForAccessibility="yes"
         style={
           {
             "backgroundColor": "#F5F5F5",
@@ -249,8 +264,10 @@ exports[`DropDownListContainer component should render the search bar component 
         "selected": undefined,
       }
     }
-    accessible={true}
+    accessibilityViewIsModal={true}
+    accessible={false}
     focusable={true}
+    onAccessibilityAction={[Function]}
     onClick={[Function]}
     onResponderGrant={[Function]}
     onResponderMove={[Function]}
@@ -292,7 +309,10 @@ exports[`DropDownListContainer component should render the search bar component 
       }
     >
       <View
+        accessibilityRole="menu"
+        accessibilityViewIsModal={true}
         collapsable={false}
+        importantForAccessibility="yes"
         style={
           {
             "backgroundColor": "#424242",
@@ -337,6 +357,14 @@ exports[`DropDownListContainer component should render the search bar component 
             }
           >
             <TextInput
+              accessibilityLabel="Search"
+              accessibilityRole="search"
+              accessibilityState={
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }
               editable={true}
               onBlur={[Function]}
               onChangeText={[Function]}
@@ -481,13 +509,15 @@ exports[`DropDownListContainer component should render the search bar component 
                       }
                     >
                       <View
+                        accessibilityLabel="First Item"
+                        accessibilityRole="menuitem"
                         accessibilityState={
                           {
                             "busy": undefined,
                             "checked": undefined,
-                            "disabled": undefined,
+                            "disabled": false,
                             "expanded": undefined,
-                            "selected": undefined,
+                            "selected": false,
                           }
                         }
                         accessible={true}
@@ -504,6 +534,8 @@ exports[`DropDownListContainer component should render the search bar component 
                         pointerEvents="box-only"
                         style={
                           {
+                            "accessibilityLabel": "First Item",
+                            "accessibilityRole": "menuitem",
                             "display": "flex",
                             "flexDirection": "row",
                             "minHeight": undefined,
@@ -541,8 +573,8 @@ exports[`DropDownListContainer component should render the search bar component 
                                   {
                                     "alignItems": "flex-start",
                                     "paddingBottom": 5,
-                                    "paddingLeft": 15,
-                                    "paddingRight": 15,
+                                    "paddingEnd": 15,
+                                    "paddingStart": 15,
                                     "paddingTop": 5,
                                   },
                                   {},
@@ -648,13 +680,15 @@ exports[`DropDownListContainer component should render the search bar component 
                       }
                     >
                       <View
+                        accessibilityLabel="Second Item"
+                        accessibilityRole="menuitem"
                         accessibilityState={
                           {
                             "busy": undefined,
                             "checked": undefined,
-                            "disabled": undefined,
+                            "disabled": false,
                             "expanded": undefined,
-                            "selected": undefined,
+                            "selected": false,
                           }
                         }
                         accessible={true}
@@ -671,6 +705,8 @@ exports[`DropDownListContainer component should render the search bar component 
                         pointerEvents="box-only"
                         style={
                           {
+                            "accessibilityLabel": "Second Item",
+                            "accessibilityRole": "menuitem",
                             "display": "flex",
                             "flexDirection": "row",
                             "minHeight": undefined,
@@ -708,8 +744,8 @@ exports[`DropDownListContainer component should render the search bar component 
                                   {
                                     "alignItems": "flex-start",
                                     "paddingBottom": 5,
-                                    "paddingLeft": 15,
-                                    "paddingRight": 15,
+                                    "paddingEnd": 15,
+                                    "paddingStart": 15,
                                     "paddingTop": 5,
                                   },
                                   {},
@@ -815,13 +851,15 @@ exports[`DropDownListContainer component should render the search bar component 
                       }
                     >
                       <View
+                        accessibilityLabel="Third Item"
+                        accessibilityRole="menuitem"
                         accessibilityState={
                           {
                             "busy": undefined,
                             "checked": undefined,
-                            "disabled": undefined,
+                            "disabled": false,
                             "expanded": undefined,
-                            "selected": undefined,
+                            "selected": false,
                           }
                         }
                         accessible={true}
@@ -838,6 +876,8 @@ exports[`DropDownListContainer component should render the search bar component 
                         pointerEvents="box-only"
                         style={
                           {
+                            "accessibilityLabel": "Third Item",
+                            "accessibilityRole": "menuitem",
                             "display": "flex",
                             "flexDirection": "row",
                             "minHeight": undefined,
@@ -875,8 +915,8 @@ exports[`DropDownListContainer component should render the search bar component 
                                   {
                                     "alignItems": "flex-start",
                                     "paddingBottom": 5,
-                                    "paddingLeft": 15,
-                                    "paddingRight": 15,
+                                    "paddingEnd": 15,
+                                    "paddingStart": 15,
                                     "paddingTop": 5,
                                   },
                                   {},
@@ -982,13 +1022,15 @@ exports[`DropDownListContainer component should render the search bar component 
                       }
                     >
                       <View
+                        accessibilityLabel="Four Item"
+                        accessibilityRole="menuitem"
                         accessibilityState={
                           {
                             "busy": undefined,
                             "checked": undefined,
-                            "disabled": undefined,
+                            "disabled": false,
                             "expanded": undefined,
-                            "selected": undefined,
+                            "selected": false,
                           }
                         }
                         accessible={true}
@@ -1005,6 +1047,8 @@ exports[`DropDownListContainer component should render the search bar component 
                         pointerEvents="box-only"
                         style={
                           {
+                            "accessibilityLabel": "Four Item",
+                            "accessibilityRole": "menuitem",
                             "display": "flex",
                             "flexDirection": "row",
                             "minHeight": undefined,
@@ -1042,8 +1086,8 @@ exports[`DropDownListContainer component should render the search bar component 
                                   {
                                     "alignItems": "flex-start",
                                     "paddingBottom": 5,
-                                    "paddingLeft": 15,
-                                    "paddingRight": 15,
+                                    "paddingEnd": 15,
+                                    "paddingStart": 15,
                                     "paddingTop": 5,
                                   },
                                   {},
@@ -1149,13 +1193,15 @@ exports[`DropDownListContainer component should render the search bar component 
                       }
                     >
                       <View
+                        accessibilityLabel="Five Item"
+                        accessibilityRole="menuitem"
                         accessibilityState={
                           {
                             "busy": undefined,
                             "checked": undefined,
-                            "disabled": undefined,
+                            "disabled": false,
                             "expanded": undefined,
-                            "selected": undefined,
+                            "selected": false,
                           }
                         }
                         accessible={true}
@@ -1172,6 +1218,8 @@ exports[`DropDownListContainer component should render the search bar component 
                         pointerEvents="box-only"
                         style={
                           {
+                            "accessibilityLabel": "Five Item",
+                            "accessibilityRole": "menuitem",
                             "display": "flex",
                             "flexDirection": "row",
                             "minHeight": undefined,
@@ -1209,8 +1257,8 @@ exports[`DropDownListContainer component should render the search bar component 
                                   {
                                     "alignItems": "flex-start",
                                     "paddingBottom": 5,
-                                    "paddingLeft": 15,
-                                    "paddingRight": 15,
+                                    "paddingEnd": 15,
+                                    "paddingStart": 15,
                                     "paddingTop": 5,
                                   },
                                   {},
@@ -1316,13 +1364,15 @@ exports[`DropDownListContainer component should render the search bar component 
                       }
                     >
                       <View
+                        accessibilityLabel="Six Item"
+                        accessibilityRole="menuitem"
                         accessibilityState={
                           {
                             "busy": undefined,
                             "checked": undefined,
-                            "disabled": undefined,
+                            "disabled": false,
                             "expanded": undefined,
-                            "selected": undefined,
+                            "selected": false,
                           }
                         }
                         accessible={true}
@@ -1339,6 +1389,8 @@ exports[`DropDownListContainer component should render the search bar component 
                         pointerEvents="box-only"
                         style={
                           {
+                            "accessibilityLabel": "Six Item",
+                            "accessibilityRole": "menuitem",
                             "display": "flex",
                             "flexDirection": "row",
                             "minHeight": undefined,
@@ -1376,8 +1428,8 @@ exports[`DropDownListContainer component should render the search bar component 
                                   {
                                     "alignItems": "flex-start",
                                     "paddingBottom": 5,
-                                    "paddingLeft": 15,
-                                    "paddingRight": 15,
+                                    "paddingEnd": 15,
+                                    "paddingStart": 15,
                                     "paddingTop": 5,
                                   },
                                   {},
@@ -1483,13 +1535,15 @@ exports[`DropDownListContainer component should render the search bar component 
                       }
                     >
                       <View
+                        accessibilityLabel="Seven Item"
+                        accessibilityRole="menuitem"
                         accessibilityState={
                           {
                             "busy": undefined,
                             "checked": undefined,
-                            "disabled": undefined,
+                            "disabled": false,
                             "expanded": undefined,
-                            "selected": undefined,
+                            "selected": false,
                           }
                         }
                         accessible={true}
@@ -1506,6 +1560,8 @@ exports[`DropDownListContainer component should render the search bar component 
                         pointerEvents="box-only"
                         style={
                           {
+                            "accessibilityLabel": "Seven Item",
+                            "accessibilityRole": "menuitem",
                             "display": "flex",
                             "flexDirection": "row",
                             "minHeight": undefined,
@@ -1543,8 +1599,8 @@ exports[`DropDownListContainer component should render the search bar component 
                                   {
                                     "alignItems": "flex-start",
                                     "paddingBottom": 5,
-                                    "paddingLeft": 15,
-                                    "paddingRight": 15,
+                                    "paddingEnd": 15,
+                                    "paddingStart": 15,
                                     "paddingTop": 5,
                                   },
                                   {},

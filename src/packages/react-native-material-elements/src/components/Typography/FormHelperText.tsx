@@ -11,5 +11,5 @@ export const FormHelperText = React.forwardRef<RnText, TextProps>((props, ref) =
   // iOS footnote with the secondary label color
   const iosProps: Partial<TextProps> | undefined = isIOS ? { variation: 'h6', color: iosColors.secondaryLabel } : undefined;
 
-  return <Text ref={ref} {...iosProps} {...props} />;
+  return <Text ref={ref} accessibilityLiveRegion={props.error ? 'assertive' : undefined} {...iosProps} {...props} />;
 });

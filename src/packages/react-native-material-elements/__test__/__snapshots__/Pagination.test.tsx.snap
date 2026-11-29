@@ -47,13 +47,15 @@ exports[`Pagination Component should render correctly 1`] = `
       }
     >
       <View
+        accessibilityLabel="Page 1"
+        accessibilityRole="button"
         accessibilityState={
           {
             "busy": undefined,
             "checked": undefined,
-            "disabled": undefined,
+            "disabled": false,
             "expanded": undefined,
-            "selected": undefined,
+            "selected": true,
           }
         }
         accessible={true}
@@ -139,13 +141,15 @@ exports[`Pagination Component should render correctly 1`] = `
       }
     >
       <View
+        accessibilityLabel="Page 2"
+        accessibilityRole="button"
         accessibilityState={
           {
             "busy": undefined,
             "checked": undefined,
-            "disabled": undefined,
+            "disabled": false,
             "expanded": undefined,
-            "selected": undefined,
+            "selected": false,
           }
         }
         accessible={true}
@@ -231,13 +235,15 @@ exports[`Pagination Component should render correctly 1`] = `
       }
     >
       <View
+        accessibilityLabel="Page 3"
+        accessibilityRole="button"
         accessibilityState={
           {
             "busy": undefined,
             "checked": undefined,
-            "disabled": undefined,
+            "disabled": false,
             "expanded": undefined,
-            "selected": undefined,
+            "selected": false,
           }
         }
         accessible={true}
@@ -323,13 +329,15 @@ exports[`Pagination Component should render correctly 1`] = `
       }
     >
       <View
+        accessibilityLabel="Page 4"
+        accessibilityRole="button"
         accessibilityState={
           {
             "busy": undefined,
             "checked": undefined,
-            "disabled": undefined,
+            "disabled": false,
             "expanded": undefined,
-            "selected": undefined,
+            "selected": false,
           }
         }
         accessible={true}
@@ -415,13 +423,15 @@ exports[`Pagination Component should render correctly 1`] = `
       }
     >
       <View
+        accessibilityLabel="Page 5"
+        accessibilityRole="button"
         accessibilityState={
           {
             "busy": undefined,
             "checked": undefined,
-            "disabled": undefined,
+            "disabled": false,
             "expanded": undefined,
-            "selected": undefined,
+            "selected": false,
           }
         }
         accessible={true}
@@ -493,6 +503,7 @@ exports[`Pagination Component should render correctly 1`] = `
     }
   >
     <Text
+      accessibilityRole="header"
       collapsable={false}
       style={
         {
@@ -529,13 +540,15 @@ exports[`Pagination Component should render correctly 1`] = `
       }
     >
       <View
+        accessibilityLabel="Page 10"
+        accessibilityRole="button"
         accessibilityState={
           {
             "busy": undefined,
             "checked": undefined,
-            "disabled": undefined,
+            "disabled": false,
             "expanded": undefined,
-            "selected": undefined,
+            "selected": false,
           }
         }
         accessible={true}

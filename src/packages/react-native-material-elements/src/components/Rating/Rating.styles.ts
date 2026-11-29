@@ -16,7 +16,7 @@ export const styles = StyleSheet.create({
   fill: {
     position: 'absolute',
     top: 0,
-    left: 0,
+    start: 0,
     overflow: 'hidden',
   },
   glyph: {

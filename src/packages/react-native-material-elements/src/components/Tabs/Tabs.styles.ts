@@ -32,15 +32,15 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconWrapperStart: {
-    marginRight: 8,
+    marginEnd: 8,
   },
   indicator: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     height: MATERIAL_INDICATOR_HEIGHT,
-    borderTopLeftRadius: MATERIAL_INDICATOR_HEIGHT,
-    borderTopRightRadius: MATERIAL_INDICATOR_HEIGHT,
+    borderTopStartRadius: MATERIAL_INDICATOR_HEIGHT,
+    borderTopEndRadius: MATERIAL_INDICATOR_HEIGHT,
   },
   badge: {
     alignItems: 'center',
@@ -53,10 +53,10 @@ export const styles = StyleSheet.create({
   badgeFloating: {
     position: 'absolute',
     top: -6,
-    left: '60%',
+    start: '60%',
   },
   badgeInline: {
-    marginLeft: 6,
+    marginStart: 6,
   },
   badgeText: {
     color: '#FFFFFF',

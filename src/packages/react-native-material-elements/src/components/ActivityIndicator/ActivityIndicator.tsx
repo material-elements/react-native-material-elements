@@ -5,6 +5,9 @@ import { getActivityIndicatorColor } from './ActivityIndicator.styles';
 import { useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { IOSActivityIndicator } from './IOSActivityIndicator';
 
+const LOADING_LABEL = 'Loading';
+const a11yProps = { accessibilityRole: 'progressbar', accessibilityLabel: LOADING_LABEL } as const;
+
 export const ActivityIndicator = React.forwardRef<RnActivityIndicator, ActivityIndicatorProps>(
   ({ variant = 'gray', color, switchMode = true, design: designProp, ...props }, ref) => {
     const themeColors = useThemeColorsSelector();
@@ -29,14 +32,15 @@ export const ActivityIndicator = React.forwardRef<RnActivityIndicator, ActivityI
             color={iosColor}
             animating={animating}
             hidesWhenStopped={hidesWhenStopped}
+            accessibilityLabel={LOADING_LABEL}
             {...viewProps}
           />
         );
       }
 
-      return <RnActivityIndicator ref={ref} color={iosColor} {...props} />;
+      return <RnActivityIndicator ref={ref} color={iosColor} {...a11yProps} {...props} />;
     }
 
-    return <RnActivityIndicator ref={ref} color={color ?? activityColor} {...props} />;
+    return <RnActivityIndicator ref={ref} color={color ?? activityColor} {...a11yProps} {...props} />;
   },
 );

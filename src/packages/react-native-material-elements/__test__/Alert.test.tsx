@@ -1,4 +1,4 @@
-import { StyleSheet, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, useColorScheme, View, AccessibilityInfo } from 'react-native';
 import { Alert, Button, gray, Text, yellow } from '../src';
 import { fireEvent, render } from './test-utils';
 import * as RN from 'react-native';
@@ -191,5 +191,34 @@ describe('Alert ios design', () => {
     const { getByTestId } = render(<Alert testID="alert" design="material" />, { themeProps: { design: 'ios' } });
 
     expect(flat(getByTestId('alert'))).toEqual(expect.objectContaining({ borderRadius: 6 }));
+  });
+});
+
+describe('Alert accessibility', () => {
+  beforeEach(() => {
+    (AccessibilityInfo.announceForAccessibility as jest.Mock).mockClear();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('should be an alert with a polite live region', () => {
+    const { getByTestId } = render(<Alert testID="alert" title="Saved" />);
+
+    expect(getByTestId('alert').props).toMatchObject({ accessibilityRole: 'alert', accessibilityLiveRegion: 'polite' });
+  });
+
+  it('should announce the title and the subtitle when shown', () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    render(<Alert title="Saved" subTitle="All changes stored" />);
+
+    expect(announce).toHaveBeenCalledWith('Saved. All changes stored');
+  });
+
+  it('should let the consumer override the live region', () => {
+    const { getByTestId } = render(<Alert testID="alert" title="Saved" accessibilityLiveRegion="assertive" />);
+
+    expect(getByTestId('alert').props.accessibilityLiveRegion).toBe('assertive');
   });
 });

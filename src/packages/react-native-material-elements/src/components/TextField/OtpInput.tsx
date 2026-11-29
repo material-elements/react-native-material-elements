@@ -197,6 +197,8 @@ export const OTPInput: React.FC<OTPInputProps> = ({
         selectTextOnFocus
         {...(isIOS && { selectionColor: iosColors.blue })}
         testID={`${testID}-${index}`}
+        accessibilityLabel={`Digit ${index + 1} of ${length}`}
+        accessibilityHint={error ? 'Invalid code' : undefined}
         {...props}
       />
     ));
@@ -223,7 +225,7 @@ const styles = StyleSheet.create({
   underLineInput: {
     borderRadius: 0,
     borderTopWidth: 0,
-    borderRightWidth: 0,
-    borderLeftWidth: 0,
+    borderEndWidth: 0,
+    borderStartWidth: 0,
   },
 });

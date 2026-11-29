@@ -322,3 +322,54 @@ describe('DropDownListContainer component', () => {
     expect(RN.StyleSheet.flatten(getByTestId('themed-list-container').props.style).borderRadius).toBe(14);
   });
 });
+
+describe('DropDown accessibility', () => {
+  it('should expose the input wrapper as a combobox with the expanded state and the selected value', () => {
+    const { getByRole } = render(<DropDown data={mockData} placeholder="Pick one" selectedListItems={[mockData[1]]} />);
+
+    const combobox = getByRole('combobox');
+    expect(combobox.props.accessibilityLabel).toBe('Pick one');
+    expect(combobox.props.accessibilityValue).toMatchObject({ text: 'Second Item' });
+    expect(combobox.props.accessibilityState).toMatchObject({ expanded: false });
+  });
+
+  it('should render the list as a modal menu with the selected state on the items', () => {
+    const { getAllByRole, getByTestId, getByText } = render(
+      <DropDownListContainer
+        testID="list-container"
+        inputLayoutRectangle={{ x: 0, y: 0, width: 0, height: 0 }}
+        dropDownContainerRect={{ x: 0, y: 0, width: 0, height: 0, pageX: 0, pageY: 0 }}
+        data={mockData.slice(0, 2)}
+        selectedListItems={[mockData[0]]}
+        showSelectedItem
+        heading="Choose"
+      />,
+    );
+
+    expect(getByTestId('list-container').props.accessibilityRole).toBe('menu');
+    expect(getByTestId('list-container').props.accessibilityViewIsModal).toBe(true);
+    expect(getByText('Choose').props.accessibilityRole).toBe('header');
+    const items = getAllByRole('menuitem');
+    expect(items).toHaveLength(2);
+    expect(items[0].props.accessibilityState).toMatchObject({ selected: true });
+    expect(items[1].props.accessibilityState).toMatchObject({ selected: false });
+    expect(items[0].props.accessibilityLabel).toBe('First Item');
+  });
+
+  it('should expose the items as checkboxes when multiselect is enabled', () => {
+    const { getAllByRole } = render(
+      <DropDownListContainer
+        inputLayoutRectangle={{ x: 0, y: 0, width: 0, height: 0 }}
+        dropDownContainerRect={{ x: 0, y: 0, width: 0, height: 0, pageX: 0, pageY: 0 }}
+        data={mockData.slice(0, 2)}
+        selectedListItems={[mockData[1]]}
+        showSelectedItem
+        multiselect
+      />,
+    );
+
+    const items = getAllByRole('checkbox');
+    expect(items[0].props.accessibilityState).toMatchObject({ checked: false });
+    expect(items[1].props.accessibilityState).toMatchObject({ checked: true });
+  });
+});

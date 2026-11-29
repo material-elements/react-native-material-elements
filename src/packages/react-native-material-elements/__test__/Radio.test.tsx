@@ -1,8 +1,39 @@
 import React from 'react';
-import { fireEvent, render, waitFor } from './test-utils';
+import { act, fireEvent, render, waitFor } from './test-utils';
 import { Radio, RadioCircle, Text } from '../src';
 import { StyleSheet, View } from 'react-native';
 import { RADIO_LARGE, RADIO_MEDIUM, RADIO_SMALL } from '../src/components/Radio/constants';
+
+describe('Radio accessibility', () => {
+  beforeEach(() => jest.useFakeTimers());
+
+  afterEach(() => {
+    act(() => jest.runOnlyPendingTimers());
+    jest.useRealTimers();
+  });
+
+  it('should expose the radio role, label and checked state', () => {
+    const { getByRole } = render(<Radio label="Option" isActive />);
+
+    const radio = getByRole('radio', { name: 'Option' });
+    expect(radio.props.accessibilityState).toEqual(expect.objectContaining({ checked: true, selected: true, disabled: false }));
+  });
+
+  it('should expose the disabled state and let consumer props win', () => {
+    const { getByRole } = render(
+      <Radio label="Option" disabled accessibilityLabel="Custom" accessibilityState={{ busy: true }} />,
+    );
+
+    const radio = getByRole('radio', { name: 'Custom' });
+    expect(radio.props.accessibilityState).toEqual(expect.objectContaining({ checked: false, disabled: true, busy: true }));
+  });
+
+  it('should expose the radio role in the ios design', () => {
+    const { getByRole } = render(<Radio label="Option" design="ios" isActive />);
+
+    expect(getByRole('radio', { name: 'Option' }).props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
+  });
+});
 
 describe('Radio Component', () => {
   const mockRadioBaseButtonTestId = 'radio-base-button-test-id';

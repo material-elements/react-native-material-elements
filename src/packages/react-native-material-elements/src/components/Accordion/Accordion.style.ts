@@ -50,7 +50,7 @@ export const accordionStyles = StyleSheet.create({
     width: '100%',
     position: 'absolute',
     top: 0,
-    left: 0,
+    start: 0,
     height: '100%',
     zIndex: 100,
   },
@@ -66,6 +66,7 @@ export const accordionWrapperStyles = ({ colors, disable, square }: AccordionWra
 };
 
 export const IOS_ACCORDION_ROTATE_ANIMATION_RANGE = ['0deg', '90deg'];
+export const IOS_ACCORDION_ROTATE_ANIMATION_RANGE_RTL = ['0deg', '-90deg'];
 
 export const accordionIOSWrapperStyles = ({
   colors,
@@ -92,11 +93,11 @@ export const accordionIOSSummaryStyles = StyleSheet.create({
   startAdornment: {
     minWidth: 0,
     paddingHorizontal: 0,
-    paddingRight: 12,
+    paddingEnd: 12,
   },
   expandIconWrapper: {
     width: 'auto',
-    paddingLeft: 12,
+    paddingStart: 12,
   },
   chevron: {
     width: 9,
@@ -105,6 +106,9 @@ export const accordionIOSSummaryStyles = StyleSheet.create({
     borderRightWidth: 2,
     borderRadius: 1,
     transform: [{ rotate: '45deg' }],
+  },
+  chevronRTL: {
+    transform: [{ rotate: '-135deg' }],
   },
 });
 

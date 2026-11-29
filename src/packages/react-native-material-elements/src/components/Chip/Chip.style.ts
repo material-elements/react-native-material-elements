@@ -8,8 +8,8 @@ export const styles = StyleSheet.create({
   chip: {
     paddingTop: 3,
     paddingBottom: 3,
-    paddingLeft: 7,
-    paddingRight: 7,
+    paddingStart: 7,
+    paddingEnd: 7,
     alignSelf: 'flex-start',
   },
   iosChip: {

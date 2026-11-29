@@ -1,8 +1,8 @@
 import React from 'react';
 import { Text as RnText } from 'react-native';
-import { useIOSColors, useThemeColorsSelector } from '../../libraries/index.ts';
-import { Text } from '../Typography/index.ts';
-import { iosDialogTitleStyles, styles } from './Dialog.styles.ts';
+import { useIOSColors, useThemeColorsSelector } from '../../libraries';
+import { Text } from '../Typography';
+import { iosDialogTitleStyles, styles } from './Dialog.styles';
 import { useDialogDesign } from './DialogContext';
 import { DialogTitleProps } from './Dialog.types';
 

@@ -19,6 +19,12 @@ exports[`TextField Component should render correctly 1`] = `
   }
 >
   <TextInput
+    accessibilityState={
+      {
+        "busy": false,
+        "disabled": false,
+      }
+    }
     editable={true}
     onBlur={[Function]}
     onFocus={[Function]}

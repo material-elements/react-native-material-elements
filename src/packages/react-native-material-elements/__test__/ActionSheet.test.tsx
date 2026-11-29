@@ -193,8 +193,8 @@ describe('ActionSheet', () => {
       const view = render(<ActionSheet visible title="Title" options={makeOptions()} />);
 
       expect(flatten(view.getByTestId('action-sheet').props.style)).toMatchObject({
-        borderTopLeftRadius: 28,
-        borderTopRightRadius: 28,
+        borderTopStartRadius: 28,
+        borderTopEndRadius: 28,
       });
       expect(hasRoundedGroup(view)).toBe(false);
       expect(flatten(view.getByText('Delete').props.style).color).toBe('#F44336');

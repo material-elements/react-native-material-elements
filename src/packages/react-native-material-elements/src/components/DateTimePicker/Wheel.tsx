@@ -118,8 +118,8 @@ const styles = StyleSheet.create({
   item: { height: WHEEL_ITEM_HEIGHT, alignItems: 'center', justifyContent: 'center' },
   selection: {
     position: 'absolute',
-    left: 4,
-    right: 4,
+    start: 4,
+    end: 4,
     top: WHEEL_ITEM_HEIGHT * Math.floor(VISIBLE_ROWS / 2),
     height: WHEEL_ITEM_HEIGHT,
     borderRadius: 8,

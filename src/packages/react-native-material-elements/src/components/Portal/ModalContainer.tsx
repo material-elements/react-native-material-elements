@@ -1,5 +1,6 @@
-import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, TouchableWithoutFeedback, View } from 'react-native';
+import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityActionEvent, Animated, TouchableWithoutFeedback, View } from 'react-native';
+import { useReducedMotion } from '../../hooks';
 import { useDesign, useIOSColors } from '../../libraries';
 import { getScaleTransform } from '../../utils';
 import { Box } from '../Box';
@@ -12,6 +13,7 @@ export const ModalContainer = forwardRef<View, ModalContainerProps>(
     const [layout, setLayout] = useState({ width: 0, height: 0 });
     const design = useDesign(designProp);
     const iosColors = useIOSColors();
+    const reduceMotion = useReducedMotion();
     const overlayColor = design === 'ios' ? iosColors.overlay : undefined;
 
     const styles = useMemo(() => createModalBackgroundStyles(overlayColor), [overlayColor]);
@@ -22,19 +24,26 @@ export const ModalContainer = forwardRef<View, ModalContainerProps>(
       }
     };
 
+    const accessibilityActions = useMemo(() => (onClose ? [{ name: 'escape', label: 'Dismiss' }] : undefined), [onClose]);
+
+    const onAccessibilityAction = useCallback(
+      (event: AccessibilityActionEvent) => {
+        if (event.nativeEvent.actionName === 'escape') {
+          onClose?.();
+        }
+      },
+      [onClose],
+    );
+
     useEffect(() => {
-      if (visible) {
-        Animated.spring(animatedValue, {
-          toValue: 1,
-          useNativeDriver: true,
-        }).start();
+      const toValue = visible ? 1 : 0;
+
+      if (reduceMotion) {
+        Animated.timing(animatedValue, { toValue, duration: 0, useNativeDriver: true }).start();
       } else {
-        Animated.spring(animatedValue, {
-          toValue: 0,
-          useNativeDriver: true,
-        }).start();
+        Animated.spring(animatedValue, { toValue, useNativeDriver: true }).start();
       }
-    }, [animatedValue, visible]);
+    }, [animatedValue, visible, reduceMotion]);
 
     const scaleTransform = animatedValue.interpolate({
       inputRange: [0, 1],
@@ -42,8 +51,15 @@ export const ModalContainer = forwardRef<View, ModalContainerProps>(
     });
 
     return (
-      <TouchableWithoutFeedback onPress={onPressHandler} testID={rootWrapperTestID}>
-        <Box style={[styles, style]} sx={sx} ref={ref} {...props}>
+      <TouchableWithoutFeedback onPress={onPressHandler} testID={rootWrapperTestID} accessible={false}>
+        <Box
+          style={[styles, style]}
+          sx={sx}
+          ref={ref}
+          accessibilityViewIsModal
+          accessibilityActions={accessibilityActions}
+          onAccessibilityAction={onAccessibilityAction}
+          {...props}>
           <Animated.View
             onLayout={e => setLayout(e.nativeEvent.layout)}
             style={{ transform: getScaleTransform(scaleTransform, layout, origin) }}>

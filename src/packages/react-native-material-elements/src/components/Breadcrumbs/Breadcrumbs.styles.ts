@@ -5,7 +5,7 @@ import { Theme } from '../../libraries/types';
 export const styles = StyleSheet.create({
   content: { flexDirection: 'row', alignItems: 'center', flexGrow: 1 },
   item: { flexDirection: 'row', alignItems: 'center' },
-  icon: { marginRight: 4 },
+  icon: { marginEnd: 4 },
 });
 
 interface PaletteArgs {

@@ -17,8 +17,10 @@ exports[`Dialog should render correctly with default props 1`] = `
         "selected": undefined,
       }
     }
-    accessible={true}
+    accessibilityViewIsModal={true}
+    accessible={false}
     focusable={true}
+    onAccessibilityAction={[Function]}
     onClick={[Function]}
     onResponderGrant={[Function]}
     onResponderMove={[Function]}
@@ -70,7 +72,9 @@ exports[`Dialog should render correctly with default props 1`] = `
             "selected": undefined,
           }
         }
+        accessibilityViewIsModal={true}
         accessible={false}
+        aria-modal={true}
         focusable={false}
         onClick={[Function]}
         onResponderGrant={[Function]}
@@ -79,10 +83,13 @@ exports[`Dialog should render correctly with default props 1`] = `
         onResponderTerminate={[Function]}
         onResponderTerminationRequest={[Function]}
         onStartShouldSetResponder={[Function]}
+        role="dialog"
         style={
           [
             {},
-            {},
+            {
+              "role": "dialog",
+            },
             {
               "backgroundColor": "#424242",
               "borderRadius": 10,
@@ -246,8 +253,8 @@ exports[`DialogTitle should match the snapshot with default props 1`] = `
       "color": "#FAFAFA",
       "fontSize": 16,
       "paddingBottom": 8,
-      "paddingLeft": 15,
-      "paddingRight": 15,
+      "paddingEnd": 15,
+      "paddingStart": 15,
       "paddingTop": 15,
     }
   }

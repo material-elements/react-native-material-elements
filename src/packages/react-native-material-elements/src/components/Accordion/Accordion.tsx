@@ -35,7 +35,12 @@ export const Accordion = React.forwardRef<View, AccordionProps>(
     return (
       <Box style={[accordionContainerStyles, getStyleFromProps(), style]} {...props} ref={ref}>
         {React.Children.map(children, child =>
-          React.isValidElement(child) ? React.cloneElement<any>(child, { disabled: disable, ...(design && { design }) }) : child,
+          React.isValidElement(child)
+            ? React.cloneElement(child as React.ReactElement<Record<string, unknown>>, {
+                disabled: disable,
+                ...(design && { design }),
+              })
+            : child,
         )}
       </Box>
     );

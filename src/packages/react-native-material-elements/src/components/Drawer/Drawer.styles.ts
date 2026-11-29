@@ -20,10 +20,10 @@ export const materialPanelStyle = (colors: Theme, anchor: DrawerAnchor, elevated
   const isLeft = anchor === 'left';
   return {
     backgroundColor: colors.gray[50],
-    borderTopRightRadius: isLeft ? 16 : 0,
-    borderBottomRightRadius: isLeft ? 16 : 0,
-    borderTopLeftRadius: isLeft ? 0 : 16,
-    borderBottomLeftRadius: isLeft ? 0 : 16,
+    borderTopEndRadius: isLeft ? 16 : 0,
+    borderBottomEndRadius: isLeft ? 16 : 0,
+    borderTopStartRadius: isLeft ? 0 : 16,
+    borderBottomStartRadius: isLeft ? 0 : 16,
     ...(elevated && { elevation: 1 }),
   };
 };
@@ -31,5 +31,5 @@ export const materialPanelStyle = (colors: Theme, anchor: DrawerAnchor, elevated
 export const iosPanelStyle = (colors: IOSColors, anchor: DrawerAnchor): ViewStyle => ({
   backgroundColor: colors.groupedBackground,
   borderColor: colors.separator,
-  ...(anchor === 'left' ? { borderRightWidth: StyleSheet.hairlineWidth } : { borderLeftWidth: StyleSheet.hairlineWidth }),
+  ...(anchor === 'left' ? { borderEndWidth: StyleSheet.hairlineWidth } : { borderStartWidth: StyleSheet.hairlineWidth }),
 });

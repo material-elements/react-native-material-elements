@@ -113,7 +113,12 @@ export const Pagination = React.forwardRef<View, PaginationProps>(
             );
           }
           return renderItem ? (
-            <TouchableWithoutFeedback key={`pagination_dots_${index}`} onPress={event => pageChangeHandler(event, item)}>
+            <TouchableWithoutFeedback
+              key={`pagination_dots_${index}`}
+              onPress={event => pageChangeHandler(event, item)}
+              accessibilityRole="button"
+              accessibilityLabel={`Page ${item}`}
+              accessibilityState={{ selected: activeCount === item }}>
               {renderItem}
             </TouchableWithoutFeedback>
           ) : (

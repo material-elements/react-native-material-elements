@@ -16,3 +16,7 @@ Design decisions, diagrams, pictures, results, outstanding work.
 ## Checklist
 
 - [ ] I updated the tests, if necessary
+- [ ] `yarn lint`, `yarn typecheck` and `yarn test` pass locally
+- [ ] I updated the docs / gallery example for any new or changed component
+- [ ] I added a changeset (`yarn changeset`) for user-facing changes
+- [ ] Interactive elements have accessibility roles/labels and work in RTL and dark mode

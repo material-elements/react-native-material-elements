@@ -82,3 +82,17 @@ describe('ActivityIndicator', () => {
     });
   });
 });
+
+describe('ActivityIndicator accessibility', () => {
+  it('should be a labelled progressbar', () => {
+    const { getByTestId } = render(<ActivityIndicator testID="spinner" />);
+
+    expect(getByTestId('spinner').props).toMatchObject({ accessibilityRole: 'progressbar', accessibilityLabel: 'Loading' });
+  });
+
+  it('should let the consumer override the label', () => {
+    const { getByTestId } = render(<ActivityIndicator testID="spinner" accessibilityLabel="Saving" />);
+
+    expect(getByTestId('spinner').props.accessibilityLabel).toBe('Saving');
+  });
+});

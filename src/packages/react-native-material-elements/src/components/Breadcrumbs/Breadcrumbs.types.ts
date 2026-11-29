@@ -13,6 +13,8 @@ export interface BreadcrumbItem {
   icon?: ThemedIconProp;
   /** `testID` of the breadcrumb. Defaults to `<testID>-item-<index>`. */
   testID?: string;
+  /** Accessibility label of the breadcrumb. Defaults to the `label`. */
+  accessibilityLabel?: string;
 }
 
 export interface BreadcrumbsProps extends Omit<ScrollViewProps, 'horizontal' | 'style' | 'children'> {

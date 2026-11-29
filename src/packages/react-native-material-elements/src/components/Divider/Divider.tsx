@@ -43,9 +43,9 @@ export interface DividerProps extends ViewProps, StyledProps {
   orientation?: 'vertical' | 'horizontal';
   /**
    * Aligns any element within the divider.
-   * - 'left': Aligns element to the left.
+   * - 'left': Aligns element to the start edge, it mirrors in RTL.
    * - 'center': Centers element.
-   * - 'right': Aligns element to the right.
+   * - 'right': Aligns element to the end edge, it mirrors in RTL.
    */
   textAlign?: 'left' | 'center' | 'right';
   /**

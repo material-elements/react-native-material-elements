@@ -16,6 +16,8 @@ exports[`QuantityStepper Component should render correctly 1`] = `
   }
 >
   <View
+    accessibilityLabel="Decrement"
+    accessibilityRole="button"
     accessibilityState={
       {
         "busy": undefined,
@@ -27,6 +29,14 @@ exports[`QuantityStepper Component should render correctly 1`] = `
     }
     accessible={true}
     focusable={false}
+    hitSlop={
+      {
+        "bottom": 5,
+        "left": 5,
+        "right": 5,
+        "top": 5,
+      }
+    }
     onClick={[Function]}
     onResponderGrant={[Function]}
     onResponderMove={[Function]}
@@ -72,6 +82,15 @@ exports[`QuantityStepper Component should render correctly 1`] = `
     />
   </View>
   <View
+    accessibilityRole="spinbutton"
+    accessibilityValue={
+      {
+        "max": 10,
+        "min": 0,
+        "now": 10,
+      }
+    }
+    accessible={true}
     style={
       [
         {
@@ -85,6 +104,7 @@ exports[`QuantityStepper Component should render correctly 1`] = `
     }
   >
     <Text
+      accessibilityRole="header"
       collapsable={false}
       style={
         {
@@ -96,6 +116,8 @@ exports[`QuantityStepper Component should render correctly 1`] = `
     </Text>
   </View>
   <View
+    accessibilityLabel="Increment"
+    accessibilityRole="button"
     accessibilityState={
       {
         "busy": undefined,
@@ -107,6 +129,14 @@ exports[`QuantityStepper Component should render correctly 1`] = `
     }
     accessible={true}
     focusable={false}
+    hitSlop={
+      {
+        "bottom": 5,
+        "left": 5,
+        "right": 5,
+        "top": 5,
+      }
+    }
     onClick={[Function]}
     onResponderGrant={[Function]}
     onResponderMove={[Function]}

@@ -159,8 +159,8 @@ describe('ImageListItem Component', () => {
     const { getByTestId } = render(<ImageListItem testID={mockImageListItemTestId} index={0} items={1} />);
     const listItem = getByTestId(mockImageListItemTestId);
     const flattenedStyle = StyleSheet.flatten(listItem.props.style);
-    expect(flattenedStyle.paddingLeft).toEqual(0);
-    expect(flattenedStyle.paddingRight).toEqual(0);
+    expect(flattenedStyle.paddingStart).toEqual(0);
+    expect(flattenedStyle.paddingEnd).toEqual(0);
   });
 
   it('renders ImageList with the correct number of ImageListItem components', () => {
@@ -200,8 +200,8 @@ describe('ImageListItem Component', () => {
       const paddingLeft = isFirstInRow ? 0 : 1;
       const paddingRight = isLastInRow ? 0 : 1;
       const flattenedStyle = StyleSheet.flatten(listItem.props.style);
-      expect(flattenedStyle.paddingLeft).toEqual(paddingLeft);
-      expect(flattenedStyle.paddingRight).toEqual(paddingRight);
+      expect(flattenedStyle.paddingStart).toEqual(paddingLeft);
+      expect(flattenedStyle.paddingEnd).toEqual(paddingRight);
     });
   });
 });

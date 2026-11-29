@@ -1,5 +1,6 @@
 import React, { forwardRef, useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, Modal, Pressable, SafeAreaView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useReducedMotion } from '../../hooks';
 import { useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { generateElementStyles } from '../../utils';
 import { ActionSheetOption, ActionSheetProps } from './ActionSheet.types';
@@ -11,6 +12,7 @@ type RowExtraProps = Pick<ActionSheetRowProps, 'icon' | 'destructive' | 'disable
 
 /** Keeps the modal mounted while the exit animation runs and exposes the 0 -> 1 enter progress. */
 const usePresence = (visible: boolean) => {
+  const reduceMotion = useReducedMotion();
   const [mounted, setMounted] = useState(visible);
   const [progress] = useState(() => new Animated.Value(0));
 
@@ -26,7 +28,7 @@ const usePresence = (visible: boolean) => {
     }
     Animated.timing(progress, {
       toValue: visible ? 1 : 0,
-      duration: visible ? 250 : 200,
+      duration: reduceMotion ? 0 : visible ? 250 : 200,
       easing: visible ? Easing.out(Easing.cubic) : Easing.in(Easing.cubic),
       useNativeDriver: true,
     }).start(({ finished }) => {
@@ -34,7 +36,7 @@ const usePresence = (visible: boolean) => {
         setMounted(false);
       }
     });
-  }, [visible, mounted, progress]);
+  }, [visible, mounted, progress, reduceMotion]);
 
   return { mounted, progress };
 };

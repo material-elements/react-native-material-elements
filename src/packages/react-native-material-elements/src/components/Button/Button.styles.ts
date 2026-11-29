@@ -38,20 +38,20 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   leftLabelPadding: {
-    paddingLeft: 5,
-    paddingRight: 10,
+    paddingStart: 5,
+    paddingEnd: 10,
   },
   rightLabelPadding: {
-    paddingLeft: 10,
-    paddingRight: 5,
+    paddingStart: 10,
+    paddingEnd: 5,
   },
   rightAndLeftButtonPadding: {
-    paddingLeft: 5,
-    paddingRight: 5,
+    paddingStart: 5,
+    paddingEnd: 5,
   },
   rightAndLeftButtonPaddingWithoutIcon: {
-    paddingLeft: 10,
-    paddingRight: 10,
+    paddingStart: 10,
+    paddingEnd: 10,
   },
   iosLabelPadding: {
     paddingHorizontal: 16,
@@ -64,10 +64,10 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   leftIconContainer: {
-    paddingLeft: 8,
+    paddingStart: 8,
   },
   rightIconContainer: {
-    paddingRight: 8,
+    paddingEnd: 8,
   },
   buttonGroupContainer: {
     display: 'flex',

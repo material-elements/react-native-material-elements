@@ -26,7 +26,7 @@ export const gridItemContainerStyles = ({
     width: calculateWidth,
     ...(topSpacing && { marginTop: topSpacing }),
     ...(bottomSpacing && { paddingBottom: bottomSpacing }),
-    ...(leftSpacing && { paddingLeft: leftSpacing }),
-    ...(rightSpacing && { paddingRight: rightSpacing }),
+    ...(leftSpacing && { paddingStart: leftSpacing }),
+    ...(rightSpacing && { paddingEnd: rightSpacing }),
   };
 };

@@ -53,16 +53,16 @@ export const generateImageListItemStyles = ({
   const isFirstInRow = (index + 1) % items === 1;
   const isLastInRow = (index + 1) % items === 0;
 
-  const paddingLeft = isFirstInRow ? 0 : itemSpace;
-  const paddingRight = isLastInRow ? 0 : itemSpace;
+  const paddingStart = isFirstInRow ? 0 : itemSpace;
+  const paddingEnd = isLastInRow ? 0 : itemSpace;
 
-  const applyPaddingLeft = items >= 2 ? paddingLeft : 0;
-  const applyPaddingRight = items >= 2 ? paddingRight : 0;
+  const applyPaddingStart = items >= 2 ? paddingStart : 0;
+  const applyPaddingEnd = items >= 2 ? paddingEnd : 0;
 
   return {
     width: `${100 / items}%`,
-    paddingLeft: applyPaddingLeft,
-    paddingRight: applyPaddingRight,
+    paddingStart: applyPaddingStart,
+    paddingEnd: applyPaddingEnd,
     paddingBottom: itemBottomSpace,
   };
 };

@@ -74,7 +74,7 @@ const mergeObjects = <T extends {}, U extends {}>(obj1: T, obj2: U): T & U => ({
  * Function to merge an array of objects into a single object.
  * Each object in the array is spread into the accumulator, effectively combining them into one object.
  */
-const mergeArraysToObject = <T extends Record<string, any>>(array: T[]): T => {
+const mergeArraysToObject = <T extends Record<string, unknown>>(array: T[]): T => {
   return array.reduce((acc, obj) => ({ ...acc, ...obj }), {} as T);
 };
 /**
@@ -82,7 +82,7 @@ const mergeArraysToObject = <T extends Record<string, any>>(array: T[]): T => {
  * It handles different cases based on whether the arguments are arrays or objects.
  * If the arguments are arrays, they are merged into objects first before merging them.
  */
-export const merge = <T1 extends object | any[] | undefined, T2 extends object | any[] | undefined>(
+export const merge = <T1 extends object | unknown[] | undefined, T2 extends object | unknown[] | undefined>(
   param1: T1,
   param2: T2,
 ): (T1 & T2) | undefined => {

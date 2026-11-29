@@ -70,11 +70,11 @@ export interface GridItemProps extends BoxProps {
    */
   gridInnerContainerStyles?: StyleProp<ViewStyle>;
   /**
-   * Spacing to the left of the grid item. Can be numeric or percentage-based.
+   * Spacing at the start (left in LTR) of the grid item. Can be numeric or percentage-based.
    */
   leftSpacing?: DimensionValue;
   /**
-   * Spacing to the right of the grid item. Can be numeric or percentage-based.
+   * Spacing at the end (right in LTR) of the grid item. Can be numeric or percentage-based.
    */
   rightSpacing?: DimensionValue;
   /**

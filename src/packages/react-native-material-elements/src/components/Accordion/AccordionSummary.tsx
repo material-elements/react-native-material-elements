@@ -3,16 +3,18 @@ import {
   Animated,
   Easing,
   GestureResponderEvent,
+  I18nManager,
   LayoutChangeEvent,
   TouchableWithoutFeedback,
   View,
   ViewStyle,
 } from 'react-native';
-import { useRestyle, useThemedProps } from '../../hooks';
+import { useReducedMotion, useRestyle, useThemedProps } from '../../hooks';
 import { useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { Box } from '../Box';
 import {
   IOS_ACCORDION_ROTATE_ANIMATION_RANGE,
+  IOS_ACCORDION_ROTATE_ANIMATION_RANGE_RTL,
   accordionIOSSummaryContainerStyles,
   accordionIOSSummaryStyles,
   accordionSummaryStyles,
@@ -68,6 +70,8 @@ export const AccordionSummary = React.forwardRef<View, AccordionSummaryProps>(
     const iosColors = useIOSColors();
     const isIOS = useDesign(design) === 'ios';
     const [pressed, setPressed] = useState(false);
+    const reducedMotion = useReducedMotion();
+    const isRTL = I18nManager.isRTL;
 
     const { expandIcon: expandThemedIcon, startAdornment: startThemedAdornment } = useThemedProps({
       expandIcon,
@@ -101,7 +105,7 @@ export const AccordionSummary = React.forwardRef<View, AccordionSummaryProps>(
       animations.push(
         Animated.timing(rotationValue, {
           toValue: isActive ? 1 : 0,
-          duration: rotateAnimationDuration,
+          duration: reducedMotion ? 0 : rotateAnimationDuration,
           easing: Easing.ease,
           useNativeDriver: true,
         }),
@@ -111,13 +115,14 @@ export const AccordionSummary = React.forwardRef<View, AccordionSummaryProps>(
         animations.push(
           Animated.timing(heightValue, {
             toValue: isActive ? measuredHeight : 0,
-            duration: heightValueAnimationDuration,
+            duration: reducedMotion ? 0 : heightValueAnimationDuration,
             easing: Easing.ease,
+            // height and opacity share one animated view that also drives layout, so the native driver cannot be used
             useNativeDriver: false,
           }),
           Animated.timing(accordionDetailsOpacityValue, {
             toValue: isActive ? 1 : 0,
-            duration: accordionDetailsOpacityDuration,
+            duration: reducedMotion ? 0 : accordionDetailsOpacityDuration,
             easing: Easing.ease,
             useNativeDriver: false,
           }),
@@ -130,7 +135,7 @@ export const AccordionSummary = React.forwardRef<View, AccordionSummaryProps>(
         onExpand();
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isActive, rotationValue, heightValue, accordionDetailsOpacityValue, measuredHeight]);
+    }, [isActive, rotationValue, heightValue, accordionDetailsOpacityValue, measuredHeight, reducedMotion]);
 
     useEffect(() => {
       setIsActive(defaultExpanded);
@@ -145,7 +150,13 @@ export const AccordionSummary = React.forwardRef<View, AccordionSummaryProps>(
 
     const rotateInterpolate = rotationValue.interpolate({
       inputRange: [0, 1],
-      outputRange: rotateAnimationRange ?? (isIOS && !expandIcon ? IOS_ACCORDION_ROTATE_ANIMATION_RANGE : ROTATE_ANIMATION_RANGE),
+      outputRange:
+        rotateAnimationRange ??
+        (isIOS && !expandIcon
+          ? isRTL
+            ? IOS_ACCORDION_ROTATE_ANIMATION_RANGE_RTL
+            : IOS_ACCORDION_ROTATE_ANIMATION_RANGE
+          : ROTATE_ANIMATION_RANGE),
     });
 
     const onContentLayout = (event: LayoutChangeEvent) => {
@@ -164,6 +175,10 @@ export const AccordionSummary = React.forwardRef<View, AccordionSummaryProps>(
         <TouchableWithoutFeedback
           onPress={onPress}
           disabled={disabled}
+          accessible
+          accessibilityRole="button"
+          accessibilityLabel={typeof children === 'string' ? children : undefined}
+          accessibilityState={{ expanded: isActive, disabled: !!disabled }}
           onPressIn={event => {
             setPressed(true);
             onPressIn?.(event);
@@ -208,11 +223,21 @@ export const AccordionSummary = React.forwardRef<View, AccordionSummaryProps>(
                 expandIconWrapperStyles,
               ]}>
               {expandThemedIcon ??
-                (isIOS ? <View style={[accordionIOSSummaryStyles.chevron, { borderColor: iosColors.tertiaryLabel }]} /> : null)}
+                (isIOS ? (
+                  <View
+                    style={[
+                      accordionIOSSummaryStyles.chevron,
+                      isRTL && accordionIOSSummaryStyles.chevronRTL,
+                      { borderColor: iosColors.tertiaryLabel },
+                    ]}
+                  />
+                ) : null)}
             </Animated.View>
           </View>
         </TouchableWithoutFeedback>
         <Animated.View
+          accessibilityElementsHidden={!isActive}
+          importantForAccessibility={isActive ? 'auto' : 'no-hide-descendants'}
           style={[
             { height: heightValue, opacity: accordionDetailsOpacityValue },
             accordionSummaryStyles.accordionDetailsContainer,

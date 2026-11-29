@@ -8,6 +8,7 @@ import {
   themeVersions,
   useDesign,
   useTheme,
+  useThemeMode,
   useThemeVersion,
 } from '../src';
 import { ThemeVersion } from '../src/libraries/types';
@@ -160,5 +161,15 @@ describe('theme versions', () => {
     it('should use black text on the bright warning color', () => {
       expect(contrast(colors.yellow[500], colors.gray[900])).toBeGreaterThanOrEqual(7);
     });
+  });
+});
+
+describe('useThemeMode', () => {
+  it.each(['light', 'dark'] as const)('reports the forced %s mode', mode => {
+    const { result } = renderHook(() => useThemeMode(), {
+      wrapper: ({ children }) => <ThemeWrapper mode={mode}>{children}</ThemeWrapper>,
+    });
+
+    expect(result.current).toEqual({ mode, isDark: mode === 'dark' });
   });
 });

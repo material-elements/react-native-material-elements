@@ -21,6 +21,7 @@ import {
   useThemeColorsSelector,
 } from '../../libraries';
 import { getVariant, merge } from '../../utils';
+import { getMinTouchTargetHitSlop } from '../Button/touchTarget';
 import { Text } from '../Typography';
 import { CheckBoxProps } from './CheckBox.types';
 
@@ -58,6 +59,9 @@ export const CheckBox = React.forwardRef<View, CheckBoxProps>(
       size = 'medium',
       isChecked = false,
       disabled = false,
+      accessibilityLabel,
+      accessibilityState,
+      hitSlop,
       ...props
     },
     ref,
@@ -88,6 +92,22 @@ export const CheckBox = React.forwardRef<View, CheckBoxProps>(
     const hasAdornment = Boolean(themedAdornment);
     const shouldRenderAdornment = adornmentType === 'start' && (hasAdornment || label || subLabel);
     const shouldRenderEndAdornment = adornmentType === 'end' && (hasAdornment || label || subLabel);
+
+    const checkBoxSize =
+      size === 'small'
+        ? isIOS
+          ? CHECKBOX_IOS_SMALL_SIZE
+          : CHECKBOX_SMALL_SIZE
+        : isIOS
+        ? CHECKBOX_IOS_MEDIUM_SIZE
+        : CHECKBOX_MEDIUM_SIZE;
+
+    const accessibilityProps = {
+      accessibilityRole: 'checkbox' as const,
+      accessibilityLabel: accessibilityLabel ?? label ?? subLabel,
+      accessibilityState: { checked: isChecked, disabled, ...accessibilityState },
+      hitSlop: hitSlop ?? getMinTouchTargetHitSlop(checkBoxSize, checkBoxSize),
+    };
 
     const displayCheckedImage = useCallback(() => {
       const isSmallCheckBox = size === 'small';
@@ -229,11 +249,16 @@ export const CheckBox = React.forwardRef<View, CheckBoxProps>(
         {shouldRenderAdornment && renderAdornment()}
         <View style={[styles.checkboxContainer, checkBoxThemeConfig?.checkBoxWrapperStyles, checkBoxWrapperStyles]}>
           {isIOS ? (
-            <TouchableOpacity activeOpacity={IOS_PRESSED_OPACITY} disabled={disabled} onPress={onPress} {...props}>
+            <TouchableOpacity
+              activeOpacity={IOS_PRESSED_OPACITY}
+              disabled={disabled}
+              onPress={onPress}
+              {...accessibilityProps}
+              {...props}>
               {renderImage()}
             </TouchableOpacity>
           ) : (
-            <TouchableWithoutFeedback disabled={disabled} onPress={onPress} {...props}>
+            <TouchableWithoutFeedback disabled={disabled} onPress={onPress} {...accessibilityProps} {...props}>
               {renderImage()}
             </TouchableWithoutFeedback>
           )}

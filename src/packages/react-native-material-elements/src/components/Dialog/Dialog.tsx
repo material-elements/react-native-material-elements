@@ -39,6 +39,9 @@ export const Dialog: React.FC<DialogProps> = ({
               : dialogContainerStyles({ colors: themeColors, fullWidth, maxWidth, borderRadius: borderRadius ?? 10 }),
             dialogContainerStyle,
           ])}
+          role="dialog"
+          aria-modal
+          accessibilityViewIsModal
           {...dialogOtherProps}>
           <DialogDesignContext.Provider value={design}>{children}</DialogDesignContext.Provider>
         </Box>

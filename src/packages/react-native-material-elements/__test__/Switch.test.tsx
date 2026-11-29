@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { I18nManager, StyleSheet, View } from 'react-native';
 import {
   getSwitchSizes,
   Switch,
@@ -23,6 +23,52 @@ import {
   SWITCH_THUMB_WIDTH_SMALL,
 } from '../src';
 import { fireEvent, act, render } from './test-utils';
+
+const setRTL = (isRTL: boolean) => {
+  Object.defineProperty(I18nManager, 'isRTL', { configurable: true, get: () => isRTL });
+};
+
+describe('Switch accessibility', () => {
+  beforeEach(() => jest.useFakeTimers());
+
+  afterEach(() => {
+    act(() => jest.runOnlyPendingTimers());
+    jest.useRealTimers();
+    setRTL(false);
+  });
+
+  it('should expose the switch role and checked state', () => {
+    const { getByRole } = render(<Switch isActive />);
+
+    expect(getByRole('switch').props.accessibilityState).toEqual(expect.objectContaining({ checked: true, disabled: false }));
+  });
+
+  it('should expose the disabled state and let consumer props win', () => {
+    const { getByRole } = render(<Switch disabled accessibilityLabel="Wi-Fi" accessibilityState={{ busy: true }} />);
+
+    const toggle = getByRole('switch', { name: 'Wi-Fi' });
+    expect(toggle.props.accessibilityState).toEqual(expect.objectContaining({ checked: false, disabled: true, busy: true }));
+  });
+
+  it('should grow the touch target to 44x44 once laid out', () => {
+    const { getByRole } = render(<Switch containerTestID="container" />);
+
+    fireEvent(getByRole('switch'), 'layout', { nativeEvent: { layout: { width: 51, height: 31, x: 0, y: 0 } } });
+
+    expect(getByRole('switch').props.hitSlop).toEqual({ top: 7, bottom: 7, left: 0, right: 0 });
+  });
+
+  it.each([
+    [false, -4],
+    [true, 4],
+  ])('should translate the android thumb according to RTL (isRTL: %s)', (isRTL, expected) => {
+    setRTL(isRTL);
+    const { getByTestId } = render(<Switch type="android" thumbTestID="thumb" />);
+
+    const { transform } = StyleSheet.flatten(getByTestId('thumb').props.style);
+    expect(transform).toEqual(expect.arrayContaining([expect.objectContaining({ translateX: expected })]));
+  });
+});
 
 describe('Switch Component', () => {
   const switchMockTestId = 'switch-test-id';

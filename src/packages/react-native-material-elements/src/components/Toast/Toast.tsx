@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
+import { useAnnounceForAccessibility } from '../../hooks/useAnnounceForAccessibility';
 import { useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { Design, IOSColors } from '../../libraries/themes/design';
 import { Theme } from '../../libraries/themes/theme';
@@ -68,6 +69,8 @@ export const Toast: React.FC<ToastProps> = ({
     defaultDuration: duration,
     defaultSwipe: swipeToDismiss,
   });
+
+  useAnnounceForAccessibility(options ? [options.title, options.message].filter(Boolean).join('. ') : undefined);
 
   if (!options) {
     return null;

@@ -565,3 +565,40 @@ describe('Dialog ios design', () => {
     expect(flat(getByTestId('title')).textAlign).toBeUndefined();
   });
 });
+
+describe('Dialog accessibility', () => {
+  it('should be a modal dialog', () => {
+    const { UNSAFE_getAllByProps } = render(
+      <Dialog>
+        <Text>Hello</Text>
+      </Dialog>,
+    );
+
+    expect(UNSAFE_getAllByProps({ role: 'dialog' })[0].props).toMatchObject({
+      'aria-modal': true,
+      accessibilityViewIsModal: true,
+    });
+  });
+
+  it('should let the consumer override the dialog props', () => {
+    const { UNSAFE_getAllByProps } = render(
+      <Dialog dialogContainerProps={{ role: 'alertdialog' }}>
+        <Text>Hello</Text>
+      </Dialog>,
+    );
+
+    expect(UNSAFE_getAllByProps({ role: 'alertdialog' }).length).toBeGreaterThan(0);
+  });
+
+  it('should keep the dialog padding logical for RTL', () => {
+    const { getByText } = render(
+      <Dialog>
+        <DialogTitle>Title</DialogTitle>
+      </Dialog>,
+    );
+    const title = StyleSheet.flatten(getByText('Title').props.style);
+
+    expect(title).toMatchObject({ paddingStart: 15, paddingEnd: 15 });
+    expect(title).not.toHaveProperty('paddingLeft');
+  });
+});

@@ -50,6 +50,8 @@ export const Button = React.forwardRef<View, ButtonProps>(
       design,
       startIconContainerStyles,
       endIconContainerStyles,
+      accessibilityLabel,
+      accessibilityState,
       ...props
     },
     ref,
@@ -174,6 +176,9 @@ export const Button = React.forwardRef<View, ButtonProps>(
       iosColors,
     ]);
 
+    const buttonAccessibilityLabel =
+      accessibilityLabel ?? (typeof label === 'string' ? label : typeof children === 'string' ? children : undefined);
+
     const renderActivityIndicator = () => {
       let _loadingIndicatorColor = loadingIndicatorColor;
 
@@ -244,6 +249,8 @@ export const Button = React.forwardRef<View, ButtonProps>(
         rippleProps={mergeRippleProps}
         sx={sx}
         ref={ref}
+        accessibilityLabel={buttonAccessibilityLabel}
+        accessibilityState={{ busy: !!loading, ...accessibilityState }}
         {...props}>
         {(startThemedIcon || loading) && (
           <View style={[styles.iconContainer, styles.leftIconContainer, startIconContainerStyles]}>
