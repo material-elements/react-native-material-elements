@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ColorValue,
   NativeSyntheticEvent,
@@ -10,9 +10,10 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { Design, useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
+import { Design, IOSColors, useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
+import { Theme } from '../../libraries/types';
 import { VariantTypes } from '../../utils';
-import { getIOSOtpInputStyles, getOtpInputStyles } from './TextField.style';
+import { getIOSOtpInputStyles, getOtpInputStyles } from './OtpInput.style';
 
 export type OtpInputVariation = 'outlined' | 'underlined';
 export type OTPInputProps = Omit<TextInputProps, 'onChange' | 'value' | 'onChangeText' | 'defaultValue'> & {
@@ -72,6 +73,99 @@ export type OTPInputProps = Omit<TextInputProps, 'onChange' | 'value' | 'onChang
   design?: Design;
 };
 
+type OtpDigitProps = Pick<OTPInputProps, 'variant' | 'square' | 'error' | 'tintColor' | 'offTintColor' | 'inputStyles'> & {
+  index: number;
+  digit: string;
+  length: number;
+  isFocused: boolean;
+  isIOS: boolean;
+  isUnderLineInput: boolean;
+  iosColors: IOSColors;
+  themeColors: Theme;
+  testID: string;
+  inputProps: TextInputProps;
+  onChangeText: (text: string, index: number) => void;
+  onKeyPress: (event: NativeSyntheticEvent<TextInputKeyPressEventData>, index: number) => void;
+  onFocus: (index: number) => void;
+  onBlur: () => void;
+  registerInput: (node: TextInput | null, index: number) => void;
+};
+
+const OtpDigitComponent = ({
+  index,
+  digit,
+  length,
+  isFocused,
+  isIOS,
+  isUnderLineInput,
+  iosColors,
+  themeColors,
+  variant,
+  square,
+  error,
+  tintColor,
+  offTintColor,
+  inputStyles,
+  testID,
+  inputProps,
+  onChangeText,
+  onKeyPress,
+  onFocus,
+  onBlur,
+  registerInput,
+}: OtpDigitProps) => (
+  <TextInput
+    style={StyleSheet.flatten([
+      styles.input,
+      isIOS
+        ? getIOSOtpInputStyles({
+            length,
+            colors: iosColors,
+            isFocused,
+            square,
+            error,
+            tintColor,
+            offTintColor,
+            underlined: isUnderLineInput,
+          })
+        : getOtpInputStyles({ length, colors: themeColors, variant, isFocused, square, error, tintColor, offTintColor }),
+      inputStyles,
+      isUnderLineInput && styles.underLineInput,
+    ])}
+    keyboardType="number-pad"
+    maxLength={1}
+    ref={node => registerInput(node, index)}
+    onChangeText={text => onChangeText(text, index)}
+    onKeyPress={event => onKeyPress(event, index)}
+    value={digit}
+    onFocus={() => onFocus(index)}
+    onBlur={onBlur}
+    selectTextOnFocus
+    {...(isIOS && { selectionColor: iosColors.blue })}
+    testID={`${testID}-${index}`}
+    accessibilityLabel={`Digit ${index + 1} of ${length}`}
+    accessibilityHint={error ? 'Invalid code' : undefined}
+    {...inputProps}
+  />
+);
+
+const shallowEqual = (a: object, b: object) => {
+  const aKeys = Object.keys(a);
+  return (
+    aKeys.length === Object.keys(b).length &&
+    aKeys.every(key => (a as Record<string, unknown>)[key] === (b as Record<string, unknown>)[key])
+  );
+};
+
+// `inputProps` is a fresh rest object on every render, so it is compared by its entries
+const areDigitPropsEqual = (prev: OtpDigitProps, next: OtpDigitProps) =>
+  shallowEqual({ ...prev, inputProps: undefined }, { ...next, inputProps: undefined }) &&
+  shallowEqual(prev.inputProps, next.inputProps);
+
+const OtpDigit = React.memo(OtpDigitComponent, areDigitPropsEqual);
+
+OtpDigit.displayName = 'OtpDigit';
+
 export const OTPInput: React.FC<OTPInputProps> = ({
   length,
   onChange,
@@ -98,45 +192,57 @@ export const OTPInput: React.FC<OTPInputProps> = ({
   const isIOS = useDesign(design) === 'ios';
   const iosColors = useIOSColors();
 
-  const handleChangeText = (text: string, index: number) => {
-    if (text.length > 1) {
-      return;
-    }
+  const otpRef = useRef(otp);
+  const lengthRef = useRef(length);
+  otpRef.current = otp;
+  lengthRef.current = length;
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
 
-    const newOtp = [...otp];
-    newOtp[index] = text;
+  const updateOtp = useCallback((newOtp: string[]) => {
     setOtp(newOtp);
-    if (onChange) {
-      onChange(newOtp.join(''));
-    }
+    onChangeRef.current?.(newOtp.join(''));
+  }, []);
 
-    if (text && index < length - 1) {
-      inputs.current[index + 1]?.focus();
-    }
-  };
-
-  const handleKeyPress = (e: NativeSyntheticEvent<TextInputKeyPressEventData>, index: number) => {
-    if (e.nativeEvent.key === 'Backspace') {
-      const newOtp = [...otp];
-      newOtp[index] = '';
-      setOtp(newOtp);
-      if (onChange) {
-        onChange(newOtp.join(''));
+  const handleChangeText = useCallback(
+    (text: string, index: number) => {
+      if (text.length > 1) {
+        return;
       }
 
-      if (index > 0) {
-        inputs.current[index - 1]?.focus();
+      const newOtp = [...otpRef.current];
+      newOtp[index] = text;
+      updateOtp(newOtp);
+
+      if (text && index < lengthRef.current - 1) {
+        inputs.current[index + 1]?.focus();
       }
+    },
+    [updateOtp],
+  );
+
+  const handleKeyPress = useCallback(
+    (e: NativeSyntheticEvent<TextInputKeyPressEventData>, index: number) => {
+      if (e.nativeEvent.key === 'Backspace') {
+        const newOtp = [...otpRef.current];
+        newOtp[index] = '';
+        updateOtp(newOtp);
+
+        if (index > 0) {
+          inputs.current[index - 1]?.focus();
+        }
+      }
+    },
+    [updateOtp],
+  );
+
+  const handleFocus = useCallback((index: number) => setFocusedIndex(index), []);
+  const handleBlur = useCallback(() => setFocusedIndex(null), []);
+  const registerInput = useCallback((node: TextInput | null, index: number) => {
+    if (node) {
+      inputs.current[index] = node;
     }
-  };
-
-  const handleFocus = (index: number) => {
-    setFocusedIndex(index);
-  };
-
-  const handleBlur = () => {
-    setFocusedIndex(null);
-  };
+  }, []);
 
   useEffect(() => {
     setOtp(new Array(length).fill(''));
@@ -144,67 +250,47 @@ export const OTPInput: React.FC<OTPInputProps> = ({
 
   useEffect(() => {
     if (defaultValue) {
-      const defaultValueLength = defaultValue.toString();
+      const defaultValueText = defaultValue.toString();
+      const otpLength = lengthRef.current;
 
-      if (defaultValueLength.length > length) {
+      if (defaultValueText.length > otpLength) {
         throw new Error('Default value must be equal or less then otp length');
       }
 
-      const otpArray = defaultValueLength.split('').concat(Array(length - defaultValueLength.length).fill(''));
-      setOtp(otpArray);
+      setOtp(defaultValueText.split('').concat(Array(otpLength - defaultValueText.length).fill('')));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [defaultValue]);
 
-  const renderInputs = () => {
-    return otp.map((_, index) => (
-      <TextInput
-        key={index}
-        style={StyleSheet.flatten([
-          styles.input,
-          isIOS
-            ? getIOSOtpInputStyles({
-                length,
-                colors: iosColors,
-                isFocused: focusedIndex === index,
-                square,
-                error,
-                tintColor,
-                offTintColor,
-                underlined: isUnderLineInput,
-              })
-            : getOtpInputStyles({
-                length,
-                colors: themeColors,
-                variant,
-                isFocused: focusedIndex === index,
-                square,
-                error,
-                tintColor,
-                offTintColor,
-              }),
-          inputStyles,
-          isUnderLineInput && styles.underLineInput,
-        ])}
-        keyboardType="number-pad"
-        maxLength={1}
-        ref={ref => (inputs.current[index] = ref!)}
-        onChangeText={text => handleChangeText(text, index)}
-        onKeyPress={e => handleKeyPress(e, index)}
-        value={otp[index]}
-        onFocus={() => handleFocus(index)}
-        onBlur={handleBlur}
-        selectTextOnFocus
-        {...(isIOS && { selectionColor: iosColors.blue })}
-        testID={`${testID}-${index}`}
-        accessibilityLabel={`Digit ${index + 1} of ${length}`}
-        accessibilityHint={error ? 'Invalid code' : undefined}
-        {...props}
-      />
-    ));
-  };
-
-  return <View style={StyleSheet.flatten([styles.container, otpContainerStyles])}>{renderInputs()}</View>;
+  return (
+    <View style={StyleSheet.flatten([styles.container, otpContainerStyles])}>
+      {otp.map((digit, index) => (
+        <OtpDigit
+          key={index}
+          index={index}
+          digit={digit}
+          length={length}
+          isFocused={focusedIndex === index}
+          isIOS={isIOS}
+          isUnderLineInput={isUnderLineInput}
+          iosColors={iosColors}
+          themeColors={themeColors}
+          variant={variant}
+          square={square}
+          error={error}
+          tintColor={tintColor}
+          offTintColor={offTintColor}
+          inputStyles={inputStyles}
+          testID={testID}
+          inputProps={props}
+          onChangeText={handleChangeText}
+          onKeyPress={handleKeyPress}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+          registerInput={registerInput}
+        />
+      ))}
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({

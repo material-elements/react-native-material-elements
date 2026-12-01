@@ -25,7 +25,7 @@ export default function App() {
 - Navigation: [Tabs](/components/tabs), [Breadcrumbs](/components/breadcrumbs), [Drawer](/components/drawer), [StepProgress](/components/step-progress), [AppBar](/components/app-bar), [NavigationBar](/components/navigation-bar)
 - Feedback: [Alert](/components/alert), [AppAlert](/components/app-alert), [Banner](/components/banner), [Toast](/components/toast), [Dialog](/components/dialog), [Snackbar](/components/snackbar), [ActivityIndicator](/components/activity-indicator), [ProgressBar](/components/progress-bar), [Skeleton](/components/skeleton), [Badge](/components/badge), [EmptyState](/components/empty-state)
 - Overlays: [ActionSheet](/components/action-sheet), [BottomSheet](/components/bottom-sheet), [Tooltip and Popover](/components/tooltip), [Portal](/components/portal), [Backdrop](/components/backdrop)
-- Surfaces: [Card](/components/card), [List](/components/list), [Accordion](/components/accordion), [Collapse](/components/collapse), [Avatar](/components/avatar), [Divider](/components/divider), [Image](/components/image), [DataTable](/components/data-table)
+- Surfaces: [Card](/components/card), [List](/components/list), [Accordion](/components/accordion), [Collapse](/components/collapse), [Avatar](/components/avatar), [Divider](/components/divider), [Image](/components/image), [DataTable](/components/data-table), [Carousel](/components/carousel), [Timeline](/components/timeline), [TreeView](/components/tree-view)
 - Layout: [Box](/components/box), [Stack](/components/stack), [Grid](/components/grid), [BackgroundFill](/components/background-fill)
 - Typography: [Text](/components/text)
 

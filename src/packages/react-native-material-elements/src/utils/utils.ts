@@ -37,25 +37,27 @@ export interface GetVariantArgs<T> {
  * Function to get the color for a specific variant based on the provided `variant`, `colors`, and `config`.
  * If the variant doesn't exist in `config`, it defaults to the color from the `colors` palette.
  */
+type PaletteColors = ThemeType['colors'];
+
+const VARIANT_PALETTE_KEYS: Record<Exclude<VariantTypes, 'lightGray'>, keyof PaletteColors> = {
+  primary: 'primary',
+  secondary: 'secondary',
+  error: 'red',
+  info: 'lightBlue',
+  success: 'green',
+  warning: 'yellow',
+  gray: 'gray',
+};
+
 export const getVariant = <T>({ variant, colors, config, systemColorItem = '500' }: GetVariantArgs<T>): ColorValue | string => {
-  if (variant === 'primary') {
-    return config?.primary?.color ?? colors.primary[systemColorItem];
-  } else if (variant === 'secondary') {
-    return config?.secondary?.color ?? colors.secondary[systemColorItem];
-  } else if (variant === 'error') {
-    return config?.error?.color ?? colors.red[systemColorItem];
-  } else if (variant === 'info') {
-    return config?.info?.color ?? colors.lightBlue[systemColorItem];
-  } else if (variant === 'success') {
-    return config?.success?.color ?? colors.green[systemColorItem];
-  } else if (variant === 'warning') {
-    return config?.warning?.color ?? colors.yellow[systemColorItem];
-  } else if (variant === 'gray') {
-    return config?.gray?.color ?? colors.gray[systemColorItem];
-  } else if (variant === 'lightGray') {
+  if (variant === 'lightGray') {
     return config?.lightGray?.color ?? colors.gray[200];
   }
-  return colors.secondary[systemColorItem];
+  const paletteKey = variant && VARIANT_PALETTE_KEYS[variant];
+  if (!variant || !paletteKey) {
+    return colors.secondary[systemColorItem];
+  }
+  return config?.[variant]?.color ?? colors[paletteKey][systemColorItem];
 };
 
 export const maxLength = function (text: string, maxLengthNumber: number): string {
@@ -77,6 +79,8 @@ const mergeObjects = <T extends {}, U extends {}>(obj1: T, obj2: U): T & U => ({
 const mergeArraysToObject = <T extends Record<string, unknown>>(array: T[]): T => {
   return array.reduce((acc, obj) => ({ ...acc, ...obj }), {} as T);
 };
+const toObject = (param: object | unknown[]) =>
+  Array.isArray(param) ? mergeArraysToObject(param as Record<string, unknown>[]) : param;
 /**
  * Generic merge function to merge either two objects or arrays.
  * It handles different cases based on whether the arguments are arrays or objects.
@@ -86,23 +90,11 @@ export const merge = <T1 extends object | unknown[] | undefined, T2 extends obje
   param1: T1,
   param2: T2,
 ): (T1 & T2) | undefined => {
-  if (param1 && !Array.isArray(param1) && param2 && !Array.isArray(param2)) {
-    return mergeObjects(param1, param2);
-  } else if (Array.isArray(param1) && Array.isArray(param2)) {
-    const mergedArray1 = mergeArraysToObject(param1);
-    const mergedArray2 = mergeArraysToObject(param2);
-    return mergeObjects(mergedArray1, mergedArray2);
-  } else if (Array.isArray(param1) && param2 && !Array.isArray(param2)) {
-    const mergedArray1 = mergeArraysToObject(param1);
-    return mergeObjects(mergedArray1, param2);
-  } else if (param1 && !Array.isArray(param1) && Array.isArray(param2)) {
-    const mergedArray2 = mergeArraysToObject(param2);
-    return mergeObjects(param1, mergedArray2);
-  } else if (param1 && param2) {
-    return mergeObjects(param1, param2);
+  if (!param1 || !param2) {
+    return undefined;
   }
 
-  return undefined;
+  return mergeObjects(toObject(param1), toObject(param2)) as T1 & T2;
 };
 
 export type Origin = 'center' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';

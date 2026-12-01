@@ -17,12 +17,13 @@ module.exports = {
     '.enum.ts',
     '/config/',
     '/coverage/',
+    '/lib/',
     '.eslintrc.js',
     '.prettierrc.js',
     'babel.config.js',
   ],
 
-  testPathIgnorePatterns: ['/node_modules', '/e2e'],
+  testPathIgnorePatterns: ['/node_modules', '/e2e', '/lib/'],
 
   coverageReporters: ['html', 'text', 'lcov', 'text-summary'],
 

@@ -27,18 +27,8 @@ const TextFieldEndAdornment: React.FC<TextFieldEndAdornmentProps> = ({
   design,
 }) => {
   const isIOS = useDesign(design) === 'ios';
-
-  if (!loading && !endAdornment) {
-    return null;
-  }
-
-  let element: React.ReactNode = null;
-
-  if (endAdornment) {
-    element = endAdornment;
-  } else if ((showLoadingIndicatorWhenFocused && isFocused && loading) || (!showLoadingIndicatorWhenFocused && loading)) {
-    element = <ActivityIndicator design={design} {...loadingIndicatorProps} />;
-  }
+  const showLoader = !!loading && (!showLoadingIndicatorWhenFocused || !!isFocused);
+  const element = endAdornment || (showLoader ? <ActivityIndicator design={design} {...loadingIndicatorProps} /> : null);
 
   if (!element) {
     return null;

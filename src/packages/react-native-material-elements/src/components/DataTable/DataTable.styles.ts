@@ -1,7 +1,7 @@
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native';
 import { IOSColors, iosFont, iosFontFamily, iosRadius } from '../../libraries';
 import { Theme } from '../../libraries/types';
-import { DataTableAlign } from './DataTable.types';
+import { DataTableAlign, DataTableColumn } from './DataTable.types';
 
 export const DEFAULT_COLUMN_MIN_WIDTH = 120;
 export const SELECTION_COLUMN_WIDTH = 52;
@@ -68,16 +68,16 @@ export const styles = StyleSheet.create({
   },
 });
 
-type StyleArgs = { colors: Theme; iosColors: IOSColors; isIOS: boolean };
+export type DataTableStyleArgs = { colors: Theme; iosColors: IOSColors; isIOS: boolean };
 
 export const CHECKBOX_SIZE = 20;
 
-export const getContainerStyles = ({ colors, iosColors, isIOS }: StyleArgs): ViewStyle =>
+export const getContainerStyles = ({ colors, iosColors, isIOS }: DataTableStyleArgs): ViewStyle =>
   isIOS
     ? { backgroundColor: iosColors.elevatedBackground, borderRadius: iosRadius.lg }
     : { backgroundColor: colors.white[50], borderRadius: 8, borderWidth: 1, borderColor: colors.gray[300] };
 
-export const getHeaderRowStyles = ({ colors, iosColors, isIOS }: StyleArgs): ViewStyle => ({
+export const getHeaderRowStyles = ({ colors, iosColors, isIOS }: DataTableStyleArgs): ViewStyle => ({
   minHeight: isIOS ? 44 : 48,
   backgroundColor: isIOS ? iosColors.secondaryBackground : colors.gray[100],
   borderBottomWidth: StyleSheet.hairlineWidth,
@@ -91,7 +91,7 @@ export const getRowStyles = ({
   dense,
   selected,
   last,
-}: StyleArgs & { dense: boolean; selected: boolean; last: boolean }): ViewStyle => ({
+}: DataTableStyleArgs & { dense: boolean; selected: boolean; last: boolean }): ViewStyle => ({
   minHeight: isIOS ? (dense ? 36 : 44) : dense ? 40 : 52,
   ...(selected && { backgroundColor: isIOS ? iosColors.tertiaryFill : colors.primary[50] }),
   ...(!last && {
@@ -100,15 +100,23 @@ export const getRowStyles = ({
   }),
 });
 
+const ALIGNMENTS = { start: 'flex-start', center: 'center', end: 'flex-end' } as const;
+
 export const getCellAlignment = (align: DataTableAlign): ViewStyle => ({
-  alignItems: align === 'center' ? 'center' : align === 'end' ? 'flex-end' : 'flex-start',
+  alignItems: ALIGNMENTS[align] ?? 'flex-start',
 });
 
 export const getSortHeaderAlignment = (align: DataTableAlign): ViewStyle => ({
-  justifyContent: align === 'center' ? 'center' : align === 'end' ? 'flex-end' : 'flex-start',
+  justifyContent: ALIGNMENTS[align] ?? 'flex-start',
 });
 
-export const getHeaderTextStyles = ({ colors, iosColors, isIOS, sorted }: StyleArgs & { sorted: boolean }): TextStyle =>
+export const getColumnStyles = <T>(column: DataTableColumn<T>) => [
+  styles.cell,
+  column.width === undefined ? styles.cellFlex : { width: column.width },
+  getCellAlignment(column.align ?? 'start'),
+];
+
+export const getHeaderTextStyles = ({ colors, iosColors, isIOS, sorted }: DataTableStyleArgs & { sorted: boolean }): TextStyle =>
   isIOS
     ? {
         color: sorted ? iosColors.blue : iosColors.secondaryLabel,
@@ -118,17 +126,17 @@ export const getHeaderTextStyles = ({ colors, iosColors, isIOS, sorted }: StyleA
       }
     : { color: sorted ? colors.primary[600] : colors.gray[800], fontSize: 14, fontWeight: '600' };
 
-export const getCellTextStyles = ({ colors, iosColors, isIOS }: StyleArgs): TextStyle =>
+export const getCellTextStyles = ({ colors, iosColors, isIOS }: DataTableStyleArgs): TextStyle =>
   isIOS
     ? { color: iosColors.label, fontSize: iosFont.subhead, fontFamily: iosFontFamily }
     : { color: colors.gray[900], fontSize: 14 };
 
-export const getSecondaryTextStyles = ({ colors, iosColors, isIOS }: StyleArgs): TextStyle =>
+export const getSecondaryTextStyles = ({ colors, iosColors, isIOS }: DataTableStyleArgs): TextStyle =>
   isIOS
     ? { color: iosColors.secondaryLabel, fontSize: iosFont.footnote, fontFamily: iosFontFamily }
     : { color: colors.gray[600], fontSize: 13 };
 
-export const getCheckboxColors = ({ colors, iosColors, isIOS }: StyleArgs) =>
+export const getCheckboxColors = ({ colors, iosColors, isIOS }: DataTableStyleArgs) =>
   isIOS
     ? { active: iosColors.blue, border: iosColors.gray2, glyph: iosColors.white }
     : { active: colors.primary[500], border: colors.gray[600], glyph: '#FFFFFF' };

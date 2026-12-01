@@ -10,14 +10,17 @@ export const RadioOutline: React.FC<RadioOutlineProps> = ({ style, isActive, chi
   const themeColors = useThemeColorsSelector();
   const reduceMotion = useReducedMotion();
 
+  // The animation only restarts when the active state changes, so the latest values are read from a ref.
+  const latest = useRef({ reduceMotion, animationDuration });
+  latest.current = { reduceMotion, animationDuration };
+
   useEffect(() => {
     Animated.timing(borderColorValue, {
       toValue: isActive ? 1 : 0,
-      duration: reduceMotion ? 0 : animationDuration,
+      duration: latest.current.reduceMotion ? 0 : latest.current.animationDuration,
       useNativeDriver: true,
     }).start();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isActive]);
+  }, [isActive, borderColorValue]);
 
   const borderColorInterpolation = borderColorValue.interpolate({
     inputRange: [0, 1],

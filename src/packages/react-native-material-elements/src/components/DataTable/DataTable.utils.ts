@@ -1,3 +1,4 @@
+import { ViewProps } from 'react-native';
 import { DataTableColumn, DataTableKey, DataTableSort } from './DataTable.types';
 
 export type DataTableEntry<T> = { row: T; key: DataTableKey; sourceIndex: number };
@@ -55,3 +56,62 @@ export const getNextSort = (current: DataTableSort | null, key: string): DataTab
   }
   return current.direction === 'asc' ? { key, direction: 'desc' } : null;
 };
+
+export const isPrimitive = (node: unknown): node is string | number | boolean =>
+  typeof node === 'string' || typeof node === 'number' || typeof node === 'boolean';
+
+export const toDataTableEntries = <T extends object>(
+  data: T[],
+  keyExtractor?: (row: T, index: number) => DataTableKey,
+): DataTableEntry<T>[] =>
+  data.map((row, index) => ({
+    row,
+    sourceIndex: index,
+    key: keyExtractor ? keyExtractor(row, index) : defaultKey(row, index),
+  }));
+
+export const resolvePagination = (total: number, pageSize: number | undefined, requestedPage: number) => {
+  const paged = !!pageSize && pageSize > 0;
+  const pageCount = paged ? Math.max(1, Math.ceil(total / pageSize)) : 1;
+  const page = Math.min(Math.max(requestedPage, 1), pageCount);
+  return { paged, pageCount, page };
+};
+
+export const getHeaderChecked = (visibleKeys: DataTableKey[], selectedKeys: DataTableKey[]): boolean | 'mixed' => {
+  const selectedCount = visibleKeys.filter(key => selectedKeys.includes(key)).length;
+  if (visibleKeys.length > 0 && selectedCount === visibleKeys.length) {
+    return true;
+  }
+  return selectedCount > 0 ? 'mixed' : false;
+};
+
+export const toggleKey = (selectedKeys: DataTableKey[], key: DataTableKey) =>
+  selectedKeys.includes(key) ? selectedKeys.filter(item => item !== key) : [...selectedKeys, key];
+
+export const toggleAllKeys = (selectedKeys: DataTableKey[], visibleKeys: DataTableKey[], allSelected: boolean) =>
+  allSelected
+    ? selectedKeys.filter(key => !visibleKeys.includes(key))
+    : [...selectedKeys, ...visibleKeys.filter(key => !selectedKeys.includes(key))];
+
+export const getRange = (total: number, pageSize: number | undefined, page: number, visibleCount: number) => {
+  const start = total === 0 || !pageSize ? 0 : (page - 1) * pageSize + 1;
+  return { start, end: start === 0 ? 0 : start + visibleCount - 1, total };
+};
+
+const STATE_PROPS = [
+  'data',
+  'keyExtractor',
+  'sort',
+  'defaultSort',
+  'onSortChange',
+  'manualSorting',
+  'selectedKeys',
+  'defaultSelectedKeys',
+  'onSelectionChange',
+  'page',
+  'defaultPage',
+  'onPageChange',
+];
+
+export const omitStateProps = (props: object): ViewProps =>
+  Object.fromEntries(Object.entries(props).filter(([name]) => !STATE_PROPS.includes(name)));

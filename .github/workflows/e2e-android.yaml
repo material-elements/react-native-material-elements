@@ -4,13 +4,26 @@ on:
   schedule:
     - cron: '0 4 * * 1'
   pull_request:
-    types: [labeled]
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - 'src/**'
+      - 'gallery/**'
+      - 'e2e/**'
+      - 'android/**'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
 jobs:
   e2e-android:
-    if: github.event_name != 'pull_request' || github.event.label.name == 'run-e2e'
+    # Pull requests run a smoke subset; the `run-e2e` label (or the weekly schedule) runs every spec.
+    if: github.event_name != 'pull_request' || github.event.action != 'labeled' || github.event.label.name == 'run-e2e'
     name: Detox Android
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      E2E_SPECS: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'run-e2e') && 'e2e/specs/button.e2e.ts e2e/specs/text-field.e2e.ts e2e/specs/switch.e2e.ts e2e/specs/check-box.e2e.ts e2e/specs/dialog.e2e.ts' || '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -37,7 +50,7 @@ jobs:
           api-level: 34
           arch: x86_64
           avd-name: Detox_API_34
-          script: yarn e2e:android --headless --cleanup
+          script: yarn e2e:android --headless --cleanup ${{ env.E2E_SPECS }}
         env:
           CI: true
 

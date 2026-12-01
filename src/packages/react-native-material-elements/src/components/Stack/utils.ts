@@ -7,21 +7,15 @@ export const getStackInnerContainerStyles = ({
   direction,
   count,
 }: GetStackInnerContainerStylesParams): ViewStyle => {
-  if (count === 0) {
+  const hasNoSpacing = spacing !== undefined && spacing <= 0;
+
+  if (count === 0 || hasNoSpacing || index === 0) {
     return {};
   }
 
-  if (spacing !== undefined && spacing <= 0) {
-    return {};
+  if (direction === 'row') {
+    return { marginStart: spacing };
   }
 
-  const isRowDirection = direction === 'row';
-  const isFirstItem = index === 0;
-  const applyToSpacing = !isRowDirection && !isFirstItem && count > 1;
-  const applyLeftSpacing = !isFirstItem && isRowDirection;
-
-  return {
-    ...(applyToSpacing && { marginTop: spacing }),
-    ...(applyLeftSpacing && { marginStart: spacing }),
-  };
+  return count > 1 ? { marginTop: spacing } : {};
 };

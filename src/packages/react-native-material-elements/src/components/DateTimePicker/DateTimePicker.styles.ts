@@ -46,6 +46,7 @@ export const ROW_HEIGHT = 40;
 
 export const datePickerStyles = StyleSheet.create({
   todayDay: { borderWidth: 1 },
+  selectedText: { fontWeight: '600' },
   container: { padding: 12 },
   materialContainer: { borderRadius: 16, paddingHorizontal: 12, paddingBottom: 8, paddingTop: 0 },
   iosContainer: { borderRadius: iosRadius.lg, padding: 14 },
@@ -72,6 +73,20 @@ export const datePickerStyles = StyleSheet.create({
   gridItem: { minWidth: 72, height: 36, paddingHorizontal: 12, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   wheels: { flexDirection: 'row', alignItems: 'center' },
 });
+
+type ContainerStyleSet = typeof datePickerStyles | typeof timePickerStyles;
+
+export const getPickerContainerStyles = ({
+  isIOS,
+  surface,
+  disabledStyle,
+  base = datePickerStyles,
+}: {
+  isIOS: boolean;
+  surface: string;
+  disabledStyle: false | { opacity: number };
+  base?: ContainerStyleSet;
+}) => [base.container, isIOS ? base.iosContainer : base.materialContainer, { backgroundColor: surface }, disabledStyle];
 
 export const modalStyles = StyleSheet.create({
   confirmText: { fontWeight: '600' },

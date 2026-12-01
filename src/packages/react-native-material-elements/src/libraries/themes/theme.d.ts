@@ -1,6 +1,5 @@
-import { ColorSchemeName } from 'react-native';
+import { ColorSchemeName, StyleProp, ViewStyle } from 'react-native';
 import {
-  ButtonGroupProps,
   DividerColorThemeConfig,
   DividerProps,
   IconInputProps,
@@ -86,11 +85,26 @@ export interface ThemeVersionConfig {
   dimensions: ThemeDimensions;
 }
 /**
+ * Recursively makes every property of `T` optional.
+ */
+export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
+/**
+ * Partial overrides of a theme version, accepted by `createTheme(overrides, base?)`.
+ * Only the tokens that are provided replace the ones of the base theme.
+ */
+export interface ThemeOverrides {
+  /** Display name of the created theme */
+  name?: string;
+  light?: { colors?: DeepPartial<Theme> };
+  dark?: { colors?: DeepPartial<Theme> };
+  dimensions?: DeepPartial<ThemeDimensions>;
+}
+/**
  * A utility type that makes all properties of an object type `T` optional,
  * while keeping the nested objects partially optional.
  */
 export type InnerPartial<T> = {
-  [K in keyof T]?: T[k] extends object ? Partial<T[K]> : T[K];
+  [K in keyof T]?: T[K] extends object ? Partial<T[K]> : T[K];
 };
 /**
  * Type used to create a theme with only the 'colors' property from `ThemeType`,
@@ -162,6 +176,17 @@ type ChipVariationConfig = Partial<
  * Configuration type for customizing the look and feel of themeable components.
  * These configurations allow for easy styling adjustments for various components.
  */
+/**
+ * Theme level defaults for grouped buttons.
+ */
+export interface ButtonGroupProps {
+  roundSize?: number;
+  borderWidth?: number;
+  disableRipple?: boolean;
+  baseButtonStyles?: StyleProp<ViewStyle>;
+  style?: StyleProp<ViewStyle>;
+}
+
 export type ThemeComponentConfig = {
   textProps: Pick<TextProps, 'gutterBottomSpace' | 'maxLength' | 'errorColor' | 'activeColor' | 'color' | 'style'> &
     TextVariationThemeConfig;
@@ -260,6 +285,11 @@ export interface ThemeProviderProps extends ThemeConfigInterface {
    * Optional theme dimensions values. Takes precedence over the dimensions of the `themeVersion`.
    */
   dimensions?: ThemeDimensions;
+  /**
+   * A complete theme (light and dark colors and size tokens) created with `createTheme(overrides)` or `createThemeFromSeed(seed)`.
+   * Takes precedence over `themeVersion`, while `lightTheme`, `darkTheme` and `dimensions` take precedence over it.
+   */
+  theme?: ThemeVersionConfig;
   /**
    * Theme mode
    */

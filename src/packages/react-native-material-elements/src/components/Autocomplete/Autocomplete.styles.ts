@@ -36,7 +36,7 @@ export const styles = StyleSheet.create({
   },
 });
 
-type StyleArgs = { colors: Theme; iosColors: IOSColors; isIOS: boolean };
+export type StyleArgs = { colors: Theme; iosColors: IOSColors; isIOS: boolean };
 
 export const getListStyles = ({ colors, iosColors, isIOS }: StyleArgs): ViewStyle =>
   isIOS

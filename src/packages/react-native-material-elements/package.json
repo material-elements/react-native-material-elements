@@ -22,6 +22,7 @@
   "files": [
     "src",
     "lib",
+    "CHANGELOG.md",
     "!**/__tests__",
     "!**/__test__",
     "!**/*.test.*",
@@ -60,6 +61,7 @@
   "react-native-builder-bob": {
     "source": "src",
     "output": "lib",
+    "exclude": "**/{__tests__,__test__,__fixtures__,__mocks__}/**",
     "targets": [
       "commonjs",
       "module",

@@ -1,5 +1,5 @@
 import { ViewStyle } from 'react-native';
-import { GetSwitchSizesArgs } from './Switch';
+import { GetSwitchSizesArgs } from './Switch.types';
 import {
   SWITCH_CONTAINER_ANDROID_MODE_HEIGHT_LARGE,
   SWITCH_CONTAINER_ANDROID_MODE_HEIGHT_MEDIUM,
@@ -44,6 +44,35 @@ export const getIOSSwitchSizes = (
   };
 };
 
+type SizeConfig = {
+  container: { regular: [number, number]; android: [number, number] };
+  thumb: [number, number];
+};
+
+const SWITCH_SIZE_CONFIG: Record<NonNullable<GetSwitchSizesArgs['size']>, SizeConfig> = {
+  small: {
+    container: {
+      regular: [SWITCH_CONTAINER_WIDTH_SMALL, SWITCH_CONTAINER_HEIGHT_SMALL],
+      android: [SWITCH_CONTAINER_ANDROID_MODE_WIDTH_SMALL, SWITCH_CONTAINER_ANDROID_MODE_HEIGHT_SMALL],
+    },
+    thumb: [SWITCH_THUMB_WIDTH_SMALL, SWITCH_THUMB_HEIGHT_SMALL],
+  },
+  medium: {
+    container: {
+      regular: [SWITCH_CONTAINER_WIDTH_MEDIUM, SWITCH_CONTAINER_HEIGHT_MEDIUM],
+      android: [SWITCH_CONTAINER_ANDROID_MODE_WIDTH_MEDIUM, SWITCH_CONTAINER_ANDROID_MODE_HEIGHT_MEDIUM],
+    },
+    thumb: [SWITCH_THUMB_WIDTH_MEDIUM, SWITCH_THUMB_HEIGHT_MEDIUM],
+  },
+  large: {
+    container: {
+      regular: [SWITCH_CONTAINER_WIDTH_LARGE, SWITCH_CONTAINER_HEIGHT_LARGE],
+      android: [SWITCH_CONTAINER_ANDROID_MODE_WIDTH_LARGE, SWITCH_CONTAINER_ANDROID_MODE_HEIGHT_LARGE],
+    },
+    thumb: [SWITCH_THUMB_WIDTH_LARGE, SWITCH_THUMB_HEIGHT_LARGE],
+  },
+};
+
 export const getSwitchSizes = ({
   size,
   type,
@@ -51,32 +80,17 @@ export const getSwitchSizes = ({
   thumbStyles: ViewStyle;
   thumbContainerStyles: ViewStyle;
 } => {
-  let thumbStyles: ViewStyle = {};
-  let thumbContainerStyles: ViewStyle = {};
+  const config = size ? SWITCH_SIZE_CONFIG[size] : undefined;
 
-  const isAndroidSwitch = type === 'android';
-
-  if (size === 'small') {
-    thumbContainerStyles.width = isAndroidSwitch ? SWITCH_CONTAINER_ANDROID_MODE_WIDTH_SMALL : SWITCH_CONTAINER_WIDTH_SMALL;
-    thumbContainerStyles.height = isAndroidSwitch ? SWITCH_CONTAINER_ANDROID_MODE_HEIGHT_SMALL : SWITCH_CONTAINER_HEIGHT_SMALL;
-
-    thumbStyles.width = SWITCH_THUMB_WIDTH_SMALL;
-    thumbStyles.height = SWITCH_THUMB_HEIGHT_SMALL;
+  if (!config) {
+    return { thumbStyles: {}, thumbContainerStyles: {} };
   }
 
-  if (size === 'medium') {
-    thumbContainerStyles.width = isAndroidSwitch ? SWITCH_CONTAINER_ANDROID_MODE_WIDTH_MEDIUM : SWITCH_CONTAINER_WIDTH_MEDIUM;
-    thumbContainerStyles.height = isAndroidSwitch ? SWITCH_CONTAINER_ANDROID_MODE_HEIGHT_MEDIUM : SWITCH_CONTAINER_HEIGHT_MEDIUM;
-    thumbStyles.width = SWITCH_THUMB_WIDTH_MEDIUM;
-    thumbStyles.height = SWITCH_THUMB_HEIGHT_MEDIUM;
-  }
+  const [width, height] = type === 'android' ? config.container.android : config.container.regular;
+  const [thumbWidth, thumbHeight] = config.thumb;
 
-  if (size === 'large') {
-    thumbContainerStyles.width = isAndroidSwitch ? SWITCH_CONTAINER_ANDROID_MODE_WIDTH_LARGE : SWITCH_CONTAINER_WIDTH_LARGE;
-    thumbContainerStyles.height = isAndroidSwitch ? SWITCH_CONTAINER_ANDROID_MODE_HEIGHT_LARGE : SWITCH_CONTAINER_HEIGHT_LARGE;
-    thumbStyles.width = SWITCH_THUMB_WIDTH_LARGE;
-    thumbStyles.height = SWITCH_THUMB_HEIGHT_LARGE;
-  }
-
-  return { thumbStyles, thumbContainerStyles };
+  return {
+    thumbStyles: { width: thumbWidth, height: thumbHeight },
+    thumbContainerStyles: { width, height },
+  };
 };

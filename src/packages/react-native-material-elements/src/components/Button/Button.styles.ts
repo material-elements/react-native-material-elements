@@ -215,6 +215,13 @@ export const getIOSButtonLabelColor = ({
   return variation === 'contained' ? colors.white : getIOSVariantColor(buttonColor, colors);
 };
 
+const getIOSButtonRadius = (square: boolean | undefined, size: ButtonSizeVariant) => {
+  if (square) {
+    return 0;
+  }
+  return size === 'small' ? iosRadius.pill : iosRadius.lg;
+};
+
 export const getIOSButtonStyles = ({
   colors,
   buttonColor,
@@ -241,7 +248,7 @@ export const getIOSButtonStyles = ({
   return {
     height: sizeConfig?.[size]?.height ?? IOS_BUTTON_HEIGHT[size],
     backgroundColor: backgrounds[variation],
-    borderRadius: square ? 0 : size === 'small' ? iosRadius.pill : iosRadius.lg,
+    borderRadius: getIOSButtonRadius(square, size),
     ...disabledStyle,
   };
 };

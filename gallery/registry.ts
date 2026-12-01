@@ -15,6 +15,7 @@ import Box from './screens/Box';
 import Breadcrumbs from './screens/Breadcrumbs';
 import Button from './screens/Button';
 import Card from './screens/Card';
+import Carousel from './screens/Carousel';
 import CheckBox from './screens/CheckBox';
 import Chip from './screens/Chip';
 import Collapse from './screens/Collapse';
@@ -25,6 +26,7 @@ import Divider from './screens/Divider';
 import Drawer from './screens/Drawer';
 import DropDown from './screens/DropDown';
 import EmptyState from './screens/EmptyState';
+import FormField from './screens/FormField';
 import Fab from './screens/Fab';
 import Grid from './screens/Grid';
 import Image from './screens/Image';
@@ -49,9 +51,11 @@ import Switch from './screens/Switch';
 import Tabs from './screens/Tabs';
 import Text from './screens/Text';
 import TextField from './screens/TextField';
+import Timeline from './screens/Timeline';
 import Toast from './screens/Toast';
 import ToggleButtonGroup from './screens/ToggleButtonGroup';
 import Tooltip from './screens/Tooltip';
+import TreeView from './screens/TreeView';
 import { GalleryEntry } from './types';
 
 /** Every component screen of the gallery. Keep `id` in sync with the e2e spec file name (`e2e/specs/<id>.e2e.ts`). */
@@ -67,6 +71,7 @@ export const registry: GalleryEntry[] = [
   { id: 'pagination', title: 'Pagination', group: 'Actions', Screen: Pagination },
   { id: 'toggle-button-group', title: 'ToggleButtonGroup', group: 'Actions', Screen: ToggleButtonGroup },
   { id: 'text-field', title: 'TextField', group: 'Inputs', Screen: TextField },
+  { id: 'form-field', title: 'FormField', group: 'Inputs', Screen: FormField },
   { id: 'search-bar', title: 'SearchBar', group: 'Inputs', Screen: SearchBar },
   { id: 'autocomplete', title: 'Autocomplete', group: 'Inputs', Screen: Autocomplete },
   { id: 'switch', title: 'Switch', group: 'Inputs', Screen: Switch },
@@ -98,6 +103,7 @@ export const registry: GalleryEntry[] = [
   { id: 'portal', title: 'Portal', group: 'Overlays', Screen: Portal },
   { id: 'backdrop', title: 'Backdrop', group: 'Overlays', Screen: Backdrop },
   { id: 'card', title: 'Card', group: 'Surfaces', Screen: Card },
+  { id: 'carousel', title: 'Carousel', group: 'Surfaces', Screen: Carousel },
   { id: 'list', title: 'List', group: 'Surfaces', Screen: List },
   { id: 'accordion', title: 'Accordion', group: 'Surfaces', Screen: Accordion },
   { id: 'collapse', title: 'Collapse', group: 'Surfaces', Screen: Collapse },
@@ -105,6 +111,8 @@ export const registry: GalleryEntry[] = [
   { id: 'divider', title: 'Divider', group: 'Surfaces', Screen: Divider },
   { id: 'image', title: 'Image', group: 'Surfaces', Screen: Image },
   { id: 'data-table', title: 'DataTable', group: 'Surfaces', Screen: DataTable },
+  { id: 'timeline', title: 'Timeline', group: 'Surfaces', Screen: Timeline },
+  { id: 'tree-view', title: 'TreeView', group: 'Surfaces', Screen: TreeView },
   { id: 'text', title: 'Text', group: 'Typography', Screen: Text },
   { id: 'box', title: 'Box / Container', group: 'Layout', Screen: Box },
   { id: 'stack', title: 'Stack', group: 'Layout', Screen: Stack },

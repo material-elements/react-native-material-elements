@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Design } from '../../libraries/themes/design';
 import { FlatList, FlatListProps, ListRenderItem, ListRenderItemInfo, StyleSheet, View } from 'react-native';
 
@@ -22,13 +22,14 @@ export const FlatGrid = <T,>({
   design: _design,
   ...flatListProps
 }: FlatGirdProps<T>) => {
-  const renderGridItem = (info: ListRenderItemInfo<T>) => {
-    return (
+  const renderGridItem = useCallback(
+    (info: ListRenderItemInfo<T>) => (
       <View style={[styles.gridItem, { width: `${100 / numColumns}%`, padding: spacing }]}>
         {renderItem ? renderItem(info) : null}
       </View>
-    );
-  };
+    ),
+    [numColumns, spacing, renderItem],
+  );
 
   return (
     <FlatList

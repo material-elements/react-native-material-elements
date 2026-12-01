@@ -5,6 +5,7 @@ export const SLIDER_METRICS = {
   ios: { thumb: 28, track: 4, height: 44 },
 };
 
+export const RANGE_THUMB_LABELS = ['Minimum value', 'Maximum value'];
 export const LABEL_WIDTH = 64;
 export const MARK_SIZE = 4;
 

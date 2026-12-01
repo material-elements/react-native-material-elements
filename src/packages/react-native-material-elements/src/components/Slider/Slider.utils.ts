@@ -57,3 +57,32 @@ export const getMarks = (min: number, max: number, step: number) => {
 };
 
 export const isSameValue = (a: number[], b: number[]) => a.length === b.length && a.every((item, index) => item === b[index]);
+
+export const pickThumbIndex = (current: number[], target: number, max: number) => {
+  if (current.length === 1) {
+    return 0;
+  }
+  const startDistance = Math.abs(target - current[0]);
+  const endDistance = Math.abs(target - current[1]);
+  if (startDistance !== endDistance) {
+    return startDistance < endDistance ? 0 : 1;
+  }
+  if (target !== current[0]) {
+    return target < current[0] ? 0 : 1;
+  }
+  return current[0] >= max ? 0 : 1;
+};
+
+export const constrainThumbValue = (next: number, base: number[], thumb: number) => {
+  if (base.length !== 2) {
+    return next;
+  }
+  return thumb === 0 ? Math.min(next, base[1]) : Math.max(next, base[0]);
+};
+
+export const formatSliderValue = (item: number, formatValue?: (value: number) => string) =>
+  formatValue ? formatValue(item) : String(item);
+
+export const getAccessibilityStepSize = (step: number, min: number, max: number) => step || (max - min) / 10;
+
+export const ACCESSIBILITY_ACTION_DIRECTION: Record<string, number | undefined> = { increment: 1, decrement: -1 };

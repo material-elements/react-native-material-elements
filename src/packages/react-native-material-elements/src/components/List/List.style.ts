@@ -190,46 +190,44 @@ export const iosListSubheaderTextStyles = (colors: IOSColors): TextStyle => ({
 
 export const iosListSeparatorStyles = (colors: IOSColors): ViewStyle => ({ backgroundColor: colors.separator });
 
-export const iosListItemContainerStyles = ({
+type IOSListItemBackgroundArgs = Pick<ListItemContainerStylesProps, 'selected' | 'selectedColor' | 'showDefaultBg'> & {
+  colors: IOSColors;
+  pressed?: boolean;
+};
+
+const getIOSListItemBackground = ({ colors, pressed, selected, selectedColor, showDefaultBg }: IOSListItemBackgroundArgs) => {
+  if (pressed) {
+    return colors.gray4;
+  }
+  if (selected) {
+    return selectedColor ?? colors.gray5;
+  }
+  return showDefaultBg ? colors.elevatedBackground : 'transparent';
+};
+
+const getIOSListItemOutline = ({
   colors,
-  selected,
-  selectedColor,
-  pressed,
-  disabled,
   showOutline,
   outlineWidth,
   outlineColor,
-  showDefaultBg,
+}: Pick<ListItemContainerStylesProps, 'showOutline' | 'outlineWidth' | 'outlineColor'> & { colors: IOSColors }): ViewStyle =>
+  showOutline ? { borderWidth: outlineWidth ?? StyleSheet.hairlineWidth, borderColor: outlineColor ?? colors.separator } : {};
+
+export const iosListItemContainerStyles = ({
+  colors,
+  disabled,
   softRadius,
+  ...props
 }: Pick<
   ListItemContainerStylesProps,
   'selected' | 'selectedColor' | 'showOutline' | 'outlineWidth' | 'outlineColor' | 'showDefaultBg' | 'softRadius'
-> & { colors: IOSColors; pressed?: boolean; disabled?: boolean }): ViewStyle => {
-  const baseStyles: ViewStyle = { marginBottom: 0, backgroundColor: 'transparent' };
-
-  if (pressed) {
-    baseStyles.backgroundColor = colors.gray4;
-  } else if (selected) {
-    baseStyles.backgroundColor = selectedColor ?? colors.gray5;
-  } else if (showDefaultBg) {
-    baseStyles.backgroundColor = colors.elevatedBackground;
-  }
-
-  if (showOutline) {
-    baseStyles.borderWidth = outlineWidth ?? StyleSheet.hairlineWidth;
-    baseStyles.borderColor = outlineColor ?? colors.separator;
-  }
-
-  if (softRadius) {
-    baseStyles.borderRadius = iosRadius.md;
-  }
-
-  if (disabled) {
-    baseStyles.opacity = IOS_DISABLED_OPACITY;
-  }
-
-  return baseStyles;
-};
+> & { colors: IOSColors; pressed?: boolean; disabled?: boolean }): ViewStyle => ({
+  marginBottom: 0,
+  backgroundColor: getIOSListItemBackground({ colors, ...props }),
+  ...getIOSListItemOutline({ colors, ...props }),
+  ...(softRadius && { borderRadius: iosRadius.md }),
+  ...(disabled && { opacity: IOS_DISABLED_OPACITY }),
+});
 
 export const iosListItemPrimaryTextStyles = (colors: IOSColors): TextStyle => ({
   fontFamily: iosFontFamily,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, TextInputProps, TextStyle, View, ViewStyle } from 'react-native';
+import { ColorValue, StyleProp, StyleSheet, TextInputProps, TextStyle, View, ViewStyle } from 'react-native';
 import { ThemedIconProp, useThemedProps } from '../../hooks';
 import {
   Design,
@@ -10,11 +10,12 @@ import {
   useThemeIconInputConfigSelector,
 } from '../../libraries';
 import { BaseStyles } from '../../libraries/style/styleTypes';
+import { applyDefaults } from '../../utils/applyDefaults';
 import { Box } from '../Box';
 import { BoxProps } from '../types';
 import { Text } from '../Typography';
 import { BaseInput } from './BaseInput';
-import { getIconInputStyles } from './TextField.style';
+import { getIconInputStyles } from './IconInput.style';
 
 export interface IconInputProps extends TextInputProps, Pick<BoxProps, 'sx'> {
   /**
@@ -64,100 +65,111 @@ export interface IconInputProps extends TextInputProps, Pick<BoxProps, 'sx'> {
 
 export interface GetIconInputStyles extends Pick<IconInputProps, 'inputHeight' | 'design'> {}
 
-export const IconInput: React.FC<IconInputProps> = React.forwardRef<View, IconInputProps>(
-  (
-    {
-      sx,
-      inputWrapperStyles,
-      endAdornment,
-      endAdornmentContainerStyles,
-      startAdornment,
-      startAdornmentContainerStyles,
-      style,
-      labelContainerStyles,
-      label,
-      labelStyles,
-      inputHeight = 'medium',
-      testID,
-      design,
-      ...props
-    },
-    ref,
-  ) => {
-    const resolvedDesign = useDesign(design);
-    const isIOS = resolvedDesign === 'ios';
-    const iosColors = useIOSColors();
-    const themeColors = useThemeColorsSelector();
-    const iconInputThemeConfig = useThemeIconInputConfigSelector();
+type IconInputLabelProps = Pick<IconInputProps, 'label' | 'labelContainerStyles' | 'labelStyles'> & {
+  design: Design;
+  color?: ColorValue;
+};
 
-    const { startAdornment: startThemedAdornment, endAdornment: endThemedAdornment } = useThemedProps({
-      startAdornment,
-      endAdornment,
-    });
+const IconInputLabel = ({ label, labelContainerStyles, labelStyles, design, color }: IconInputLabelProps) =>
+  label ? (
+    <View style={[styles.labelContainer, labelContainerStyles]}>
+      <Text variation="h5" design={design} color={color} style={labelStyles}>
+        {label}
+      </Text>
+    </View>
+  ) : null;
 
-    const inputContainerStyles: BaseStyles = {
-      bg: themeColors.blueGrey[50],
-    };
+type IconInputAdornmentProps = {
+  children: React.ReactNode;
+  style: StyleProp<ViewStyle>;
+  testID: string;
+};
 
-    return (
-      <View>
-        {label && (
-          <View style={[styles.labelContainer, labelContainerStyles]}>
-            <Text variation="h5" design={resolvedDesign} color={isIOS ? iosColors.secondaryLabel : undefined} style={labelStyles}>
-              {label}
-            </Text>
-          </View>
-        )}
-        <Box
-          sx={{ ...(!isIOS && inputContainerStyles), ...sx }}
+const IconInputAdornment = ({ children, style, testID }: IconInputAdornmentProps) =>
+  children ? (
+    <Box style={style} testID={testID}>
+      {children}
+    </Box>
+  ) : null;
+
+export const IconInput: React.FC<IconInputProps> = React.forwardRef<View, IconInputProps>((iconInputProps, ref) => {
+  const {
+    sx,
+    inputWrapperStyles,
+    endAdornment,
+    endAdornmentContainerStyles,
+    startAdornment,
+    startAdornmentContainerStyles,
+    style,
+    labelContainerStyles,
+    label,
+    labelStyles,
+    inputHeight,
+    testID,
+    design,
+    ...props
+  } = applyDefaults(iconInputProps, { inputHeight: 'medium' } as const);
+  const resolvedDesign = useDesign(design);
+  const isIOS = resolvedDesign === 'ios';
+  const iosColors = useIOSColors();
+  const themeColors = useThemeColorsSelector();
+  const iconInputThemeConfig = useThemeIconInputConfigSelector();
+
+  const { startAdornment: startThemedAdornment, endAdornment: endThemedAdornment } = useThemedProps({
+    startAdornment,
+    endAdornment,
+  });
+
+  const wrapperSx: BaseStyles = { ...(!isIOS && { bg: themeColors.blueGrey[50] }), ...sx };
+  const wrapperStyle = [
+    styles.inputContainer,
+    ...(isIOS ? [styles.iosInputContainer, { backgroundColor: iosColors.tertiaryFill }] : []),
+    iconInputThemeConfig?.inputWrapperStyles,
+    inputWrapperStyles,
+  ];
+  const inputStyle = [
+    styles.baseButtonStyles,
+    !isIOS && { color: themeColors.white[900] },
+    getIconInputStyles({ inputHeight, design: resolvedDesign }),
+    style,
+  ];
+
+  return (
+    <View>
+      <IconInputLabel
+        label={label}
+        labelContainerStyles={labelContainerStyles}
+        labelStyles={labelStyles}
+        design={resolvedDesign}
+        color={isIOS ? iosColors.secondaryLabel : undefined}
+      />
+      <Box sx={wrapperSx} style={wrapperStyle} ref={ref} testID={`${testID}-wrapper`}>
+        <IconInputAdornment
           style={[
-            styles.inputContainer,
-            ...(isIOS ? [styles.iosInputContainer, { backgroundColor: iosColors.tertiaryFill }] : []),
-            iconInputThemeConfig?.inputWrapperStyles,
-            inputWrapperStyles,
+            styles.startAdornmentContainer,
+            iconInputThemeConfig?.startAdornmentContainerStyles,
+            startAdornmentContainerStyles,
           ]}
-          ref={ref}
-          testID={`${testID}-wrapper`}>
-          {startThemedAdornment && (
-            <Box
-              style={[
-                styles.startAdornmentContainer,
-                iconInputThemeConfig?.startAdornmentContainerStyles,
-                startAdornmentContainerStyles,
-              ]}
-              testID={`${testID}-start-adornment-container`}>
-              {startThemedAdornment}
-            </Box>
-          )}
-          <BaseInput
-            style={[
-              styles.baseButtonStyles,
-              !isIOS && { color: themeColors.white[900] },
-              getIconInputStyles({ inputHeight, design: resolvedDesign }),
-              style,
-            ]}
-            design={resolvedDesign}
-            placeholderTextColor={isIOS ? iosColors.placeholder : themeColors.gray[600]}
-            testID={testID}
-            accessibilityLabel={label ?? props.placeholder}
-            {...props}
-          />
-          {endThemedAdornment && (
-            <Box
-              style={[
-                styles.endAdornmentContainer,
-                iconInputThemeConfig?.endAdornmentContainerStyles,
-                endAdornmentContainerStyles,
-              ]}
-              testID={`${testID}-end-adornment-container`}>
-              {endThemedAdornment}
-            </Box>
-          )}
-        </Box>
-      </View>
-    );
-  },
-);
+          testID={`${testID}-start-adornment-container`}>
+          {startThemedAdornment}
+        </IconInputAdornment>
+        <BaseInput
+          style={inputStyle}
+          design={resolvedDesign}
+          placeholderTextColor={isIOS ? iosColors.placeholder : themeColors.gray[600]}
+          testID={testID}
+          accessibilityLabel={label ?? props.placeholder}
+          {...props}
+        />
+        <IconInputAdornment
+          style={[styles.endAdornmentContainer, iconInputThemeConfig?.endAdornmentContainerStyles, endAdornmentContainerStyles]}
+          testID={`${testID}-end-adornment-container`}>
+          {endThemedAdornment}
+        </IconInputAdornment>
+      </Box>
+    </View>
+  );
+});
 
 const styles = StyleSheet.create({
   labelContainer: {

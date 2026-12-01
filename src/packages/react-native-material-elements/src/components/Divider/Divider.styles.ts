@@ -14,56 +14,53 @@ export const styles = StyleSheet.create({
   },
 });
 
-export const dividerLineStyles = ({
+const LINE_FLEX = {
+  center: { start: 1, end: 1 },
+  left: { start: 0.2, end: 0.8 },
+  right: { start: 0.8, end: 0.2 },
+} as const;
+
+const getLineColor = ({
   colors,
   mode,
   borderColor,
-  textAlign,
-  lineType,
   color,
   themeColorSchemeConfig,
   iosColors,
-}: DividerLineStyles) => {
-  let borderColorValue: ColorValue;
-
+}: Pick<DividerLineStyles, 'colors' | 'mode' | 'borderColor' | 'color' | 'themeColorSchemeConfig' | 'iosColors'>): ColorValue => {
   if (borderColor) {
-    borderColorValue = borderColor;
-  } else if (color) {
-    borderColorValue = getVariant({ colors, variant: color, config: themeColorSchemeConfig });
-  } else if (iosColors) {
-    borderColorValue = iosColors.separator;
-  } else if (mode === 'light') {
-    borderColorValue = gray[400];
-  } else {
-    borderColorValue = gray[700];
+    return borderColor;
   }
+  if (color) {
+    return getVariant({ colors, variant: color, config: themeColorSchemeConfig });
+  }
+  if (iosColors) {
+    return iosColors.separator;
+  }
+  return mode === 'light' ? gray[400] : gray[700];
+};
 
-  let baseStyles: ViewStyle = {
-    borderColor: borderColorValue,
+export const dividerLineStyles = ({ textAlign, lineType, ...colorArgs }: DividerLineStyles) => {
+  const baseStyles: ViewStyle = {
+    borderColor: getLineColor(colorArgs),
+    borderStartWidth: 0,
+    borderEndWidth: 0,
   };
-  const isStartLine = lineType === 'start';
+  const flex = textAlign && LINE_FLEX[textAlign]?.[lineType === 'start' ? 'start' : 'end'];
 
-  switch (textAlign) {
-    case 'center':
-      baseStyles.flex = 1;
-      break;
-    case 'left':
-      isStartLine ? (baseStyles.flex = 0.2) : (baseStyles.flex = 0.8);
-      break;
-    case 'right':
-      isStartLine ? (baseStyles.flex = 0.8) : (baseStyles.flex = 0.2);
-      break;
-  }
-
-  if (isStartLine) {
-    baseStyles.borderEndWidth = 0;
-    baseStyles.borderStartWidth = 0;
-  } else {
-    baseStyles.borderStartWidth = 0;
-    baseStyles.borderEndWidth = 0;
+  if (flex !== undefined) {
+    baseStyles.flex = flex;
   }
 
   return baseStyles;
+};
+
+type SpacingKey = 'paddingVertical' | 'paddingHorizontal' | 'paddingTop' | 'paddingStart' | 'paddingBottom' | 'paddingEnd';
+
+const ROOT_SPACING: Record<string, { vertical: SpacingKey; horizontal: SpacingKey }> = {
+  middle: { vertical: 'paddingVertical', horizontal: 'paddingHorizontal' },
+  startSpacing: { vertical: 'paddingTop', horizontal: 'paddingStart' },
+  endSpacing: { vertical: 'paddingBottom', horizontal: 'paddingEnd' },
 };
 
 export const dividerRootContainerStyles = ({
@@ -85,18 +82,10 @@ export const dividerRootContainerStyles = ({
     : { paddingVertical: 2 };
 
   const baseStyles: ViewStyle = { ...defaultStyles, gap: gap || hasChild ? 10 : 0 };
-  const elementSpacing = variantSpacing ?? spacing.lg;
+  const spacingKeys = variant && ROOT_SPACING[variant];
 
-  switch (variant) {
-    case 'middle':
-      isVertical ? (baseStyles.paddingVertical = elementSpacing) : (baseStyles.paddingHorizontal = elementSpacing);
-      break;
-    case 'startSpacing':
-      isVertical ? (baseStyles.paddingTop = elementSpacing) : (baseStyles.paddingStart = elementSpacing);
-      break;
-    case 'endSpacing':
-      isVertical ? (baseStyles.paddingBottom = elementSpacing) : (baseStyles.paddingEnd = elementSpacing);
-      break;
+  if (spacingKeys) {
+    baseStyles[spacingKeys[isVertical ? 'vertical' : 'horizontal']] = variantSpacing ?? spacing.lg;
   }
 
   return baseStyles;

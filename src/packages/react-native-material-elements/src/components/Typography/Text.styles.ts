@@ -3,6 +3,8 @@ import { IOS_DISABLED_OPACITY, iosFont, iosFontFamily, red, secondary } from '..
 import { generateElementStyles, gutter } from '../../utils';
 import { TextStylesArgs, TextVariation } from './Text.types';
 
+type FontKey = keyof NonNullable<TextStylesArgs['themeFonts']>;
+
 type IOSTypography = { size: keyof typeof iosFont; weight: TextStyle['fontWeight']; lineHeight: number };
 
 // Apple HIG type scale mapped on the text variations
@@ -18,141 +20,114 @@ const iosTypography: Record<TextVariation, IOSTypography> = {
   caption: { size: 'caption1', weight: '400', lineHeight: 16 },
 };
 
-const generateIOSTextStyles = ({
-  variation,
-  gutterBottom,
-  isActive,
-  activeColor,
-  disabled,
-  error,
-  errorColor,
-  mode,
-  sx,
-  color,
-  gutterBottomSpace,
-  themeComponentConfig,
-  iosColors,
-}: TextStylesArgs): TextStyle => {
-  const labelColor = mode === 'light' ? iosColors?.white : mode === 'dark' ? iosColors?.black : iosColors?.label;
+const pickTruthy = (...values: (ColorValue | undefined)[]) => values.find(Boolean) as ColorValue;
+
+const getIOSModeColor = (mode: TextStylesArgs['mode'], iosColors: TextStylesArgs['iosColors']) => {
+  const byMode = { light: iosColors?.white, dark: iosColors?.black };
+  return mode ? byMode[mode] : iosColors?.label;
+};
+
+const getIOSTypographyStyles = ({ variation, themeComponentConfig }: TextStylesArgs): TextStyle => {
   const typography = variation ? iosTypography[variation] : undefined;
-  const textColor = color ?? themeComponentConfig?.color ?? (variation === 'caption' ? iosColors?.secondaryLabel : labelColor);
+  if (!variation || !typography) {
+    return {};
+  }
+  return {
+    fontSize: themeComponentConfig?.[variation]?.fontSize ?? iosFont[typography.size],
+    fontWeight: typography.weight,
+    lineHeight: typography.lineHeight,
+  };
+};
+
+const getIOSBaseStyles = (args: TextStylesArgs): TextStyle => {
+  const { variation, mode, color, gutterBottom, gutterBottomSpace, themeComponentConfig, iosColors } = args;
+  const defaultColor = variation === 'caption' ? iosColors?.secondaryLabel : getIOSModeColor(mode, iosColors);
+  const textColor = color ?? themeComponentConfig?.color ?? defaultColor;
 
   return {
     ...(iosFontFamily && { fontFamily: iosFontFamily }),
     ...(textColor && { color: textColor }),
-    ...(typography && {
-      fontSize: (variation && themeComponentConfig?.[variation]?.fontSize) ?? iosFont[typography.size],
-      fontWeight: typography.weight,
-      lineHeight: typography.lineHeight,
-    }),
+    ...getIOSTypographyStyles(args),
     ...(gutterBottom && gutter('marginBottom', gutterBottomSpace)),
-    ...(isActive && { color: activeColor ?? themeComponentConfig?.activeColor ?? iosColors?.blue }),
-    ...(disabled && { opacity: IOS_DISABLED_OPACITY }),
-    ...(error && { color: errorColor ?? themeComponentConfig?.errorColor ?? iosColors?.red }),
-    ...(sx && generateElementStyles(sx)),
   };
 };
 
-export const generateTextStyles = (args: TextStylesArgs): TextStyle => {
-  if (args.design === 'ios') {
-    return generateIOSTextStyles(args);
-  }
-  return generateMaterialTextStyles(args);
-};
-
-const generateMaterialTextStyles = ({
-  variation,
-  gutterBottom,
+const getIOSStateStyles = ({
   isActive,
   activeColor,
   disabled,
   error,
   errorColor,
-  mode: textThemeMode,
-  sx,
-  color,
-  gutterBottomSpace,
   themeComponentConfig,
-  themeFonts,
-  themeMode,
-}: TextStylesArgs): TextStyle => {
+  iosColors,
+}: TextStylesArgs) => ({
+  ...(isActive && { color: activeColor ?? themeComponentConfig?.activeColor ?? iosColors?.blue }),
+  ...(disabled && { opacity: IOS_DISABLED_OPACITY }),
+  ...(error && { color: errorColor ?? themeComponentConfig?.errorColor ?? iosColors?.red }),
+});
+
+const generateIOSTextStyles = (args: TextStylesArgs): TextStyle => ({
+  ...getIOSBaseStyles(args),
+  ...getIOSStateStyles(args),
+  ...(args.sx && generateElementStyles(args.sx)),
+});
+
+const materialFontKeys: Record<TextVariation, FontKey> = {
+  body1: 'text-2xl',
+  body2: 'text-3xl',
+  caption: 'text-sm',
+  h1: 'text-xl',
+  h2: 'text-lg',
+  h3: 'text-md',
+  h4: 'text-sm',
+  h5: 'text-xs',
+  h6: 'text-xxs',
+};
+
+const getMaterialFontSize = ({ variation, themeComponentConfig, themeFonts }: TextStylesArgs) => {
+  const fontKey = variation && materialFontKeys[variation];
+  if (!variation || !fontKey || !themeFonts) {
+    return themeFonts?.['text-sm'];
+  }
+  return themeComponentConfig?.[variation]?.fontSize ?? themeFonts[fontKey];
+};
+
+const getMaterialBaseColor = ({ mode, themeMode, themeComponentConfig }: TextStylesArgs): ColorValue | undefined => {
+  if (themeComponentConfig?.color) {
+    return themeComponentConfig.color;
+  }
+  if (mode === 'light' || (!mode && themeMode === 'dark')) {
+    return 'white';
+  }
+  return mode === 'dark' ? 'black' : undefined;
+};
+
+const getMaterialBaseStyles = (args: TextStylesArgs): TextStyle => {
+  const { variation, color, gutterBottom, gutterBottomSpace } = args;
+  const textColor = color ?? getMaterialBaseColor(args);
+
+  return {
+    ...(textColor && { color: textColor }),
+    ...(variation && { fontSize: getMaterialFontSize(args) }),
+    ...(gutterBottom && gutter('marginBottom', gutterBottomSpace)),
+  };
+};
+
+const generateMaterialTextStyles = (args: TextStylesArgs): TextStyle => {
+  const { isActive, activeColor, disabled, error, errorColor, sx, themeComponentConfig, themeFonts } = args;
+
   if (!themeFonts) {
     throw new Error('Theme font configuration is not available now please first configure the theme fonts.');
   }
 
-  let baseColor: ColorValue | undefined;
-
-  if (themeComponentConfig?.color) {
-    baseColor = themeComponentConfig.color;
-  } else if (textThemeMode === 'light' || (!textThemeMode && themeMode === 'dark')) {
-    baseColor = 'white';
-  } else if (textThemeMode === 'dark') {
-    baseColor = 'black';
-  }
-
-  const textColor = color ?? baseColor;
-
-  let fontSize: number;
-
-  switch (variation) {
-    case 'body1':
-      fontSize = themeComponentConfig?.body1?.fontSize ?? themeFonts['text-2xl'];
-      break;
-    case 'body2':
-      fontSize = themeComponentConfig?.body2?.fontSize ?? themeFonts['text-3xl'];
-      break;
-    case 'caption':
-      fontSize = themeComponentConfig?.caption?.fontSize ?? themeFonts['text-sm'];
-      break;
-    case 'h1':
-      fontSize = themeComponentConfig?.h1?.fontSize ?? themeFonts['text-xl'];
-      break;
-    case 'h2':
-      fontSize = themeComponentConfig?.h2?.fontSize ?? themeFonts['text-lg'];
-      break;
-    case 'h3':
-      fontSize = themeComponentConfig?.h3?.fontSize ?? themeFonts['text-md'];
-      break;
-    case 'h4':
-      fontSize = themeComponentConfig?.h4?.fontSize ?? themeFonts['text-sm'];
-      break;
-    case 'h5':
-      fontSize = themeComponentConfig?.h5?.fontSize ?? themeFonts['text-xs'];
-      break;
-    case 'h6':
-      fontSize = themeComponentConfig?.h6?.fontSize ?? themeFonts['text-xxs'];
-      break;
-    default:
-      fontSize = themeFonts['text-sm'];
-  }
-
-  let textActiveColor: ColorValue;
-
-  if (activeColor) {
-    textActiveColor = activeColor;
-  } else if (themeComponentConfig?.activeColor) {
-    textActiveColor = themeComponentConfig.activeColor;
-  } else {
-    textActiveColor = secondary[200];
-  }
-
-  let textErrorColor: ColorValue;
-
-  if (errorColor) {
-    textErrorColor = errorColor;
-  } else if (themeComponentConfig?.errorColor) {
-    textErrorColor = themeComponentConfig.errorColor;
-  } else {
-    textErrorColor = red[600];
-  }
-
   return {
-    ...(textColor && { color: textColor }),
-    ...(variation && { fontSize }),
-    ...(gutterBottom && gutter('marginBottom', gutterBottomSpace)),
-    ...(isActive && { color: textActiveColor }),
+    ...getMaterialBaseStyles(args),
+    ...(isActive && { color: pickTruthy(activeColor, themeComponentConfig?.activeColor, secondary[200]) }),
     ...(disabled && { opacity: 0.3 }),
-    ...(error && { color: textErrorColor }),
+    ...(error && { color: pickTruthy(errorColor, themeComponentConfig?.errorColor, red[600]) }),
     ...(sx && generateElementStyles(sx)),
   };
 };
+
+export const generateTextStyles = (args: TextStylesArgs): TextStyle =>
+  args.design === 'ios' ? generateIOSTextStyles(args) : generateMaterialTextStyles(args);

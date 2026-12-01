@@ -7,6 +7,8 @@ import { datePickerStyles as styles, PickerPalette } from './DateTimePicker.styl
 import { DatePickerMode } from './DateTimePicker.types';
 import { formatDate, FormatDateOptions } from './utils';
 
+const HEADER_PATTERNS: Record<DatePickerMode, string> = { date: 'ddd, MMM D', month: 'MMMM YYYY', year: 'YYYY' };
+
 interface DatePickerHeaderProps {
   palette: PickerPalette;
   mode: DatePickerMode;
@@ -18,7 +20,7 @@ interface DatePickerHeaderProps {
 
 /** Material header with the title and the formatted selected date. */
 export const DatePickerHeader = ({ palette, mode, headerTitle, selected, names, testID }: DatePickerHeaderProps) => {
-  const pattern = mode === 'date' ? 'ddd, MMM D' : mode === 'month' ? 'MMMM YYYY' : 'YYYY';
+  const pattern = HEADER_PATTERNS[mode] ?? 'YYYY';
 
   return (
     <View style={[styles.header, { borderBottomColor: palette.outline }]} testID={`${testID}-header`}>
@@ -52,6 +54,76 @@ const NAV_LABELS: Record<PickerView, { prev: string; next: string }> = {
   year: { prev: 'Previous years', next: 'Next years' },
 };
 
+interface NavArrowProps {
+  direction: 1 | -1;
+  glyph: string;
+  accessibilityLabel: string;
+  isDisabled: boolean;
+  palette: PickerPalette;
+  isIOS: boolean;
+  testID: string;
+  onStep: (direction: 1 | -1) => void;
+}
+
+const NavArrow = ({ direction, glyph, accessibilityLabel, isDisabled, palette, isIOS, testID, onStep }: NavArrowProps) => {
+  const pressedStyle = getPressedStyle(isIOS);
+
+  return (
+    <Pressable
+      testID={`${testID}-${direction === 1 ? 'next' : 'prev'}`}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled: isDisabled }}
+      disabled={isDisabled}
+      hitSlop={NAV_ARROW_HIT_SLOP}
+      onPress={() => onStep(direction)}
+      style={state => [styles.navArrow, pressedStyle(state), isDisabled && { opacity: 0.3 }]}>
+      <DatePickerLabel palette={palette} style={[styles.navArrowText, { color: isIOS ? palette.accent : palette.secondaryText }]}>
+        {glyph}
+      </DatePickerLabel>
+    </Pressable>
+  );
+};
+
+const NavChevron = ({ palette, isIOS, rotated }: { palette: PickerPalette; isIOS: boolean; rotated: boolean }) => (
+  <Text
+    style={[
+      styles.chevron,
+      { color: isIOS ? palette.accent : palette.secondaryText },
+      rotated && { transform: [{ rotate: '180deg' }] },
+    ]}>
+    {isIOS ? '▶' : '▼'}
+  </Text>
+);
+
+interface NavTitleProps
+  extends Pick<
+    DatePickerNavigationProps,
+    'palette' | 'isIOS' | 'disabled' | 'view' | 'baseView' | 'title' | 'testID' | 'onTitlePress'
+  > {}
+
+const NavTitle = ({ palette, isIOS, disabled, view, baseView, title, testID, onTitlePress }: NavTitleProps) => {
+  const pressedStyle = getPressedStyle(isIOS);
+
+  return (
+    <Pressable
+      testID={`${testID}-title`}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ expanded: view === 'year', disabled }}
+      disabled={disabled || (view === 'year' && baseView === 'year')}
+      onPress={onTitlePress}
+      style={state => [styles.navTitle, pressedStyle(state)]}>
+      <DatePickerLabel
+        palette={palette}
+        style={[isIOS ? styles.iosNavTitleText : styles.navTitleText, isIOS && { color: palette.text }]}>
+        {title}
+      </DatePickerLabel>
+      {baseView === 'year' ? null : <NavChevron palette={palette} isIOS={isIOS} rotated={view === 'year'} />}
+    </Pressable>
+  );
+};
+
 /** Title button (switches to the year list) and the previous / next arrows. */
 export const DatePickerNavigation = ({
   palette,
@@ -66,56 +138,37 @@ export const DatePickerNavigation = ({
   onTitlePress,
   onStep,
 }: DatePickerNavigationProps) => {
-  const pressedStyle = getPressedStyle(isIOS);
-  const arrowColor = isIOS ? palette.accent : palette.secondaryText;
-  const isRTL = I18nManager.isRTL;
-
-  const arrow = (direction: 1 | -1, glyph: string, accessibilityLabel: string, isDisabled: boolean) => (
-    <Pressable
-      testID={`${testID}-${direction === 1 ? 'next' : 'prev'}`}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled: isDisabled || disabled }}
-      disabled={isDisabled || disabled}
-      hitSlop={NAV_ARROW_HIT_SLOP}
-      onPress={() => onStep(direction)}
-      style={state => [styles.navArrow, pressedStyle(state), (isDisabled || disabled) && { opacity: 0.3 }]}>
-      <DatePickerLabel palette={palette} style={[styles.navArrowText, { color: arrowColor }]}>
-        {glyph}
-      </DatePickerLabel>
-    </Pressable>
-  );
+  const arrowProps = { palette, isIOS, testID, onStep };
+  const [prevGlyph, nextGlyph] = I18nManager.isRTL ? ['›', '‹'] : ['‹', '›'];
 
   return (
     <View style={styles.nav}>
-      <Pressable
-        testID={`${testID}-title`}
-        accessibilityRole="button"
-        accessibilityLabel={title}
-        accessibilityState={{ expanded: view === 'year', disabled }}
-        disabled={disabled || (view === 'year' && baseView === 'year')}
-        onPress={onTitlePress}
-        style={state => [styles.navTitle, pressedStyle(state)]}>
-        <DatePickerLabel
-          palette={palette}
-          style={[isIOS ? styles.iosNavTitleText : styles.navTitleText, isIOS && { color: palette.text }]}>
-          {title}
-        </DatePickerLabel>
-        {baseView === 'year' ? null : (
-          <Text
-            style={[
-              styles.chevron,
-              { color: isIOS ? palette.accent : palette.secondaryText },
-              view === 'year' && { transform: [{ rotate: '180deg' }] },
-            ]}>
-            {isIOS ? '▶' : '▼'}
-          </Text>
-        )}
-      </Pressable>
+      <NavTitle
+        palette={palette}
+        isIOS={isIOS}
+        disabled={disabled}
+        view={view}
+        baseView={baseView}
+        title={title}
+        testID={testID}
+        onTitlePress={onTitlePress}
+      />
       <View style={styles.navArrows}>
         {/* The arrows mirror in RTL, the previous one points to the end side */}
-        {arrow(-1, isRTL ? '›' : '‹', NAV_LABELS[view].prev, isPrevDisabled)}
-        {arrow(1, isRTL ? '‹' : '›', NAV_LABELS[view].next, isNextDisabled)}
+        <NavArrow
+          {...arrowProps}
+          direction={-1}
+          glyph={prevGlyph}
+          accessibilityLabel={NAV_LABELS[view].prev}
+          isDisabled={isPrevDisabled || disabled}
+        />
+        <NavArrow
+          {...arrowProps}
+          direction={1}
+          glyph={nextGlyph}
+          accessibilityLabel={NAV_LABELS[view].next}
+          isDisabled={isNextDisabled || disabled}
+        />
       </View>
     </View>
   );

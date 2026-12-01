@@ -27,8 +27,12 @@ yarn lint
 yarn typecheck
 yarn test            # coverage thresholds are enforced
 yarn build:lib       # the package must still build
-yarn check:docs      # every exported component needs docs + a gallery example
+yarn check:docs      # every exported component needs docs (with a props table) + a gallery example
+yarn check:consumer  # after build:lib: type-checks the packed library like a consumer would
+yarn check:package   # after build:lib: publint and arethetypeswrong on the package
 ```
+
+`yarn lint` fails on any warning (`--max-warnings 0`); keep functions under the ESLint `complexity` limit of 8 by extracting helpers and hooks.
 
 Git hooks (husky) run `lint-staged` on commit and `tsc` on push.
 
@@ -37,8 +41,8 @@ Git hooks (husky) run `lint-staged` on commit and `tsc` on push.
 1. Put the component in `src/packages/react-native-material-elements/src/components/<Name>` and follow [API conventions](./src/packages/react-native-material-elements/docs/docs/pages/api-conventions.md).
 2. Support `design="material"` and `design="ios"`, light and dark themes, and RTL (use start/end, not left/right).
 3. Add accessibility props (`accessibilityRole`, `accessibilityState`, `accessibilityLabel`) to interactive elements.
-4. Add unit tests in `__test__/<Name>.test.tsx`, a docs page in `docs/docs/pages/components`, and a gallery screen.
-5. Add a changeset with `yarn changeset` (patch: fix, minor: feature, major: breaking change).
+4. Add unit tests in `__test__/<Name>.test.tsx` (and add interactive components to `__test__/Accessibility.test.tsx`), a docs page with a props table in `docs/docs/pages/components`, and a gallery screen.
+5. Add a changeset with `yarn changeset` (patch: fix, minor: feature, major: breaking change). Pull requests that change the package without a changeset fail the "Changeset status" check; add the `no-changeset` label when that is intentional.
 
 ## Commit and PR style
 

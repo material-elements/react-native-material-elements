@@ -1,6 +1,7 @@
 import _ from 'lodash';
 import { Animated, StyleProp, ViewStyle } from 'react-native';
 import { defaultLightTheme, getScaleTransform, getVariant, gutter, maxLength, merge, Origin } from '../src';
+import { applyDefaults } from '../src/utils/applyDefaults';
 
 describe('maxLength', () => {
   it('should return the original text if its length is less than the max length', () => {
@@ -334,5 +335,15 @@ describe('getScaleTransform', () => {
   it('should default to center when origin is not provided', () => {
     const result = getScaleTransform(scale, layout);
     expect(result).toEqual([{ scale }]);
+  });
+});
+
+describe('applyDefaults', () => {
+  it('fills only the undefined props and keeps falsy values', () => {
+    const result = applyDefaults<{ a?: number; b?: boolean; c?: string }, { a: number; b: boolean }>(
+      { a: undefined, b: false, c: 'x' },
+      { a: 1, b: true },
+    );
+    expect(result).toEqual({ a: 1, b: false, c: 'x' });
   });
 });

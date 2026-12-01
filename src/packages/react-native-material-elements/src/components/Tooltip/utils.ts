@@ -59,11 +59,7 @@ const getRequiredSpace = (placement: TooltipPlacement, size: Size, gap: number) 
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
 
-/**
- * Computes the position of an overlay around its trigger. The preferred `placement` is flipped to the opposite side
- * when it does not fit in the window and the opposite side offers more room. The overlay is kept inside the window.
- */
-export const resolvePlacement = ({
+const flipPlacement = ({
   placement,
   anchor,
   size,
@@ -71,39 +67,40 @@ export const resolvePlacement = ({
   gap,
   padding,
   flip = true,
-}: ResolvePlacementArgs): ResolvedPlacement => {
-  let resolved = placement;
-
-  if (flip) {
-    const preferredSpace = getAvailableSpace(placement, anchor, window, padding);
-    const oppositeSpace = getAvailableSpace(opposites[placement], anchor, window, padding);
-
-    if (preferredSpace < getRequiredSpace(placement, size, gap) && oppositeSpace > preferredSpace) {
-      resolved = opposites[placement];
-    }
+}: ResolvePlacementArgs): TooltipPlacement => {
+  if (!flip) {
+    return placement;
   }
+  const preferredSpace = getAvailableSpace(placement, anchor, window, padding);
+  const oppositeSpace = getAvailableSpace(opposites[placement], anchor, window, padding);
+  const doesNotFit = preferredSpace < getRequiredSpace(placement, size, gap);
 
+  return doesNotFit && oppositeSpace > preferredSpace ? opposites[placement] : placement;
+};
+
+const getArrowOffset = (center: number, start: number, length: number) =>
+  clamp(center - start, ARROW_EDGE_MARGIN, Math.max(ARROW_EDGE_MARGIN, length - ARROW_EDGE_MARGIN));
+
+/**
+ * Computes the position of an overlay around its trigger. The preferred `placement` is flipped to the opposite side
+ * when it does not fit in the window and the opposite side offers more room. The overlay is kept inside the window.
+ */
+export const resolvePlacement = (args: ResolvePlacementArgs): ResolvedPlacement => {
+  const { anchor, size, window, gap, padding } = args;
+  const resolved = flipPlacement(args);
   const isVertical = resolved === 'top' || resolved === 'bottom';
   const anchorCenterX = anchor.x + anchor.width / 2;
   const anchorCenterY = anchor.y + anchor.height / 2;
 
-  const maxLeft = Math.max(padding, window.width - size.width - padding);
-  const maxTop = Math.max(padding, window.height - size.height - padding);
-
-  let left: number;
-  let top: number;
-
   if (isVertical) {
-    left = clamp(anchorCenterX - size.width / 2, padding, maxLeft);
-    top = resolved === 'top' ? anchor.y - gap - size.height : anchor.y + anchor.height + gap;
-  } else {
-    top = clamp(anchorCenterY - size.height / 2, padding, maxTop);
-    left = resolved === 'left' ? anchor.x - gap - size.width : anchor.x + anchor.width + gap;
+    const maxLeft = Math.max(padding, window.width - size.width - padding);
+    const left = clamp(anchorCenterX - size.width / 2, padding, maxLeft);
+    const top = resolved === 'top' ? anchor.y - gap - size.height : anchor.y + anchor.height + gap;
+    return { placement: resolved, left, top, arrowOffset: getArrowOffset(anchorCenterX, left, size.width) };
   }
 
-  const arrowOffset = isVertical
-    ? clamp(anchorCenterX - left, ARROW_EDGE_MARGIN, Math.max(ARROW_EDGE_MARGIN, size.width - ARROW_EDGE_MARGIN))
-    : clamp(anchorCenterY - top, ARROW_EDGE_MARGIN, Math.max(ARROW_EDGE_MARGIN, size.height - ARROW_EDGE_MARGIN));
-
-  return { placement: resolved, left, top, arrowOffset };
+  const maxTop = Math.max(padding, window.height - size.height - padding);
+  const top = clamp(anchorCenterY - size.height / 2, padding, maxTop);
+  const left = resolved === 'left' ? anchor.x - gap - size.width : anchor.x + anchor.width + gap;
+  return { placement: resolved, left, top, arrowOffset: getArrowOffset(anchorCenterY, top, size.height) };
 };

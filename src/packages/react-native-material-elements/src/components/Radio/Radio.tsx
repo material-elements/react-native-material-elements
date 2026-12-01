@@ -2,13 +2,9 @@ import React, { useCallback } from 'react';
 import { GestureResponderEvent, View } from 'react-native';
 import { useRestyle } from '../../hooks';
 import { useDesign, useThemeRadioConfigSelector } from '../../libraries';
-import { BaseButton } from '../Button';
-import { Divider } from '../Divider';
 import { RadioProps } from './Radio.types';
-import { RadioAdornment } from './RadioAdornment';
-import { RadioCircle } from './RadioCircle';
 import { RadioIOSRow } from './RadioIOSRow';
-import { RadioOutline } from './RadioOutline';
+import { RadioMaterialRow } from './RadioMaterialRow';
 import { styles } from './Radio.styles';
 import { useRadioAccessibility } from './useRadioAccessibility';
 
@@ -20,6 +16,10 @@ export const Radio = React.forwardRef<View, RadioProps>(
     {
       style,
       sizeConfig,
+      size,
+      animationDuration,
+      actionType,
+      adornmentType,
       onPress,
       label,
       labelProps,
@@ -36,13 +36,9 @@ export const Radio = React.forwardRef<View, RadioProps>(
       radioBaseButtonTestId,
       showDivider = false,
       disabled = false,
-      size = 'medium',
       isActive = false,
-      animationDuration = 100,
       variant,
       design,
-      actionType = 'element',
-      adornmentType = 'end',
       radioItemTestId = 'radio-item-test-id',
       accessibilityLabel,
       accessibilityState,
@@ -73,36 +69,6 @@ export const Radio = React.forwardRef<View, RadioProps>(
         }
       },
       [onPress],
-    );
-
-    const adornmentOnPressHandler = useCallback(
-      (event: GestureResponderEvent) => {
-        if (actionType === 'root') {
-          radioOnPressHandler(event);
-        }
-      },
-      [actionType, radioOnPressHandler],
-    );
-
-    const adornmentElement = (
-      <RadioAdornment
-        label={label}
-        description={description}
-        adornment={adornment}
-        adornmentContainerStyles={adornmentContainerStyles}
-        labelContainerStyles={labelContainerStyles}
-        themeLabelContainerStyles={radioThemeConfig?.labelContainerStyles}
-        labelProps={labelProps}
-        descriptionProps={descriptionProps}
-        design={resolvedDesign}
-        onPress={adornmentOnPressHandler}
-      />
-    );
-
-    const dividerElement = showDivider && (
-      <View>
-        <Divider orientation="vertical" variant="middle" variantSpacing={10} {...dividerProps} />
-      </View>
     );
 
     if (isIOS) {
@@ -136,48 +102,37 @@ export const Radio = React.forwardRef<View, RadioProps>(
     }
 
     return (
-      <View ref={ref} style={[styles.radioRootContainer, radioThemeConfig?.style, getStyleFromProps(), style]} {...props}>
-        {adornmentType === 'start' && (
-          <React.Fragment>
-            {adornmentElement}
-            {dividerElement}
-          </React.Fragment>
-        )}
-        <View style={[styles.baseButtonContainer]}>
-          <BaseButton
-            onPress={radioOnPressHandler}
-            disabled={disabled}
-            disableRipple={true}
-            style={[styles.baseButton, radioThemeConfig?.baseButtonStyles, baseButtonStyles]}
-            disableScaleAnimation={true}
-            testID={radioBaseButtonTestId}
-            {...accessibilityProps}>
-            <RadioOutline isActive={isActive} animationDuration={animationDuration}>
-              {radioItem ? (
-                <View style={[styles.radioItemContainer, radioThemeConfig?.radioItemContainerStyles, radioItemContainerStyles]}>
-                  {isActive ? radioItem : null}
-                </View>
-              ) : (
-                <RadioCircle
-                  isActive={isActive}
-                  variant={variant ?? 'info'}
-                  animationDuration={animationDuration}
-                  size={size}
-                  sizeConfig={themeSizeConfig}
-                  activeColor={activeColor}
-                  testID={radioItemTestId}
-                />
-              )}
-            </RadioOutline>
-          </BaseButton>
-        </View>
-        {adornmentType === 'end' && (
-          <React.Fragment>
-            {dividerElement}
-            {adornmentElement}
-          </React.Fragment>
-        )}
-      </View>
+      <RadioMaterialRow
+        ref={ref}
+        rootStyle={[styles.radioRootContainer, radioThemeConfig?.style, getStyleFromProps(), style]}
+        accessibilityProps={accessibilityProps}
+        onPress={radioOnPressHandler}
+        label={label}
+        labelProps={labelProps}
+        descriptionProps={descriptionProps}
+        activeColor={activeColor}
+        labelContainerStyles={labelContainerStyles}
+        description={description}
+        radioItem={radioItem}
+        radioItemContainerStyles={radioItemContainerStyles}
+        baseButtonStyles={baseButtonStyles}
+        adornment={adornment}
+        adornmentContainerStyles={adornmentContainerStyles}
+        dividerProps={dividerProps}
+        radioBaseButtonTestId={radioBaseButtonTestId}
+        showDivider={showDivider}
+        disabled={disabled}
+        isActive={isActive}
+        variant={variant}
+        radioItemTestId={radioItemTestId}
+        size={size}
+        sizeConfig={themeSizeConfig}
+        animationDuration={animationDuration}
+        actionType={actionType}
+        adornmentType={adornmentType}
+        design={resolvedDesign}
+        {...props}
+      />
     );
   },
 );

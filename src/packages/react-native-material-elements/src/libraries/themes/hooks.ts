@@ -1,3 +1,4 @@
+import { useColorScheme } from 'react-native';
 import { useContextSelector } from 'use-context-selector';
 import { ThemeContext } from './V2ThemeContext';
 import { DEFAULT_DESIGN, Design, getIOSColors, IOSColors } from './design';
@@ -31,13 +32,16 @@ export const useThemeVersion = (): ThemeVersion => {
 };
 
 /**
- * Returns the resolved color mode (the `mode` prop of the ThemeProvider, otherwise the device color scheme).
+ * Returns the resolved color mode: the `mode` prop of the ThemeProvider when it is set, otherwise the system color scheme
+ * (`useColorScheme`). Outside of a ThemeProvider it follows the system color scheme too. The system scheme `null` resolves to light.
  *
  * @example
  * const { isDark, mode } = useThemeMode();
  */
 export const useThemeMode = (): { mode: 'light' | 'dark'; isDark: boolean } => {
-  const isDark = useContextSelector(ThemeContext, values => !!values?.isDark);
+  const colorScheme = useColorScheme();
+  const providerIsDark = useContextSelector(ThemeContext, values => values?.isDark);
+  const isDark = providerIsDark ?? colorScheme === 'dark';
   return { mode: isDark ? 'dark' : 'light', isDark };
 };
 

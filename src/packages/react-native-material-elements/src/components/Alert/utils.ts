@@ -34,29 +34,27 @@ export const getAlertContainerStyles = ({
   return { backgroundColor: variantColor };
 };
 
+const usesDarkTitle = ({ variant, variation }: Pick<GetAlertTitleStylesParams, 'variant' | 'variation'>) => {
+  if (variant === 'lightGray' || variation === 'outlined') {
+    return true;
+  }
+  return variation === 'ghost' && (variant === 'warning' || variant === 'gray');
+};
+
 export const getAlertTitleStyles = ({ variant, variation, colorScheme, colors }: GetAlertTitleStylesParams): TextStyle => {
-  const isDark = colorScheme === 'dark';
-  const isGhostVariation = variation === 'ghost';
-
-  const isWarningVariant = variant === 'warning';
-  const isLightGrayVariant = variant === 'lightGray';
-  const isGrayVariant = variant === 'gray';
-  const isOutlinedAlert = variation === 'outlined';
-
-  if (
-    (isLightGrayVariant || (isGhostVariation && (isWarningVariant || isGrayVariant || isLightGrayVariant)) || isOutlinedAlert) &&
-    !isDark
-  ) {
+  if (colorScheme !== 'dark' && usesDarkTitle({ variant, variation })) {
     return { color: gray[800] };
   }
 
-  return {
-    ...(!isOutlinedAlert && isWarningVariant && !isGhostVariation && { color: gray[900] }),
-    ...(!isOutlinedAlert &&
-      isGhostVariation &&
-      !isGrayVariant &&
-      !isLightGrayVariant && { color: getVariant({ variant, colors }) }),
-  };
+  if (variation === 'outlined') {
+    return {};
+  }
+
+  if (variation === 'ghost') {
+    return variant === 'gray' || variant === 'lightGray' ? {} : { color: getVariant({ variant, colors }) };
+  }
+
+  return variant === 'warning' ? { color: gray[900] } : {};
 };
 
 const iosFontStyle: TextStyle = iosFontFamily ? { fontFamily: iosFontFamily } : {};

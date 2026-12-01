@@ -5,7 +5,7 @@ import { IOS_DISABLED_OPACITY, IOS_PRESSED_OPACITY, useDesign, useIOSColors, use
 import { Text } from '../Typography';
 import { DatePicker } from './DatePicker';
 import { MODAL_ACTION_HIT_SLOP } from './DatePicker.utils';
-import { getPickerPalette, modalStyles } from './DateTimePicker.styles';
+import { getPickerPalette, modalStyles, PickerPalette } from './DateTimePicker.styles';
 import { DatePickerModalProps } from './DateTimePicker.types';
 import { isValidDate } from './utils';
 
@@ -14,6 +14,60 @@ type ModalContentProps = Omit<
   'visible' | 'onClose' | 'onConfirm' | 'title' | 'confirmLabel' | 'cancelLabel'
 > &
   Pick<DatePickerModalProps, 'onClose' | 'onConfirm' | 'title' | 'confirmLabel' | 'cancelLabel'>;
+
+const MODAL_TEST_ID = 'date-picker-modal-test-id';
+
+interface ModalActionsProps {
+  testID: string;
+  isIOS: boolean;
+  palette: PickerPalette;
+  canConfirm: boolean;
+  confirmLabel?: string;
+  cancelLabel: string;
+  onCancel?: () => void;
+  onConfirm: () => void;
+}
+
+const DatePickerModalActions = ({
+  testID,
+  isIOS,
+  palette,
+  canConfirm,
+  confirmLabel,
+  cancelLabel,
+  onCancel,
+  onConfirm,
+}: ModalActionsProps) => {
+  const actionStyle = ({ pressed }: { pressed: boolean }) => [
+    modalStyles.action,
+    isIOS && modalStyles.iosAction,
+    pressed && { opacity: isIOS ? IOS_PRESSED_OPACITY : 0.6 },
+  ];
+  const actionText = [modalStyles.actionText, isIOS && modalStyles.iosActionText, { color: palette.accent }];
+
+  return (
+    <View style={[modalStyles.actions, isIOS && modalStyles.iosActions, isIOS && { borderTopColor: palette.outline }]}>
+      <Pressable
+        testID={`${testID}-cancel`}
+        accessibilityRole="button"
+        hitSlop={MODAL_ACTION_HIT_SLOP}
+        onPress={onCancel}
+        style={actionStyle}>
+        <Text style={actionText}>{cancelLabel}</Text>
+      </Pressable>
+      <Pressable
+        testID={`${testID}-confirm`}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !canConfirm }}
+        hitSlop={MODAL_ACTION_HIT_SLOP}
+        disabled={!canConfirm}
+        onPress={onConfirm}
+        style={state => [actionStyle(state), !canConfirm && { opacity: isIOS ? IOS_DISABLED_OPACITY : 0.38 }]}>
+        <Text style={[actionText, isIOS && modalStyles.confirmText]}>{confirmLabel ?? (isIOS ? 'Done' : 'OK')}</Text>
+      </Pressable>
+    </View>
+  );
+};
 
 const DatePickerModalContent = ({
   value,
@@ -24,7 +78,7 @@ const DatePickerModalContent = ({
   cancelLabel = 'Cancel',
   design,
   style,
-  testID = 'date-picker-modal-test-id',
+  testID = MODAL_TEST_ID,
   ...props
 }: ModalContentProps) => {
   const themeColors = useThemeColorsSelector();
@@ -32,13 +86,6 @@ const DatePickerModalContent = ({
   const isIOS = useDesign(design) === 'ios';
   const palette = getPickerPalette(isIOS, themeColors, iosColors);
   const [draft, setDraft] = useState<Date | null>(isValidDate(value) ? value : null);
-
-  const actionStyle = ({ pressed }: { pressed: boolean }) => [
-    modalStyles.action,
-    isIOS && modalStyles.iosAction,
-    pressed && { opacity: isIOS ? IOS_PRESSED_OPACITY : 0.6 },
-  ];
-  const actionText = [modalStyles.actionText, isIOS && modalStyles.iosActionText, { color: palette.accent }];
 
   const confirm = () => {
     if (draft) {
@@ -65,36 +112,25 @@ const DatePickerModalContent = ({
         testID={testID}
         style={modalStyles.bare}
       />
-      <View style={[modalStyles.actions, isIOS && modalStyles.iosActions, isIOS && { borderTopColor: palette.outline }]}>
-        <Pressable
-          testID={`${testID}-cancel`}
-          accessibilityRole="button"
-          hitSlop={MODAL_ACTION_HIT_SLOP}
-          onPress={onClose}
-          style={actionStyle}>
-          <Text style={actionText}>{cancelLabel}</Text>
-        </Pressable>
-        <Pressable
-          testID={`${testID}-confirm`}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !draft }}
-          hitSlop={MODAL_ACTION_HIT_SLOP}
-          disabled={!draft}
-          onPress={confirm}
-          style={state => [actionStyle(state), !draft && { opacity: isIOS ? IOS_DISABLED_OPACITY : 0.38 }]}>
-          <Text style={[actionText, isIOS && modalStyles.confirmText]}>{confirmLabel ?? (isIOS ? 'Done' : 'OK')}</Text>
-        </Pressable>
-      </View>
+      <DatePickerModalActions
+        testID={testID}
+        isIOS={isIOS}
+        palette={palette}
+        canConfirm={!!draft}
+        confirmLabel={confirmLabel}
+        cancelLabel={cancelLabel}
+        onCancel={onClose}
+        onConfirm={confirm}
+      />
     </View>
   );
 };
 
 /** A `DatePicker` in a centered modal with cancel and confirm buttons. */
-export const DatePickerModal = ({ visible = false, onClose, design, ...props }: DatePickerModalProps) => {
+export const DatePickerModal = ({ visible = false, onClose, design, testID = MODAL_TEST_ID, ...props }: DatePickerModalProps) => {
   const iosColors = useIOSColors();
   const reduceMotion = useReducedMotion();
   const isIOS = useDesign(design) === 'ios';
-  const testID = props.testID ?? 'date-picker-modal-test-id';
   const overlayColor = isIOS ? iosColors.overlay : 'rgba(0,0,0,0.5)';
 
   return (

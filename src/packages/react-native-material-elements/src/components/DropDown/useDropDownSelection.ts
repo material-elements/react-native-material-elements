@@ -6,6 +6,41 @@ type UseDropDownSelectionArgs = Pick<
   'data' | 'multiselect' | 'selectedListItems' | 'multiselectMessage' | 'onItemClicked'
 >;
 
+const toggleItem = (items: SelectedItemsType, item: DropDownData): SelectedItemsType =>
+  items.includes(item) ? items.filter(listItem => listItem.id !== item.id) : [...items, item];
+
+const getUpdatedSelection = ({
+  item,
+  multiselect,
+  selectedListItems,
+  selectedItems,
+}: Pick<UseDropDownSelectionArgs, 'multiselect' | 'selectedListItems'> & {
+  item: DropDownData;
+  selectedItems: SelectedItemsType;
+}): SelectedItemsType => {
+  if (!multiselect) {
+    return [item];
+  }
+  return toggleItem(selectedListItems?.length ? selectedListItems : selectedItems, item);
+};
+
+const getInputValue = ({
+  data,
+  multiselect,
+  selectedListItems,
+  selectedItems,
+  multiselectMessage,
+}: Omit<UseDropDownSelectionArgs, 'onItemClicked'> & { selectedItems: SelectedItemsType }): string => {
+  if (multiselect) {
+    if (!selectedListItems?.length && !selectedItems.length) {
+      return '';
+    }
+    return multiselectMessage ?? `Selected items ${selectedListItems?.length ?? selectedItems.length}`;
+  }
+  const firstId = (selectedListItems?.length ? selectedListItems : selectedItems)[0]?.id;
+  return data.find(element => element.id === firstId)?.title ?? '';
+};
+
 /**
  * Keeps the internal selection of the dropdown (used when `selectedListItems` is not controlled) and derives the text
  * displayed inside the input.
@@ -21,47 +56,20 @@ export const useDropDownSelection = ({
 
   const onItemClickedHandler = useCallback(
     (item: DropDownData) => {
-      let updatedSelectedItems: SelectedItemsType = [];
-
-      if (multiselect) {
-        if (selectedListItems?.length) {
-          updatedSelectedItems = selectedListItems?.includes(item)
-            ? selectedListItems.filter(listItem => listItem.id !== item.id)
-            : [...selectedListItems, item];
-        } else {
-          updatedSelectedItems = selectedItems.includes(item)
-            ? selectedItems.filter(listItem => listItem.id !== item.id)
-            : [...selectedItems, item];
-        }
-      } else {
-        updatedSelectedItems = [item];
-      }
+      const updatedSelectedItems = getUpdatedSelection({ item, multiselect, selectedListItems, selectedItems });
 
       if (!selectedListItems) {
         setSelectedItems(updatedSelectedItems);
       }
 
-      if (!!onItemClicked && typeof onItemClicked === 'function') {
+      if (typeof onItemClicked === 'function') {
         onItemClicked(updatedSelectedItems);
       }
     },
     [multiselect, selectedListItems, selectedItems, onItemClicked],
   );
 
-  let inputValue: string;
-
-  if (multiselect) {
-    if (selectedListItems?.length || selectedItems.length) {
-      inputValue = multiselectMessage ?? `Selected items ${selectedListItems?.length ?? selectedItems.length}`;
-    } else {
-      inputValue = '';
-    }
-  } else if (selectedListItems?.length) {
-    const firstItemId = selectedListItems[0].id;
-    inputValue = data.find(element => element.id === firstItemId)?.title ?? '';
-  } else {
-    inputValue = data.find(element => element.id === selectedItems?.[0]?.id)?.title ?? '';
-  }
+  const inputValue = getInputValue({ data, multiselect, selectedListItems, selectedItems, multiselectMessage });
 
   return { selectedItems, inputValue, onItemClickedHandler };
 };

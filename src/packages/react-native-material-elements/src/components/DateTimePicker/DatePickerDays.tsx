@@ -41,7 +41,8 @@ const DayCell = React.memo(({ date, names, palette, isIOS, isSelected, isToday, 
           style={[
             isIOS ? styles.iosDayText : styles.dayText,
             isToday && { color: palette.accent },
-            isSelected && { color: palette.onAccent, fontWeight: '600' },
+            isSelected && styles.selectedText,
+            isSelected && { color: palette.onAccent },
           ]}>
           {date.getDate()}
         </DatePickerLabel>

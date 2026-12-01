@@ -46,12 +46,7 @@ export const IconButton = React.forwardRef<View, IconButtonProps>(
       );
     };
 
-    const iconButtonVariation = () => {
-      if (overrideRootVariation) {
-        return variation;
-      }
-      return iconButtonThemeConfig?.variation ?? variation;
-    };
+    const resolvedVariation = overrideRootVariation ? variation : iconButtonThemeConfig?.variation ?? variation;
 
     const iconButtonDisableRipple = () => {
       if (overrideRootDisableRippleEffect) {
@@ -74,14 +69,9 @@ export const IconButton = React.forwardRef<View, IconButtonProps>(
     const iconButtonStyles = useMemo(
       () =>
         isIOS
-          ? getIOSButtonStyles({ colors: iosColors, variation: iconButtonVariation(), disabled })
-          : getButtonStyles({
-              variation: iconButtonVariation(),
-              disabled,
-              themeColors,
-            }),
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      [disabled, overrideRootVariation, themeColors, variation, isIOS, iosColors],
+          ? getIOSButtonStyles({ colors: iosColors, variation: resolvedVariation, disabled })
+          : getButtonStyles({ variation: resolvedVariation, disabled, themeColors }),
+      [disabled, resolvedVariation, themeColors, isIOS, iosColors],
     );
 
     return (

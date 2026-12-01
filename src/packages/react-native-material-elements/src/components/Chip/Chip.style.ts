@@ -65,6 +65,19 @@ export const generateChipStyles = ({
   return baseStyles;
 };
 
+const LIGHT_LABEL_COLORS: Array<LabelStylesInterface['color']> = ['secondary', 'error', 'success', 'info', 'primary', 'gray'];
+const UNSYNCED_LABEL_COLORS: Array<LabelStylesInterface['color']> = ['warning', 'lightGray', 'gray'];
+
+const getDefaultLabelColor = ({ color, colors }: Pick<LabelStylesInterface, 'color' | 'colors'>): ColorValue => {
+  if (LIGHT_LABEL_COLORS.includes(color)) {
+    return gray[50];
+  }
+  if (color === 'lightGray') {
+    return colors.gray[800];
+  }
+  return color === 'warning' ? gray[800] : colors.gray[50];
+};
+
 export const labelStyles = ({
   isOutlinedVariant,
   labelColor,
@@ -75,36 +88,15 @@ export const labelStyles = ({
   isActive,
   activeLabelColor,
 }: LabelStylesInterface): TextStyle => {
-  let textColor: ColorValue;
+  const textColor = isActive ? activeLabelColor ?? gray[50] : getDefaultLabelColor({ color, colors });
+  let resolvedColor: ColorValue;
 
-  if (isActive) {
-    textColor = activeLabelColor ?? gray[50];
-  } else if (
-    color === 'secondary' ||
-    color === 'error' ||
-    color === 'success' ||
-    color === 'info' ||
-    color === 'primary' ||
-    color === 'gray'
-  ) {
-    textColor = gray[50];
-  } else if (color === 'lightGray') {
-    textColor = colors.gray[800];
-  } else if (color === 'warning') {
-    textColor = gray[800];
-  } else {
-    textColor = colors.gray[50];
-  }
-
-  let resolvedColor;
-
-  if (syncBorderAndLabelColor && color !== 'warning' && color !== 'lightGray' && color !== 'gray') {
+  if (syncBorderAndLabelColor && !UNSYNCED_LABEL_COLORS.includes(color)) {
     resolvedColor = getVariant({ variant: color, colors, config: colorSchemeConfig, systemColorItem: '900' });
   } else if (labelColor) {
     resolvedColor = labelColor;
   } else {
-    const rColor = isOutlinedVariant ? colors.gray[900] : textColor;
-    resolvedColor = activeLabelColor ?? rColor;
+    resolvedColor = activeLabelColor ?? (isOutlinedVariant ? colors.gray[900] : textColor);
   }
 
   return {

@@ -83,8 +83,9 @@ export const scrollTo = async (id: string, direction: 'down' | 'up' = 'down') =>
   await waitFor(element(by.id(id)))
     .toBeVisible(VISIBLE_PERCENT)
     .whileElement(by.id(SCROLL_ID))
-    // start the swipe in the upper half so it is not covered by the on-screen keyboard
-    .scroll(200, direction, 0.5, 0.3);
+    // start the swipe in the upper half so it is not covered by the on-screen keyboard, and at the left edge (inside the
+    // screen padding) so it does not begin on a full width control such as a Slider, which captures the touch
+    .scroll(200, direction, 0.02, 0.3);
 };
 
 export const scrollToTop = async () => {

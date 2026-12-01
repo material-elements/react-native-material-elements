@@ -2,7 +2,7 @@ import { ColorValue, DimensionValue, StyleSheet, TextStyle, ViewStyle } from 're
 import { green, gray } from '../../libraries';
 import { getIOSShadow, IOSColors, iosFont, iosFontFamily, iosRadius } from '../../libraries/themes/design';
 import { getVariant, isAndroid, isIso, isLargeScreen } from '../../utils';
-import { SnackbarContainerStylesInterface, SnackBarLabelStyles, SnackbarRootContainerStylesInterface } from './Snackbar';
+import { SnackbarContainerStylesInterface, SnackBarLabelStyles, SnackbarRootContainerStylesInterface } from './Snackbar.types';
 
 export const styles = StyleSheet.create({
   snackbarRootContainer: {

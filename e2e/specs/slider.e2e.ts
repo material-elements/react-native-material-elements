@@ -1,3 +1,4 @@
+import { expect } from '@jest/globals';
 import { by, element } from 'detox';
 import { forEachDesign, screenshot, scrollTo, scrollToTop } from '../helpers';
 import { expectText, expectVisible, scrollAndTap } from '../scrollAnywhere';

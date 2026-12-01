@@ -1,3 +1,4 @@
+import React from 'react';
 import { BreadcrumbItem } from './Breadcrumbs.types';
 
 export type BreadcrumbEntry = { type: 'item'; item: BreadcrumbItem; index: number } | { type: 'collapse' };
@@ -24,4 +25,19 @@ export const getBreadcrumbEntries = (
   }
 
   return [...all.slice(0, before), { type: 'collapse' }, ...all.slice(items.length - after)];
+};
+
+export const getDefaultSeparator = (isIOS: boolean, isRTL: boolean) => {
+  if (!isIOS) {
+    return '/';
+  }
+  return isRTL ? '‹' : '›';
+};
+
+export const assignRef = <T>(ref: React.ForwardedRef<T>, node: T | null) => {
+  if (typeof ref === 'function') {
+    ref(node);
+  } else if (ref) {
+    ref.current = node;
+  }
 };

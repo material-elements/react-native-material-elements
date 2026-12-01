@@ -31,21 +31,15 @@ export const menuContainerStyle = function ({
   backgroundColor: bg,
   iosColors,
 }: MenuContainerStyle): ViewStyle {
-  if (iosColors) {
-    return {
-      ...(width && { width }),
-      ...(height && { height }),
-      ...(fullWidth && { width: '100%' }),
-      borderColor: borderC || iosColors.separator,
-      backgroundColor: bg || iosColors.elevatedBackground,
-    };
-  }
+  const palette = iosColors
+    ? { border: iosColors.separator, background: iosColors.elevatedBackground }
+    : { border: theme.gray[300], background: theme.gray[100] };
 
   return {
     ...(width && { width }),
     ...(height && { height }),
     ...(fullWidth && { width: '100%' }),
-    borderColor: borderC || theme.gray[300],
-    backgroundColor: bg || theme.gray[100],
+    borderColor: borderC || palette.border,
+    backgroundColor: bg || palette.background,
   };
 };

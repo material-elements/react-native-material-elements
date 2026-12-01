@@ -5,6 +5,7 @@ import { createContext, useContext } from 'use-context-selector';
 import { DEFAULT_DESIGN } from './design';
 import { initialDarkTheme, initialLightTheme } from './v1/colors';
 import { font, fontWeight, latterSpacing, lineHeight, spacing } from './v1/sizes';
+import { buildTheme } from './themeBuilder';
 import { DEFAULT_THEME_VERSION, getThemeVersion } from './versions';
 import {
   CreateColorShades,
@@ -15,9 +16,12 @@ import {
   ThemeDimensions,
   ThemeInterface,
   ThemeKeys,
+  ThemeOverrides,
   ThemeProviderProps,
+  Theme,
   ThemeType,
   ThemeVersion,
+  ThemeVersionConfig,
   UseTheme,
 } from './theme';
 
@@ -80,6 +84,30 @@ export const createThemeDimensions = (
 ): CreateThemeDimensionsReturnValues => merge({}, getThemeVersion(themeVersion).dimensions, dimensions);
 
 /**
+ * Creates a complete theme (light and dark colors and size tokens) by deep-merging partial overrides on top of a base theme.
+ * The base is a theme version (default `v1`) or any theme created before, it is never mutated.
+ * The result can be passed to the `theme` prop of the ThemeProvider or reused as the base of another theme.
+ * @param overrides ThemeOverrides
+ * @param base ThemeVersion | ThemeVersionConfig
+ * @returns ThemeVersionConfig
+ *
+ * @example
+ * ```tsx
+ * const theme = createTheme({
+ *   name: 'Brand',
+ *   light: { colors: { primary: { 500: '#6750a4' } } },
+ *   dark: { colors: { primary: { 500: '#d0bcff' } } },
+ *   dimensions: { spacing: { xs: 6 } },
+ * });
+ *
+ * // on top of the Material You version
+ * const m3Theme = createTheme({ light: { colors: { primary: { 500: '#0061a4' } } } }, 'v2');
+ *
+ * <ThemeProvider theme={theme}>{children}</ThemeProvider>
+ * ```
+ */
+export function createTheme(overrides: ThemeOverrides, base?: ThemeVersion | ThemeVersionConfig): ThemeVersionConfig;
+/**
  * Function to create a theme based on the specified mode (light or dark) and additional theme configurations.
  * Merges the base theme of the theme version (default `v1`), either light or dark, with the custom theme configurations
  * @param mode ColorSchemeName
@@ -101,11 +129,23 @@ export const createThemeDimensions = (
  * // based on the Material You theme version
  * const m3LightTheme = createTheme('light', { colors: { red: { 500: '#ff0000' } } }, 'v2');
  */
-export const createTheme = function <T>(mode: ColorSchemeName, theme: CreateThemeType & T, themeVersion?: ThemeVersion) {
+export function createTheme<T>(
+  mode: ColorSchemeName,
+  theme: CreateThemeType & T,
+  themeVersion?: ThemeVersion,
+): { colors: Theme } & CreateThemeType & T;
+export function createTheme<T>(
+  modeOrOverrides: ColorSchemeName | ThemeOverrides,
+  themeOrBase?: (CreateThemeType & T) | ThemeVersion | ThemeVersionConfig,
+  themeVersion?: ThemeVersion,
+) {
+  if (modeOrOverrides !== null && typeof modeOrOverrides === 'object') {
+    return buildTheme(modeOrOverrides, themeOrBase as ThemeVersion | ThemeVersionConfig | undefined);
+  }
+
   const { light, dark } = getThemeVersion(themeVersion);
-  const isLightTheme = mode === 'light';
-  return merge({}, isLightTheme ? light : dark, theme);
-};
+  return merge({}, modeOrOverrides === 'light' ? light : dark, themeOrBase);
+}
 
 /**
  * The ThemeProvider is used to provide theming capabilities to your application, allowing you to switch between light and dark
@@ -115,6 +155,7 @@ export const createTheme = function <T>(mode: ColorSchemeName, theme: CreateThem
  * @param {Theme} props.lightTheme - The theme object used in light mode.
  * @param {Theme} props.darkTheme - The theme object used in dark mode.
  * @param {Dimensions} [props.dimensions] - Optional dimensions for theme calculations.
+ * @param {ThemeVersionConfig} [props.theme] - A complete theme created with `createTheme(overrides)` or `createThemeFromSeed(seed)`, takes precedence over `themeVersion`.
  * @param {Record<string, any>} [props.components={}] - Custom component styles merged with the theme.
  * @param {'material' | 'ios'} [props.design='material'] - Visual language of every component, individual components can override it with their own `design` prop.
  * @param {'v1' | 'v2' | 'v3' | 'v4' | 'v5'} [props.themeVersion='v1'] - Version of the theme (colors and size tokens). `lightTheme`, `darkTheme` and `dimensions` take precedence over it.
@@ -154,6 +195,7 @@ export const ThemeProvider = ({
   lightTheme,
   darkTheme,
   dimensions,
+  theme: customTheme,
   components = {},
   mode,
   design = DEFAULT_DESIGN,
@@ -168,12 +210,12 @@ export const ThemeProvider = ({
       isDark = mode === 'dark';
     }
 
-    const version = getThemeVersion(themeVersion);
+    const version = customTheme ?? getThemeVersion(themeVersion);
     const baseTheme = isDark ? darkTheme ?? version.dark : lightTheme ?? version.light;
     const theme = { ...baseTheme, ...(dimensions ?? version.dimensions) };
 
     return { theme, components, design, isDark, themeVersion };
-  }, [colorScheme, darkTheme, lightTheme, dimensions, mode, components, design, themeVersion]);
+  }, [colorScheme, darkTheme, lightTheme, dimensions, customTheme, mode, components, design, themeVersion]);
 
   return <ThemeContext.Provider value={themeValues}>{children}</ThemeContext.Provider>;
 };

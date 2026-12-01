@@ -43,8 +43,16 @@ All of them support `design="material"` and `design="ios"` and follow the theme 
 | `ToggleButtonGroup`                           | Exclusive or multiple selection group of toggle buttons                  |
 | `Autocomplete`                                | Text input with filtered suggestions, free solo and async options        |
 | `DataTable`                                   | Sortable table with row selection, pagination and horizontal scroll      |
+| `Timeline`                                    | Vertical list of events with a connector line, markers and timestamps    |
+| `Carousel`                                    | Paging list with dot indicator, autoplay, loop and peek                  |
+| `TreeView`                                    | Expandable hierarchy with optional single or multiple selection          |
+| `FormField`                                   | Label, helper text and error wrapper for any input                       |
 
 Each component has its own page in the docs site (`docs/docs/pages/components`).
+
+## Custom themes
+
+Build your own theme with `createTheme` (overrides on top of a theme version), derive a Material You style palette from one color with `createThemeFromSeed`, or export design tokens with `themeToTokens`. See the [theming guide](https://github.com/material-elements/react-native-material-elements/blob/master/src/packages/react-native-material-elements/docs/docs/pages/theming.md).
 
 ## Theme versions
 
@@ -89,36 +97,16 @@ or per component (the component prop always wins over the `ThemeProvider`):
 
 In the `ios` design the components use the iOS system colors (light and dark), continuous corner radii, opacity press feedback instead of the Material ripple, soft iOS shadows instead of Android elevation and iOS shaped controls (switch, checkbox, alerts, inset grouped lists, segmented control, navigation bar, spinner and more). The default `material` design is unchanged. See the [iOS design guide](https://github.com/material-elements/react-native-material-elements/blob/master/src/packages/react-native-material-elements/docs/docs/pages/ios-design.md) for the full list.
 
-## Table of Contents
+## Documentation
 
-- [New components](#new-components)
-- [Theme versions](#theme-versions)
-- [iOS design](#ios-design)
-- [Grid](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/grid.md)
-- [Dropdown](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/drop-down.md)
-- [ActivityIndicator](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/activity-indicator.md)
-- [Transition](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/transition.md)
-- [ImageList](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/image-list.md)
-- [CheckBox](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/check-box.md)
-- [QuantityStepper](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/quantity-stepper.md)
-- [Accordion](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/accordion.md)
-- [Avatar](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/avatar.md)
-- [Switch](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/switch.md)
-- [Badge](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/badge.md)
-- [BaseStyles](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/base-styles.md)
-- [Box](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/box.md)
-- [Button](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/button.md)
-- [Card](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/card.md)
-- [Chip](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/chip.md)
-- [Dialog](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/dialog.md)
-- [Divider](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/divider.md)
-- [List](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/list.md)
-- [Pagination](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/pagination.md)
-- [Text](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/text.md)
-- [TextInput](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/text-input.md)
-- [ThemeProvider](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/theme-provider.md)
-- [Portal](https://github.com/material-elements/react-native-material-elements/blob/master/docs/components/portal.md)
-- [Thank You](#thank-you)
+Every component has a page with usage, a props table, Material vs iOS notes and examples in the [components docs](https://github.com/material-elements/react-native-material-elements/tree/master/src/packages/react-native-material-elements/docs/docs/pages/components).
+
+- [Theming](https://github.com/material-elements/react-native-material-elements/blob/master/src/packages/react-native-material-elements/docs/docs/pages/theming.md)
+- [Theme versions](https://github.com/material-elements/react-native-material-elements/blob/master/src/packages/react-native-material-elements/docs/docs/pages/theme-versions.md)
+- [iOS design](https://github.com/material-elements/react-native-material-elements/blob/master/src/packages/react-native-material-elements/docs/docs/pages/ios-design.md)
+- [API conventions](https://github.com/material-elements/react-native-material-elements/blob/master/src/packages/react-native-material-elements/docs/docs/pages/api-conventions.md)
+- [Hooks](https://github.com/material-elements/react-native-material-elements/tree/master/src/packages/react-native-material-elements/docs/docs/pages/hooks)
+- [Accessibility, RTL and motion](https://github.com/material-elements/react-native-material-elements/blob/master/src/packages/react-native-material-elements/docs/docs/pages/accessibility.md)
 
 # Thank You!
 

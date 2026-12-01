@@ -1,0 +1,27 @@
+name: Changeset status
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+    branches:
+      - master
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  changeset-status:
+    name: Release notes present
+    # Add the `no-changeset` label to PRs that intentionally do not change the published package.
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-changeset') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+
+      - name: Check that a changeset exists for changed packages
+        run: yarn changeset status --since=origin/${{ github.base_ref }}

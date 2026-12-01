@@ -1,4 +1,4 @@
-// Verifies that every component folder has a docs page and a gallery screen.
+// Verifies that every component folder has a docs page (with a props table) and a gallery screen.
 // Run with `yarn check:docs`.
 const fs = require('fs');
 const path = require('path');
@@ -24,8 +24,14 @@ const folders = fs
 const problems = [];
 folders.forEach(name => {
   const docsSlug = docsAliases[name] || kebab(name);
-  if (!fs.existsSync(path.join(docsDir, `${docsSlug}.md`))) {
+  const docsPage = path.join(docsDir, `${docsSlug}.md`);
+  if (!fs.existsSync(docsPage)) {
     problems.push(`${name}: missing docs page docs/docs/pages/components/${docsSlug}.md`);
+  } else {
+    const content = fs.readFileSync(docsPage, 'utf8');
+    if (!/^#+ .*(props|api|properties)/im.test(content) || !/^\| *(Property|Prop|Name)/m.test(content)) {
+      problems.push(`${name}: docs page ${docsSlug}.md needs a "Props" section with a props table`);
+    }
   }
   const screen = galleryAliases[name] || name;
   if (!fs.existsSync(path.join(galleryDir, `${screen}.tsx`))) {

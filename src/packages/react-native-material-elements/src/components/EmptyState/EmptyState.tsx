@@ -1,11 +1,10 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useDesign, useIOSColors, useThemeColorsSelector } from '../../libraries';
 import { generateElementStyles } from '../../utils';
 import { getActionsStyles, getContainerStyles, getDescriptionStyles, getTitleStyles, styles } from './EmptyState.styles';
+import { EmptyStateActions, EmptyStateContent, EmptyStateDescription, EmptyStateIcon, EmptyStateTitle } from './EmptyStateParts';
 import { EmptyStateProps } from './EmptyState.types';
-
-const isTextNode = (node: React.ReactNode) => typeof node === 'string' || typeof node === 'number';
 
 export const EmptyState = React.forwardRef<View, EmptyStateProps>(
   (
@@ -32,7 +31,6 @@ export const EmptyState = React.forwardRef<View, EmptyStateProps>(
     const iosColors = useIOSColors();
     const isIOS = useDesign(design) === 'ios';
     const styleArgs = { colors, iosColors, isIOS, size };
-    const hasActions = !!action || !!secondaryAction;
 
     return (
       <View
@@ -40,37 +38,20 @@ export const EmptyState = React.forwardRef<View, EmptyStateProps>(
         ref={ref}
         testID={testID}
         style={[styles.container, getContainerStyles({ size }), style, sx && generateElementStyles(sx)]}>
-        {!!icon && (
-          <View testID={`${testID}-icon`} style={styles.icon}>
-            {icon}
-          </View>
-        )}
-        {!!title && (
-          <View testID={`${testID}-title`} accessibilityRole="header" accessible={isTextNode(title)}>
-            {isTextNode(title) ? <Text style={[styles.title, getTitleStyles(styleArgs), titleStyle]}>{title}</Text> : title}
-          </View>
-        )}
-        {!!description &&
-          (isTextNode(description) ? (
-            <Text
-              testID={`${testID}-description`}
-              style={[styles.description, getDescriptionStyles(styleArgs), descriptionStyle]}>
-              {description}
-            </Text>
-          ) : (
-            <View testID={`${testID}-description`}>{description}</View>
-          ))}
-        {!!children && (
-          <View testID={`${testID}-content`} style={styles.content}>
-            {children}
-          </View>
-        )}
-        {hasActions && (
-          <View testID={`${testID}-actions`} style={[styles.actions, getActionsStyles({ size }), actionsStyle]}>
-            {secondaryAction}
-            {action}
-          </View>
-        )}
+        <EmptyStateIcon testID={testID}>{icon}</EmptyStateIcon>
+        <EmptyStateTitle testID={testID} title={title} textStyle={[getTitleStyles(styleArgs), titleStyle]} />
+        <EmptyStateDescription
+          testID={testID}
+          description={description}
+          textStyle={[getDescriptionStyles(styleArgs), descriptionStyle]}
+        />
+        <EmptyStateContent testID={testID}>{children}</EmptyStateContent>
+        <EmptyStateActions
+          testID={testID}
+          style={[getActionsStyles({ size }), actionsStyle]}
+          action={action}
+          secondaryAction={secondaryAction}
+        />
       </View>
     );
   },

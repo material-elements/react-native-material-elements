@@ -1,6 +1,6 @@
 import { DeviceEventEmitter } from 'react-native';
 import { HIDE_SNACK_BAR_MESSAGE, SHOW_SNACK_BAR_MESSAGE } from './constants';
-import { SnackbarProperties } from './Snackbar';
+import { SnackbarProperties } from './Snackbar.types';
 
 export const snackbar = {
   show: (config: SnackbarProperties) => {

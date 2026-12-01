@@ -1,24 +1,16 @@
 import { ColorValue, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { IOS_DISABLED_OPACITY, IOSColors, iosFont, iosFontFamily, iosRadius } from '../../libraries/themes/design';
 import { Theme } from '../../libraries/themes/theme';
-import { getVariant, screenWidth } from '../../utils';
 import {
   INPUT_DEFAULT_BORDER_WIDTH,
   INPUT_DEFAULT_HEIGHT,
-  INPUT_LARGE_HEIGHT,
-  INPUT_SMALL_HEIGHT,
   IOS_INPUT_DEFAULT_HEIGHT,
-  IOS_INPUT_LARGE_HEIGHT,
-  IOS_INPUT_SMALL_HEIGHT,
   TRANSLATE_Y_ANIMATED_DEFAULT_POSITION,
 } from './constants';
-import { GetIconInputStyles } from './IconInput';
 import {
   BaseInputStylesProps,
-  GetIOSOtpInputStylesParams,
-  GetOtpInputStylesParams,
-  LabelTextStylesProps,
   IOSOutlineStyles,
+  LabelTextStylesProps,
   LabelTransformStyleProps,
   OutlineStyles,
   TextFiledVariation,
@@ -31,45 +23,35 @@ const baseInputDefaultStyles: ViewStyle = {
   backgroundColor: 'transparent',
 };
 
-export const textInputStyles = ({ variant, endAdornment, startAdornment }: TextInputStylesProps): StyleProp<ViewStyle> => {
-  const adornmentStyles: StyleProp<ViewStyle> = {
-    flex: 1,
-  };
-
-  if (endAdornment || startAdornment) {
-    adornmentStyles.width = '90%';
-  }
-
-  if (variant === 'outlined' || variant === 'filled') {
-    return { ...baseInputDefaultStyles, ...adornmentStyles };
-  } else if (variant === 'standard') {
-    return { ...baseInputDefaultStyles, ...adornmentStyles, marginBottom: -10 };
-  }
-  return baseInputDefaultStyles;
+const variantInputStyles: Partial<Record<string, ViewStyle>> = {
+  outlined: {},
+  filled: {},
+  standard: { marginBottom: -10 },
 };
 
-export const labelTextStyles = ({
+export const textInputStyles = ({ variant, endAdornment, startAdornment }: TextInputStylesProps): StyleProp<ViewStyle> => {
+  const adornmentStyles: ViewStyle = { flex: 1, ...(endAdornment || startAdornment ? { width: '90%' } : {}) };
+  const variantStyles = variant ? variantInputStyles[variant] : undefined;
+
+  return variantStyles ? { ...baseInputDefaultStyles, ...adornmentStyles, ...variantStyles } : baseInputDefaultStyles;
+};
+
+const getLabelColor = ({
   colors,
   variant,
-  ignoreOpacityOnNonEditable,
   error,
   errorColor,
-}: LabelTextStylesProps): TextStyle => {
-  let color: ColorValue;
-
-  if (variant === 'outlined' && !error) {
-    color = colors.gray[800];
-  } else if (error) {
-    color = errorColor ?? colors.red[500];
-  } else {
-    color = colors.white[50];
+}: Omit<LabelTextStylesProps, 'ignoreOpacityOnNonEditable'>): ColorValue => {
+  if (error) {
+    return errorColor ?? colors.red[500];
   }
-
-  return {
-    color,
-    ...(ignoreOpacityOnNonEditable && { opacity: 1 }),
-  };
+  return variant === 'outlined' ? colors.gray[800] : colors.white[50];
 };
+
+export const labelTextStyles = ({ ignoreOpacityOnNonEditable, ...colorArgs }: LabelTextStylesProps): TextStyle => ({
+  color: getLabelColor(colorArgs),
+  ...(ignoreOpacityOnNonEditable && { opacity: 1 }),
+});
 
 export const baseInputStyles = ({ colors, variant, height = INPUT_DEFAULT_HEIGHT }: BaseInputStylesProps): TextStyle => {
   const baseStyles: TextStyle = {
@@ -78,6 +60,19 @@ export const baseInputStyles = ({ colors, variant, height = INPUT_DEFAULT_HEIGHT
     width: '100%',
   };
   return baseStyles;
+};
+
+const getOutlineBorderColor = ({
+  error,
+  errorColor,
+  isFocused,
+  activeColor,
+  colors,
+}: Pick<OutlineStyles, 'error' | 'errorColor' | 'isFocused' | 'activeColor' | 'colors'>): ColorValue => {
+  if (error) {
+    return errorColor ?? colors.red[500];
+  }
+  return isFocused ? activeColor ?? colors.lightBlue[500] : colors.gray[400];
 };
 
 export const outlineStyles = ({
@@ -91,29 +86,15 @@ export const outlineStyles = ({
   ignoreOpacityOnNonEditable,
   square,
   borderRadius,
-}: OutlineStyles): ViewStyle => {
-  const baseStyles: ViewStyle = {
-    borderWidth: variant === 'outlined' ? 0.6 : 0,
-    borderColor: colors.gray[400],
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    opacity: editable || ignoreOpacityOnNonEditable ? 1 : 0.6,
-    borderRadius: square ? 0 : borderRadius,
-  };
-
-  let borderColor: ColorValue;
-
-  if (error) {
-    borderColor = errorColor ?? colors.red[500];
-  } else if (isFocused) {
-    borderColor = activeColor ?? colors.lightBlue[500];
-  } else {
-    borderColor = colors.gray[400];
-  }
-
-  return { ...baseStyles, borderColor };
-};
+}: OutlineStyles): ViewStyle => ({
+  borderWidth: variant === 'outlined' ? 0.6 : 0,
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  opacity: editable || ignoreOpacityOnNonEditable ? 1 : 0.6,
+  borderRadius: square ? 0 : borderRadius,
+  borderColor: getOutlineBorderColor({ error, errorColor, isFocused, activeColor, colors }),
+});
 
 export const inputOutlineVariationStyles = (variation: TextFiledVariation, colors: Theme): ViewStyle => {
   const outlineDefaultStyles: ViewStyle = {
@@ -177,41 +158,6 @@ export const labelTransformStyle = ({
   };
 };
 
-export const getOtpInputStyles = ({
-  length,
-  colors,
-  variant,
-  isFocused,
-  square,
-  error,
-  tintColor,
-  offTintColor,
-}: GetOtpInputStylesParams): TextStyle => {
-  const defaultWidth = 50;
-  const isExpanded = (length + 1) * defaultWidth > screenWidth;
-
-  let borderColor: ColorValue;
-
-  if (error) {
-    borderColor = colors.red[500];
-  } else if (tintColor && isFocused) {
-    borderColor = tintColor;
-  } else if (offTintColor && !isFocused) {
-    borderColor = offTintColor;
-  } else if (isFocused) {
-    borderColor = getVariant({ variant, colors });
-  } else {
-    borderColor = colors.gray[400];
-  }
-
-  return {
-    ...(isExpanded ? { flex: 1 } : { width: defaultWidth }),
-    color: colors.gray[900],
-    borderColor,
-    borderRadius: square ? 0 : 8,
-  };
-};
-
 export const iosBaseInputStyles = ({
   colors,
   height = IOS_INPUT_DEFAULT_HEIGHT,
@@ -230,18 +176,16 @@ export const iosBaseInputStyles = ({
   textAlignVertical: multiline ? 'top' : 'center',
 });
 
-export const iosOutlineStyles = ({
-  error,
-  errorColor,
-  isFocused,
-  activeColor,
-  colors,
-  editable,
-  ignoreOpacityOnNonEditable,
-  square,
-  borderRadius = iosRadius.md,
-}: IOSOutlineStyles): ViewStyle => {
-  const highlightColor = error ? errorColor ?? colors.red : isFocused ? activeColor : undefined;
+const getIOSHighlightColor = ({ error, errorColor, isFocused, activeColor, colors }: IOSOutlineStyles) => {
+  if (error) {
+    return errorColor ?? colors.red;
+  }
+  return isFocused ? activeColor : undefined;
+};
+
+export const iosOutlineStyles = (args: IOSOutlineStyles): ViewStyle => {
+  const { colors, editable, ignoreOpacityOnNonEditable, square, borderRadius = iosRadius.md } = args;
+  const highlightColor = getIOSHighlightColor(args);
 
   return {
     width: '100%',
@@ -256,61 +200,4 @@ export const iosOutlineStyles = ({
     borderColor: highlightColor ?? 'transparent',
     opacity: editable || ignoreOpacityOnNonEditable ? 1 : IOS_DISABLED_OPACITY,
   };
-};
-
-export const getIOSOtpInputStyles = ({
-  length,
-  colors,
-  isFocused,
-  square,
-  error,
-  tintColor,
-  offTintColor,
-  underlined,
-}: GetIOSOtpInputStylesParams): TextStyle => {
-  const defaultWidth = 48;
-  const isExpanded = (length + 1) * defaultWidth > screenWidth;
-
-  let highlightColor: ColorValue | undefined;
-
-  if (error) {
-    highlightColor = colors.red;
-  } else if (isFocused) {
-    highlightColor = tintColor ?? colors.blue;
-  } else if (underlined) {
-    highlightColor = offTintColor ?? colors.gray3;
-  } else {
-    highlightColor = offTintColor;
-  }
-
-  return {
-    ...(isExpanded ? { flex: 1 } : { width: defaultWidth }),
-    height: 56,
-    color: colors.label,
-    fontSize: iosFont.title2,
-    fontWeight: '600',
-    ...(iosFontFamily && { fontFamily: iosFontFamily }),
-    backgroundColor: underlined ? 'transparent' : colors.tertiaryFill,
-    borderRadius: square ? 0 : iosRadius.md,
-    borderWidth: !underlined && highlightColor ? 1.5 : 0,
-    ...(underlined && { borderBottomWidth: 2 }),
-    borderColor: highlightColor ?? 'transparent',
-  };
-};
-
-export const getIconInputStyles = ({ inputHeight, design }: GetIconInputStyles): ViewStyle => {
-  if (design === 'ios') {
-    if (inputHeight === 'small') {
-      return { minHeight: IOS_INPUT_SMALL_HEIGHT };
-    }
-    return { minHeight: inputHeight === 'large' ? IOS_INPUT_LARGE_HEIGHT : IOS_INPUT_DEFAULT_HEIGHT };
-  }
-
-  if (inputHeight === 'small') {
-    return { minHeight: INPUT_SMALL_HEIGHT };
-  } else if (inputHeight === 'medium') {
-    return { minHeight: INPUT_DEFAULT_HEIGHT };
-  } else {
-    return { minHeight: INPUT_LARGE_HEIGHT };
-  }
 };

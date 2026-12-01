@@ -31,8 +31,8 @@ export const useDatePickerState = ({ value, defaultValue, onChange, minimumDate,
   const [yearPage, setYearPage] = useState(() => cursor.getFullYear() - 4);
 
   // Keeps the commit handlers stable so the memoized calendar cells do not re-render on every selection
-  const latest = useRef({ selected, range, isControlled, onChange });
-  latest.current = { selected, range, isControlled, onChange };
+  const latest = useRef({ selected, range, isControlled, onChange, cursor, mode, baseView });
+  latest.current = { selected, range, isControlled, onChange, cursor, mode, baseView };
 
   useEffect(() => setView(baseView), [baseView]);
 
@@ -75,16 +75,28 @@ export const useDatePickerState = ({ value, defaultValue, onChange, minimumDate,
     }
   };
 
-  const pickYear = (year: number) => {
-    if (mode === 'year') {
-      commitParts(year, selected?.getMonth() ?? cursor.getMonth(), selected?.getDate() ?? 1);
-      return;
-    }
-    setCursor(startOfMonth(clampDate(new Date(year, cursor.getMonth(), 1), range.minimumDate, range.maximumDate)));
-    setView(baseView);
-  };
+  const pickYear = useCallback(
+    (year: number) => {
+      const { selected: current, range: currentRange, cursor: currentCursor, mode: currentMode, baseView: base } = latest.current;
+      if (currentMode === 'year') {
+        commitParts(year, current?.getMonth() ?? currentCursor.getMonth(), current?.getDate() ?? 1);
+        return;
+      }
+      setCursor(
+        startOfMonth(clampDate(new Date(year, currentCursor.getMonth(), 1), currentRange.minimumDate, currentRange.maximumDate)),
+      );
+      setView(base);
+    },
+    [commitParts],
+  );
 
-  const pickMonth = (month: number) => commitParts(cursor.getFullYear(), month, selected?.getDate() ?? 1);
+  const pickMonth = useCallback(
+    (month: number) => {
+      const { selected: current, cursor: currentCursor } = latest.current;
+      commitParts(currentCursor.getFullYear(), month, current?.getDate() ?? 1);
+    },
+    [commitParts],
+  );
 
   const step = (direction: 1 | -1) => {
     if (view === 'day') {

@@ -72,12 +72,9 @@ export const ListItem = React.forwardRef<View, ListItemProps>(
     const listItemSelectedColor = selectedColor ?? listItemThemeConfig?.selectedColor;
     const listItemOutlineColor = outlineColor ?? listItemThemeConfig?.outlineColor;
 
-    const listItemDisableBottomSpacing = () => {
-      if (overrideRootBottomSpacing) {
-        return disableBottomSpacing;
-      }
-      return listItemThemeConfig?.disableBottomSpacing ?? disableBottomSpacing;
-    };
+    const listItemDisableBottomSpacing = overrideRootBottomSpacing
+      ? disableBottomSpacing
+      : listItemThemeConfig?.disableBottomSpacing ?? disableBottomSpacing;
 
     const mergeEndAdornmentContainerStyles = useMemo(() => {
       return merge(listItemThemeConfig?.endAdornmentContainerStyles, endAdornmentContainerStyles);
@@ -129,7 +126,7 @@ export const ListItem = React.forwardRef<View, ListItemProps>(
     );
 
     const spacingStyles = useMemo(() => {
-      if (listItemDisableBottomSpacing()) {
+      if (listItemDisableBottomSpacing) {
         return { marginBottom: 'auto' } as ViewStyle;
       }
 
@@ -142,8 +139,7 @@ export const ListItem = React.forwardRef<View, ListItemProps>(
       return {
         marginBottom: spacingMap[bottomSpacingType] ?? 10,
       } as ViewStyle;
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [bottomSpacingType, listItemThemeConfig?.disableBottomSpacing, overrideRootBottomSpacing, disableBottomSpacing]);
+    }, [bottomSpacingType, listItemDisableBottomSpacing]);
 
     const renderAdornment = (type: 'start' | 'end', adornment?: React.ReactNode) => {
       if (!adornment) {

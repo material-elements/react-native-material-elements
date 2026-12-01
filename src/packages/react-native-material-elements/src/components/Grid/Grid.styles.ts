@@ -1,5 +1,5 @@
 import { DimensionValue, StyleSheet, ViewStyle } from 'react-native';
-import { GridContainerStylesInterface, GridItemContainerStylesInterface } from './Grid';
+import { GridContainerStylesInterface, GridItemContainerStylesInterface } from './Grid.types';
 
 export const styles = StyleSheet.create({
   gridContainer: {

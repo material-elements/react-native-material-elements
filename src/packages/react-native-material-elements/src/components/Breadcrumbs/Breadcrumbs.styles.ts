@@ -33,3 +33,5 @@ export const getBreadcrumbsPalette = ({ isIOS, colors, iosColors }: PaletteArgs)
     pressed: { backgroundColor: colors.gray[200] } as ViewStyle,
   };
 };
+
+export type BreadcrumbsPalette = ReturnType<typeof getBreadcrumbsPalette>;

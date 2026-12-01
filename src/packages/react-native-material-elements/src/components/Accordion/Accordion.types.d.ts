@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleProp, TouchableWithoutFeedback, ViewStyle } from 'react-native';
+import { ThemedIconProp } from '../../hooks';
 import { StyledProps } from '../../libraries/style/styleTypes';
 import { Design } from '../../libraries/themes/design';
 

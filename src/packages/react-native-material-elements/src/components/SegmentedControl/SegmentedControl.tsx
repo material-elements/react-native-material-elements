@@ -1,18 +1,9 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Animated,
-  ColorValue,
-  I18nManager,
-  LayoutChangeEvent,
-  LayoutRectangle,
-  TextStyle,
-  useColorScheme,
-  View,
-  ViewStyle,
-} from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { Animated, LayoutChangeEvent, LayoutRectangle, TextStyle, View, ViewStyle } from 'react-native';
 import { useReducedMotion } from '../../hooks';
-import { gray, getIOSColors, iosFont, iosFontFamily, useDesign, useIOSColors } from '../../libraries';
+import { useDesign, useIOSColors } from '../../libraries';
 import { styles } from './SegmentedControl.styles';
+import { getIOSThumbColor, getSegmentHeadingStyle } from './SegmentedControl.utils';
 import { SegmentedControlContainer, SegmentedControlContainerProps } from './SegmentedControlContainer';
 import {
   SegmentedControlItem,
@@ -20,6 +11,7 @@ import {
   SegmentItemPressType,
   SegmentedControlItemProps,
 } from './SegmentedControlItem';
+import { useThumbBackgroundColor, useThumbTranslateX } from './useSegmentedControlAnimation';
 
 export interface SegmentedControlProps
   extends SegmentedControlContainerProps,
@@ -60,7 +52,7 @@ export const SegmentedControl = ({
   activeSegmentLightModeBackgroundColor,
   segmentItemStyles,
   segmentTextStyle,
-  applySegmentItemStyleIndex,
+  applySegmentItemStyleIndex: _applySegmentItemStyleIndex,
   applySegmentItemTextStyleIndex,
   animatedSegmentStyle,
   segmentItemContainerStyles,
@@ -69,10 +61,6 @@ export const SegmentedControl = ({
   design,
   ...props
 }: SegmentedControlProps) => {
-  const animatedTranslateX = useRef(new Animated.Value(0));
-  const themeAnimation = useRef(new Animated.Value(0));
-
-  const colorScheme = useColorScheme();
   const isIOS = useDesign(design) === 'ios';
   const iosColors = useIOSColors();
   const reduceMotion = useReducedMotion();
@@ -81,77 +69,29 @@ export const SegmentedControl = ({
 
   const segmentedItemHandler = useCallback(
     (value: Partial<SegmentedControlDataInterface>, index: number) => {
-      if (onChange) {
-        onChange(value, index);
-      }
+      onChange?.(value, index);
     },
     [onChange],
   );
 
-  const onLayout = function (event: LayoutChangeEvent) {
-    const { layout } = event.nativeEvent;
-    setSegmentRect(layout);
-  };
+  const onLayout = useCallback((event: LayoutChangeEvent) => {
+    setSegmentRect(event.nativeEvent.layout);
+  }, []);
 
-  const getSegmentItemStyle = (index: number) => {
-    if (applySegmentItemStyleIndex !== undefined || applySegmentItemStyleIndex !== null) {
-      return segmentItemStyles;
-    }
-    return applySegmentItemStyleIndex && index === applySegmentItemStyleIndex ? segmentItemStyles : undefined;
-  };
-
-  const getIOSLabelStyle = (index: number): TextStyle => ({
-    color: iosColors.label,
-    fontSize: iosFont.footnote,
-    fontWeight: index === selectedIndex ? '600' : '500',
-    fontFamily: iosFontFamily,
+  const backgroundColor = useThumbBackgroundColor({
+    reduceMotion,
+    lightColor: activeSegmentLightModeBackgroundColor,
+    darkColor: activeSegmentDarkModeBackgroundColor,
   });
+  const translateX = useThumbTranslateX({ segmentRect, selectedIndex, hasData: data.length > 0, reduceMotion });
 
-  const getSegmentItemHeadingStyle = function (index: number) {
-    if (applySegmentItemTextStyleIndex === null || applySegmentItemTextStyleIndex === undefined) {
-      return isIOS ? { ...getIOSLabelStyle(index), ...segmentTextStyle } : segmentTextStyle;
-    }
-
-    const customStyle = data.length && index === applySegmentItemTextStyleIndex ? segmentTextStyle : undefined;
-    return isIOS ? { ...getIOSLabelStyle(index), ...customStyle } : customStyle;
-  };
-
-  const backgroundColor = themeAnimation.current.interpolate({
-    inputRange: [0, 1],
-    outputRange: [activeSegmentLightModeBackgroundColor ?? gray[100], activeSegmentDarkModeBackgroundColor ?? gray[400]],
-  }) as unknown as ColorValue;
-
-  const iosThumbColor =
-    iosColors === getIOSColors(true)
-      ? activeSegmentDarkModeBackgroundColor ?? iosColors.gray2
-      : activeSegmentLightModeBackgroundColor ?? iosColors.white;
+  const iosThumbColor = getIOSThumbColor(iosColors, activeSegmentDarkModeBackgroundColor, activeSegmentLightModeBackgroundColor);
 
   const animatedViewStyles: ViewStyle = {
     backgroundColor: isIOS ? iosThumbColor : backgroundColor,
     width: segmentRect?.width ?? 0,
-    transform: [{ translateX: animatedTranslateX.current }],
+    transform: [{ translateX }],
   };
-
-  useEffect(() => {
-    Animated.timing(themeAnimation.current, {
-      useNativeDriver: true,
-      toValue: colorScheme === 'dark' ? 1 : 0,
-      duration: reduceMotion ? 0 : 50,
-    }).start();
-  }, [colorScheme, reduceMotion]);
-
-  useEffect(() => {
-    if (segmentRect && data.length) {
-      // The thumb rests on the start edge, so it travels towards the left in RTL.
-      const toValue = segmentRect.width * selectedIndex * (I18nManager.isRTL ? -1 : 1) || 0;
-
-      if (reduceMotion) {
-        Animated.timing(animatedTranslateX.current, { useNativeDriver: true, toValue, duration: 0 }).start();
-      } else {
-        Animated.spring(animatedTranslateX.current, { useNativeDriver: true, toValue }).start();
-      }
-    }
-  }, [segmentRect, selectedIndex, data, reduceMotion]);
 
   return (
     <SegmentedControlContainer design={design} accessibilityRole="tablist" {...props}>
@@ -168,8 +108,15 @@ export const SegmentedControl = ({
             selected={index === selectedIndex}
             index={index}
             key={index}
-            headingStyles={getSegmentItemHeadingStyle(index)}
-            style={getSegmentItemStyle(index)}
+            headingStyles={getSegmentHeadingStyle({
+              index,
+              selectedIndex,
+              isIOS,
+              iosColors,
+              segmentTextStyle,
+              applyIndex: applySegmentItemTextStyleIndex,
+            })}
+            style={segmentItemStyles}
             segmentItemContainerStyles={segmentItemContainerStyles}
             testID={`${segmentedControlItemTestId}-${index}`}
           />

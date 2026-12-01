@@ -40,26 +40,29 @@ export const RadioCircle: React.FC<RadioCircleProps> = ({
 
   const { colors: themeVariantConfig } = radioThemeConfig || {};
 
+  const reduceMotionRef = useRef(reduceMotion);
+  reduceMotionRef.current = reduceMotion;
+
   useEffect(() => {
     const toValue = isActive ? 1 : 0;
+    const shouldReduceMotion = reduceMotionRef.current;
 
     Animated.parallel([
-      reduceMotion
+      shouldReduceMotion
         ? Animated.timing(scaleValue, { toValue, duration: 0, useNativeDriver: true })
         : Animated.spring(scaleValue, { toValue, useNativeDriver: true }),
       Animated.timing(opacityValue, {
         toValue,
-        duration: reduceMotion ? 0 : 200,
+        duration: shouldReduceMotion ? 0 : 200,
         useNativeDriver: true,
       }),
       Animated.timing(backgroundColorValue, {
         toValue,
-        duration: reduceMotion ? 0 : animationDuration,
+        duration: shouldReduceMotion ? 0 : animationDuration,
         useNativeDriver: true,
       }),
     ]).start();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isActive, animationDuration]);
+  }, [isActive, animationDuration, scaleValue, opacityValue, backgroundColorValue]);
 
   const colorVariation = useMemo(
     () => getVariant({ variant, colors: themeColors, config: themeVariantConfig }),
